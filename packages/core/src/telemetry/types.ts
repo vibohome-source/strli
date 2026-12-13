@@ -16,7 +16,6 @@ import type { ApprovalMode } from '../policy/types.js';
 import type { CompletedToolCall } from '../scheduler/types.js';
 import { CoreToolCallStatus } from '../scheduler/types.js';
 import { DiscoveredMCPTool } from '../tools/mcp-tool.js';
-import { AuthType } from '../core/contentGenerator.js';
 import type { LogAttributes, LogRecord } from '@opentelemetry/api-logs';
 import {
   getDecisionFromOutcome,
@@ -84,12 +83,8 @@ export class StartSessionEvent implements BaseTelemetryEvent {
     const mcpServers =
       config.getMcpClientManager()?.getMcpServers() ?? config.getMcpServers();
 
-    let useGemini = false;
-    let useVertex = false;
-    if (generatorConfig && generatorConfig.authType) {
-      useGemini = generatorConfig.authType === AuthType.USE_GEMINI;
-      useVertex = generatorConfig.authType === AuthType.USE_VERTEX_AI;
-    }
+    const useGemini = false;
+    const useVertex = false;
 
     this['event.name'] = 'cli_config';
     this['event.timestamp'] = new Date().toISOString();

@@ -12,15 +12,9 @@ import { ConsentPrompt } from './ConsentPrompt.js';
 import { ThemeDialog } from './ThemeDialog.js';
 import { SettingsDialog } from './SettingsDialog.js';
 import { KeybindingsDialog } from './KeybindingsDialog.js';
-import { AuthInProgress } from '../auth/AuthInProgress.js';
 import { AuthDialog } from '../auth/AuthDialog.js';
-import { BannedAccountDialog } from '../auth/BannedAccountDialog.js';
 import { EditorSettingsDialog } from './EditorSettingsDialog.js';
 import { PrivacyNotice } from '../privacy/PrivacyNotice.js';
-import { ProQuotaDialog } from './ProQuotaDialog.js';
-import { ValidationDialog } from './ValidationDialog.js';
-import { OverageMenuDialog } from './OverageMenuDialog.js';
-import { EmptyWalletDialog } from './EmptyWalletDialog.js';
 import { relaunchApp } from '../../utils/processUtils.js';
 import { SessionBrowser } from './SessionBrowser.js';
 import { PermissionsModifyTrustDialog } from './PermissionsModifyTrustDialog.js';
@@ -28,11 +22,9 @@ import { ModelDialog } from './ModelDialog.js';
 import { VoiceModelDialog } from './VoiceModelDialog.js';
 import { theme } from '../semantic-colors.js';
 import { useUIState } from '../contexts/UIStateContext.js';
-import { useQuotaState } from '../contexts/QuotaContext.js';
 import { useUIActions } from '../contexts/UIActionsContext.js';
 import { useConfig } from '../contexts/ConfigContext.js';
 import { useSettings } from '../contexts/SettingsContext.js';
-import process from 'node:process';
 import { type UseHistoryManagerReturn } from '../hooks/useHistoryManager.js';
 import { AdminSettingsChangedDialog } from './AdminSettingsChangedDialog.js';
 import { IdeTrustChangeDialog } from './IdeTrustChangeDialog.js';
@@ -54,7 +46,6 @@ export const DialogManager = ({
   const settings = useSettings();
 
   const uiState = useUIState();
-  const quotaState = useQuotaState();
   const uiActions = useUIActions();
   const {
     constrainHeight,
@@ -74,55 +65,6 @@ export const DialogManager = ({
       <NewAgentsNotification
         agents={uiState.newAgents}
         onSelect={uiActions.handleNewAgentsSelect}
-      />
-    );
-  }
-  if (quotaState.proQuotaRequest) {
-    return (
-      <ProQuotaDialog
-        failedModel={quotaState.proQuotaRequest.failedModel}
-        fallbackModel={quotaState.proQuotaRequest.fallbackModel}
-        message={quotaState.proQuotaRequest.message}
-        isTerminalQuotaError={quotaState.proQuotaRequest.isTerminalQuotaError}
-        isModelNotFoundError={!!quotaState.proQuotaRequest.isModelNotFoundError}
-        isCapacityExceeded={!!quotaState.proQuotaRequest.isCapacityExceeded}
-        authType={quotaState.proQuotaRequest.authType}
-        tierName={config?.getUserTierName()}
-        onChoice={uiActions.handleProQuotaChoice}
-      />
-    );
-  }
-  if (quotaState.validationRequest) {
-    return (
-      <ValidationDialog
-        validationLink={quotaState.validationRequest.validationLink}
-        validationDescription={
-          quotaState.validationRequest.validationDescription
-        }
-        learnMoreUrl={quotaState.validationRequest.learnMoreUrl}
-        onChoice={uiActions.handleValidationChoice}
-      />
-    );
-  }
-  if (quotaState.overageMenuRequest) {
-    return (
-      <OverageMenuDialog
-        failedModel={quotaState.overageMenuRequest.failedModel}
-        fallbackModel={quotaState.overageMenuRequest.fallbackModel}
-        resetTime={quotaState.overageMenuRequest.resetTime}
-        creditBalance={quotaState.overageMenuRequest.creditBalance}
-        onChoice={uiActions.handleOverageMenuChoice}
-      />
-    );
-  }
-  if (quotaState.emptyWalletRequest) {
-    return (
-      <EmptyWalletDialog
-        failedModel={quotaState.emptyWalletRequest.failedModel}
-        fallbackModel={quotaState.emptyWalletRequest.fallbackModel}
-        resetTime={quotaState.emptyWalletRequest.resetTime}
-        onGetCredits={quotaState.emptyWalletRequest.onGetCredits}
-        onChoice={uiActions.handleEmptyWalletChoice}
       />
     );
   }
@@ -273,31 +215,7 @@ export const DialogManager = ({
       </Box>
     );
   }
-  if (uiState.accountSuspensionInfo) {
-    return (
-      <Box flexDirection="column">
-        <BannedAccountDialog
-          accountSuspensionInfo={uiState.accountSuspensionInfo}
-          onExit={() => {
-            process.exit(1);
-          }}
-          onChangeAuth={() => {
-            uiActions.clearAccountSuspension();
-          }}
-        />
-      </Box>
-    );
-  }
-  if (uiState.isAuthenticating) {
-    return (
-      <AuthInProgress
-        onTimeout={() => {
-          uiActions.onAuthError('Authentication cancelled.');
-        }}
-      />
-    );
-  }
-  if (uiState.isAuthDialogOpen || uiState.isAwaitingApiKeyInput) {
+  if (uiState.isAuthDialogOpen) {
     return (
       <Box flexDirection="column">
         <AuthDialog

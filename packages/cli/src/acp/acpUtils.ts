@@ -21,7 +21,6 @@ import {
   PREVIEW_GEMINI_FLASH_MODEL,
   PREVIEW_GEMINI_FLASH_LITE_MODEL,
   getDisplayString,
-  AuthType,
   ToolConfirmationOutcome,
   getAutoModelDescription,
 } from '@google/gemini-cli-core';
@@ -311,11 +310,7 @@ export function buildAvailableModels(
   const useGemini31 = config.getGemini31LaunchedSync?.() ?? false;
   const useLatestFlash = config.hasLatestFlashGAAccess?.() ?? false;
   const useLatestFlashLite = config.hasLatestFlashLiteGAAccess?.() ?? false;
-  const selectedAuthType =
-    settings.merged.security?.auth?.selectedType ??
-    config.getContentGeneratorConfig?.()?.authType;
-  const useCustomToolModel =
-    useGemini31 && selectedAuthType === AuthType.USE_GEMINI;
+  const useCustomToolModel = false;
 
   // --- DYNAMIC PATH ---
   if (

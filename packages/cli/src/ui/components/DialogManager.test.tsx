@@ -117,19 +117,6 @@ describe('DialogManager', () => {
       'IdeTrustChangeDialog',
     ],
     [
-      {},
-      'ProQuotaDialog',
-      {
-        proQuotaRequest: {
-          failedModel: 'a',
-          fallbackModel: 'b',
-          message: 'c',
-          isTerminalQuotaError: false,
-          resolve: vi.fn(),
-        },
-      },
-    ],
-    [
       {
         shouldShowIdePrompt: true,
         currentIDE: { name: 'vscode', version: '1.0' } as unknown as IdeInfo,
@@ -158,8 +145,6 @@ describe('DialogManager', () => {
     [{ isThemeDialogOpen: true }, 'ThemeDialog'],
     [{ isSettingsDialogOpen: true }, 'SettingsDialog'],
     [{ isModelDialogOpen: true }, 'ModelDialog'],
-    [{ isAuthenticating: true }, 'AuthInProgress'],
-    [{ isAwaitingApiKeyInput: true }, 'ApiAuthDialog'],
     [{ isAuthDialogOpen: true }, 'AuthDialog'],
     [{ isEditorDialogOpen: true }, 'EditorSettingsDialog'],
     [{ showPrivacyNotice: true }, 'PrivacyNotice'],

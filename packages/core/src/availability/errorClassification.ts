@@ -5,10 +5,10 @@
  */
 
 import {
-  TerminalQuotaError,
+  ModelNotFoundError,
   RetryableQuotaError,
-} from '../utils/googleQuotaErrors.js';
-import { ModelNotFoundError } from '../utils/httpErrors.js';
+  TerminalQuotaError,
+} from '../utils/httpErrors.js';
 import type { FailureKind } from './modelPolicy.js';
 
 export function isCapacityQuotaError(error: TerminalQuotaError): boolean {

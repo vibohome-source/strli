@@ -92,13 +92,6 @@ import { bufferTelemetryEvent } from './sdk.js';
 import { uiTelemetryService, type UiEvent } from './uiTelemetry.js';
 import { ClearcutLogger } from './clearcut-logger/clearcut-logger.js';
 import { debugLogger } from '../utils/debugLogger.js';
-import type { BillingTelemetryEvent } from './billingEvents.js';
-import {
-  CreditsUsedEvent,
-  OverageOptionSelectedEvent,
-  EmptyWalletMenuShownEvent,
-  CreditPurchaseClickEvent,
-} from './billingEvents.js';
 
 export function logCliConfiguration(
   config: Config,
@@ -106,20 +99,16 @@ export function logCliConfiguration(
 ): void {
   void ClearcutLogger.getInstance(config)?.logStartSessionEvent(event);
   bufferTelemetryEvent(() => {
-    // Wait for experiments to load before emitting so we capture experimentIds
-    void config
-      .getExperimentsAsync()
-      .then(() => {
-        const logger = logs.getLogger(SERVICE_NAME);
-        const logRecord: LogRecord = {
-          body: event.toLogBody(),
-          attributes: event.toOpenTelemetryAttributes(config),
-        };
-        logger.emit(logRecord);
-      })
-      .catch((e: unknown) => {
-        debugLogger.error('Failed to log telemetry event', e);
-      });
+    try {
+      const logger = logs.getLogger(SERVICE_NAME);
+      const logRecord: LogRecord = {
+        body: event.toLogBody(),
+        attributes: event.toOpenTelemetryAttributes(config),
+      };
+      logger.emit(logRecord);
+    } catch (e: unknown) {
+      debugLogger.error('Failed to log telemetry event', e);
+    }
   }, config);
 }
 
@@ -832,20 +821,16 @@ export function logStartupStats(
 ): void {
   ClearcutLogger.getInstance(config)?.logStartupStatsEvent(event);
   bufferTelemetryEvent(() => {
-    // Wait for experiments to load before emitting so we capture experimentIds
-    void config
-      .getExperimentsAsync()
-      .then(() => {
-        const logger = logs.getLogger(SERVICE_NAME);
-        const logRecord: LogRecord = {
-          body: event.toLogBody(),
-          attributes: event.toOpenTelemetryAttributes(config),
-        };
-        logger.emit(logRecord);
-      })
-      .catch((e: unknown) => {
-        debugLogger.error('Failed to log telemetry event', e);
-      });
+    try {
+      const logger = logs.getLogger(SERVICE_NAME);
+      const logRecord: LogRecord = {
+        body: event.toLogBody(),
+        attributes: event.toOpenTelemetryAttributes(config),
+      };
+      logger.emit(logRecord);
+    } catch (e: unknown) {
+      debugLogger.error('Failed to log telemetry event', e);
+    }
   }, config);
 }
 
@@ -915,33 +900,6 @@ export function logOnboardingSuccess(
 
     recordOnboardingSuccess(config, event.userTier, event.duration_ms);
   }, config);
-}
-
-export function logBillingEvent(
-  config: Config,
-  event: BillingTelemetryEvent,
-): void {
-  bufferTelemetryEvent(() => {
-    const logger = logs.getLogger(SERVICE_NAME);
-    const logRecord: LogRecord = {
-      body: event.toLogBody(),
-      attributes: event.toOpenTelemetryAttributes(config),
-    };
-    logger.emit(logRecord);
-  }, config);
-
-  const cc = ClearcutLogger.getInstance(config);
-  if (cc) {
-    if (event instanceof CreditsUsedEvent) {
-      cc.logCreditsUsedEvent(event);
-    } else if (event instanceof OverageOptionSelectedEvent) {
-      cc.logOverageOptionSelectedEvent(event);
-    } else if (event instanceof EmptyWalletMenuShownEvent) {
-      cc.logEmptyWalletMenuShownEvent(event);
-    } else if (event instanceof CreditPurchaseClickEvent) {
-      cc.logCreditPurchaseClickEvent(event);
-    }
-  }
 }
 
 // ==========================================================================

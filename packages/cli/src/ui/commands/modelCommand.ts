@@ -142,14 +142,10 @@ const manageModelCommand: SlashCommand = {
   description: 'Opens a dialog to configure the model',
   kind: CommandKind.BUILT_IN,
   autoExecute: true,
-  action: async (context: CommandContext) => {
-    if (isStrliDistribution()) return { type: 'dialog', dialog: 'auth' };
-    if (context.services.agentContext?.config) {
-      await context.services.agentContext.config.refreshUserQuota();
-    }
+  action: async (_context: CommandContext) => {
     return {
       type: 'dialog',
-      dialog: 'model',
+      dialog: 'auth',
     };
   },
 };

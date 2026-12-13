@@ -183,8 +183,8 @@ describe('Strli distribution authentication settings', () => {
     const legacy: Settings = {
       security: {
         auth: {
-          selectedType: AuthType.LOGIN_WITH_GOOGLE,
-          enforcedType: AuthType.USE_VERTEX_AI,
+          selectedType: AuthType.STRLI_API,
+          enforcedType: AuthType.STRLI_API,
           useExternal: true,
         },
       },
@@ -196,7 +196,7 @@ describe('Strli distribution authentication settings', () => {
       useExternal: false,
     });
     expect(legacy.security?.auth?.selectedType).toBe(
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
     );
   });
 });
@@ -347,7 +347,7 @@ describe('Settings Loading and Merging', () => {
             return JSON.stringify({
               security: {
                 auth: {
-                  selectedType: AuthType.USE_GEMINI,
+                  selectedType: AuthType.STRLI_API,
                 },
               },
             });
@@ -356,15 +356,15 @@ describe('Settings Loading and Merging', () => {
         },
       );
 
-      vi.stubEnv('GEMINI_CLI_AUTH_OVERRIDE', AuthType.LOGIN_WITH_GOOGLE);
+      vi.stubEnv('GEMINI_CLI_AUTH_OVERRIDE', AuthType.STRLI_API);
 
       const settings = loadSettings(MOCK_WORKSPACE_DIR);
 
       expect(settings.user.settings.security?.auth?.selectedType).toBe(
-        AuthType.LOGIN_WITH_GOOGLE,
+        AuthType.STRLI_API,
       );
       expect(settings.merged.security.auth.selectedType).toBe(
-        AuthType.LOGIN_WITH_GOOGLE,
+        AuthType.STRLI_API,
       );
       expect(process.env['GEMINI_CLI_AUTH_OVERRIDE']).toBeUndefined();
     });
@@ -4252,7 +4252,7 @@ MALICIOUS_VAR=allowed-because-trusted
         loadEnvironment(
           createMockSettings({
             tools: { sandbox: false },
-            security: { auth: { selectedType: AuthType.USE_VERTEX_AI } },
+            security: { auth: { selectedType: AuthType.STRLI_API } },
           }).merged,
           MOCK_WORKSPACE_DIR,
         );
@@ -4278,7 +4278,7 @@ MALICIOUS_VAR=allowed-because-trusted
         loadEnvironment(
           createMockSettings({
             tools: { sandbox: false },
-            security: { auth: { selectedType: AuthType.USE_VERTEX_AI } },
+            security: { auth: { selectedType: AuthType.STRLI_API } },
           }).merged,
           MOCK_WORKSPACE_DIR,
         );
@@ -4306,7 +4306,7 @@ MALICIOUS_VAR=allowed-because-trusted
         loadEnvironment(
           createMockSettings({
             tools: { sandbox: false },
-            security: { auth: { selectedType: AuthType.USE_VERTEX_AI } },
+            security: { auth: { selectedType: AuthType.STRLI_API } },
           }).merged,
           MOCK_WORKSPACE_DIR,
         );
@@ -4335,7 +4335,7 @@ MALICIOUS_VAR=allowed-because-trusted
         loadEnvironment(
           createMockSettings({
             tools: { sandbox: false },
-            security: { auth: { selectedType: AuthType.USE_VERTEX_AI } },
+            security: { auth: { selectedType: AuthType.STRLI_API } },
           }).merged,
           MOCK_WORKSPACE_DIR,
         );
@@ -4358,7 +4358,7 @@ MALICIOUS_VAR=allowed-because-trusted
         loadEnvironment(
           createMockSettings({
             tools: { sandbox: false },
-            security: { auth: { selectedType: AuthType.USE_VERTEX_AI } },
+            security: { auth: { selectedType: AuthType.STRLI_API } },
           }).merged,
           MOCK_WORKSPACE_DIR,
         );

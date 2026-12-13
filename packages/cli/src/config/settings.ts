@@ -695,10 +695,6 @@ export function setUpCloudShellEnvironment(
 
   let value: string | undefined = 'cloudshell-gca';
 
-  if (selectedAuthType === AuthType.USE_VERTEX_AI) {
-    value = process.env[USER_GCP_PROJECT];
-  }
-
   if (envFilePath && fs.existsSync(envFilePath)) {
     const envFileContent = fs.readFileSync(envFilePath);
     const parsedEnv = dotenv.parse(envFileContent);

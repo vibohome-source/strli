@@ -137,7 +137,6 @@ describe('Full Terminal Tool Confirmation Snapshot', () => {
       await renderWithProviders(<App />, {
         uiState: mockUIState,
         quotaState: {
-          userTier: 'PRO',
           stats: {
             remaining: 100,
             limit: 1000,

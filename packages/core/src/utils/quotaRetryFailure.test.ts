@@ -6,10 +6,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { retryWithBackoff } from './retry.js';
-import {
-  TerminalQuotaError,
-  RetryableQuotaError,
-} from './googleQuotaErrors.js';
+import { TerminalQuotaError, RetryableQuotaError } from './httpErrors.js';
 import { debugLogger } from './debugLogger.js';
 
 describe('Issue #29805: Quota-exhausted 429 retried for hours', () => {

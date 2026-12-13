@@ -519,10 +519,7 @@ const baseMockUiState = {
   backgroundTasks: new Map(),
   backgroundTaskHeight: 0,
   quota: {
-    userTier: undefined,
     stats: undefined,
-    proQuotaRequest: null,
-    validationRequest: null,
   },
   hintMode: false,
   hintBuffer: '',
@@ -576,15 +573,9 @@ const mockUIActions: UIActions = {
   refreshStatic: vi.fn(),
   handleFinalSubmit: vi.fn(),
   handleClearScreen: vi.fn(),
-  handleProQuotaChoice: vi.fn(),
-  handleValidationChoice: vi.fn(),
-  handleOverageMenuChoice: vi.fn(),
-  handleEmptyWalletChoice: vi.fn(),
   setQueueErrorMessage: vi.fn(),
   addMessage: vi.fn(),
   popAllMessages: vi.fn(),
-  handleApiKeySubmit: vi.fn(),
-  handleApiKeyCancel: vi.fn(),
   setBannerVisible: vi.fn(),
   setShortcutsHelpVisible: vi.fn(),
   setCleanUiDetailsVisible: vi.fn(),
@@ -596,7 +587,6 @@ const mockUIActions: UIActions = {
   setActiveBackgroundTaskPid: vi.fn(),
   setIsBackgroundTaskListOpen: vi.fn(),
   setAuthContext: vi.fn(),
-  dismissLoginRestart: vi.fn(),
   onHintInput: vi.fn(),
   onHintBackspace: vi.fn(),
   onHintClear: vi.fn(),
@@ -604,7 +594,6 @@ const mockUIActions: UIActions = {
   handleRestart: vi.fn(),
   handleNewAgentsSelect: vi.fn(),
   getPreferredEditor: vi.fn(),
-  clearAccountSuspension: vi.fn(),
   setVoiceModeEnabled: vi.fn(),
 };
 
@@ -678,12 +667,7 @@ export const renderWithProviders = async (
   ) as UIState;
 
   const quotaState: QuotaState = {
-    userTier: undefined,
     stats: undefined,
-    proQuotaRequest: null,
-    validationRequest: null,
-    overageMenuRequest: null,
-    emptyWalletRequest: null,
     ...providedQuotaState,
   };
 

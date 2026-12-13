@@ -306,29 +306,7 @@ export const StatsDisplay: React.FC<StatsDisplayProps> = ({
         </StatRow>
         {showUserIdentity && selectedAuthType && (
           <StatRow title="Auth Method:">
-            <Text color={theme.text.primary}>
-              {selectedAuthType.startsWith('oauth')
-                ? userEmail
-                  ? `Signed in with Google (${userEmail})`
-                  : 'Signed in with Google'
-                : selectedAuthType}
-            </Text>
-          </StatRow>
-        )}
-        {showUserIdentity && tier && (
-          <StatRow title="Tier:">
-            <Text color={theme.text.primary}>{tier}</Text>
-          </StatRow>
-        )}
-        {showUserIdentity && creditBalance != null && creditBalance >= 0 && (
-          <StatRow title="Google AI Credits:">
-            <Text
-              color={
-                creditBalance > 0 ? theme.text.primary : theme.text.secondary
-              }
-            >
-              {creditBalance.toLocaleString()}
-            </Text>
+            <Text color={theme.text.primary}>{selectedAuthType}</Text>
           </StatRow>
         )}
         <StatRow title="Tool Calls:">

@@ -8,15 +8,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ApiError } from '@google/genai';
 import { AuthType } from '../core/contentGenerator.js';
-import { type HttpError, ModelNotFoundError } from './httpErrors.js';
+import {
+  type HttpError,
+  ModelNotFoundError,
+  TerminalQuotaError,
+  RetryableQuotaError,
+} from './httpErrors.js';
 import { retryWithBackoff } from './retry.js';
 import { setSimulate429 } from './testUtils.js';
 import { debugLogger } from './debugLogger.js';
-import {
-  TerminalQuotaError,
-  RetryableQuotaError,
-  ValidationRequiredError,
-} from './googleQuotaErrors.js';
 import { PREVIEW_GEMINI_MODEL } from '../config/models.js';
 import type { ModelPolicy } from '../availability/modelPolicy.js';
 import { createAvailabilityServiceMock } from '../availability/testUtils.js';
@@ -676,8 +676,8 @@ describe('retryWithBackoff', () => {
       expect(calledDelayMs).toBeLessThanOrEqual(12345 * 1.2);
     });
 
-    it.each([[AuthType.USE_GEMINI], [AuthType.USE_VERTEX_AI], [undefined]])(
-      'should invoke onPersistent429 callback (delegating decision) for non-Google auth users (authType: %s) on TerminalQuotaError',
+    it.each([[AuthType.STRLI_API], [undefined]])(
+      'should invoke onPersistent429 callback (delegating decision) for auth users (authType: %s) on TerminalQuotaError',
       async (authType) => {
         const fallbackCallback = vi.fn();
         const mockFn = vi.fn().mockImplementation(async () => {
@@ -789,14 +789,14 @@ describe('retryWithBackoff', () => {
         fallbackOccurred = true;
         return await fallbackCallback(authType, error);
       },
-      authType: AuthType.LOGIN_WITH_GOOGLE,
+      authType: AuthType.STRLI_API,
     });
 
     await vi.runAllTimersAsync();
 
     await expect(promise).resolves.toBe('success');
     expect(fallbackCallback).toHaveBeenCalledWith(
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
       expect.objectContaining({ status: 500 }),
     );
     // 3 attempts (initial + 2 retries) fail with 500, then fallback triggers, then 1 success
@@ -821,14 +821,14 @@ describe('retryWithBackoff', () => {
         fallbackOccurred = true;
         return await fallbackCallback(authType, error);
       },
-      authType: AuthType.LOGIN_WITH_GOOGLE,
+      authType: AuthType.STRLI_API,
     });
 
     await vi.runAllTimersAsync();
 
     await expect(promise).resolves.toBe('success');
     expect(fallbackCallback).toHaveBeenCalledWith(
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
       expect.any(ModelNotFoundError),
     );
     expect(mockFn).toHaveBeenCalledTimes(2);
@@ -889,7 +889,7 @@ describe('retryWithBackoff', () => {
           initialDelayMs: 1,
           getAvailabilityContext: getContext,
           onPersistent429,
-          authType: AuthType.LOGIN_WITH_GOOGLE,
+          authType: AuthType.STRLI_API,
         }),
       ).rejects.toThrow(TerminalQuotaError);
 
@@ -1086,49 +1086,4 @@ describe('retryWithBackoff', () => {
     });
   });
 
-  describe('ValidationRequiredError handling', () => {
-    it('should retry and resolve when onValidationRequired returns verify', async () => {
-      const validationError = new ValidationRequiredError(
-        'Validation required',
-        undefined,
-        'https://accounts.google.com/verify',
-        'Please verify',
-      );
-      const fn = vi
-        .fn()
-        .mockRejectedValueOnce(validationError)
-        .mockResolvedValueOnce('verified-success');
-      const onValidationRequired = vi.fn().mockResolvedValue('verify');
-
-      const result = await retryWithBackoff(fn, {
-        maxAttempts: 2,
-        onValidationRequired,
-      });
-
-      expect(result).toBe('verified-success');
-      expect(onValidationRequired).toHaveBeenCalledTimes(1);
-      expect(fn).toHaveBeenCalledTimes(2);
-    });
-
-    it('should bound verification retries to prevent an infinite verification loop', async () => {
-      const validationError = new ValidationRequiredError(
-        'Validation required',
-        undefined,
-        'https://accounts.google.com/verify',
-        'Please verify',
-      );
-      const fn = vi.fn().mockRejectedValue(validationError);
-      const onValidationRequired = vi.fn().mockResolvedValue('verify');
-
-      await expect(
-        retryWithBackoff(fn, {
-          maxAttempts: 2,
-          onValidationRequired,
-        }),
-      ).rejects.toThrow(ValidationRequiredError);
-
-      expect(onValidationRequired).toHaveBeenCalledTimes(3);
-      expect(fn).toHaveBeenCalledTimes(4);
-    });
-  });
 });

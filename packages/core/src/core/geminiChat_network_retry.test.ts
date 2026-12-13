@@ -677,7 +677,6 @@ describe('GeminiChat Network Retries', () => {
       mockConfig.getActiveModel = vi.fn(() => activeModel);
       mockConfig.getModel = vi.fn(() => DEFAULT_GEMINI_MODEL_AUTO);
       mockConfig.getMaxAttempts = vi.fn(() => 5);
-      mockConfig.getUserTier = vi.fn(() => undefined);
       vi.spyOn(policyCatalog, 'getModelPolicyChain').mockReturnValue([
         {
           model: DEFAULT_GEMINI_MODEL,

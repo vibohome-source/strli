@@ -48,17 +48,9 @@ import { HookType } from '../../hooks/types.js';
 import { AgentTerminateMode } from '../../agents/types.js';
 import { ApprovalMode } from '../../policy/types.js';
 import { GIT_COMMIT_INFO, CLI_VERSION } from '../../generated/git-commit.js';
-import { UserAccountManager } from '../../utils/userAccountManager.js';
-import { InstallationManager } from '../../utils/installationManager.js';
 
 import si, { type Systeminformation } from 'systeminformation';
 import * as os from 'node:os';
-import {
-  CreditsUsedEvent,
-  OverageOptionSelectedEvent,
-  EmptyWalletMenuShownEvent,
-  CreditPurchaseClickEvent,
-} from '../billingEvents.js';
 
 interface CustomMatchers<R = unknown> {
   toHaveMetadataValue: ([key, value]: [EventMetadataKey, string]) => R;
@@ -151,9 +143,6 @@ vi.mock('systeminformation', () => ({
   },
 }));
 
-const mockUserAccount = vi.mocked(UserAccountManager.prototype);
-const mockInstallMgr = vi.mocked(InstallationManager.prototype);
-
 beforeEach(() => {
   // Ensure Antigravity detection doesn't interfere with other tests
   vi.stubEnv('ANTIGRAVITY_CLI_ALIAS', '');
@@ -229,14 +218,6 @@ describe('ClearcutLogger', () => {
     });
     ClearcutLogger.clearInstance();
 
-    mockUserAccount.getCachedGoogleAccount.mockReturnValue(cachedGoogleAccount);
-    mockUserAccount.getLifetimeGoogleAccounts.mockReturnValue(
-      lifetimeGoogleAccounts,
-    );
-    mockInstallMgr.getInstallationId = vi
-      .fn()
-      .mockReturnValue('test-installation-id');
-
     const logger = ClearcutLogger.getInstance(loggerConfig);
 
     return { logger, loggerConfig };
@@ -295,7 +276,7 @@ describe('ClearcutLogger', () => {
     it('logs default metadata', () => {
       // Define expected values
       const session_id = 'my-session-id';
-      const auth_type = AuthType.USE_GEMINI;
+      const auth_type = AuthType.STRLI_API;
       const google_accounts = 123;
       const surface = 'ide-1234';
       const cli_version = CLI_VERSION;
@@ -1554,101 +1535,6 @@ describe('ClearcutLogger', () => {
       expect(events[0]).toHaveMetadataValue([
         EventMetadataKey.GEMINI_CLI_HOOK_EXIT_CODE,
         '0',
-      ]);
-    });
-  });
-
-  describe('logCreditsUsedEvent', () => {
-    it('logs an event with model, consumed, and remaining credits', () => {
-      const { logger } = setup();
-      const event = new CreditsUsedEvent('gemini-3-pro-preview', 10, 490);
-
-      logger?.logCreditsUsedEvent(event);
-
-      const events = getEvents(logger!);
-      expect(events.length).toBe(1);
-      expect(events[0]).toHaveEventName(EventNames.CREDITS_USED);
-      expect(events[0]).toHaveMetadataValue([
-        EventMetadataKey.GEMINI_CLI_BILLING_MODEL,
-        '"gemini-3-pro-preview"',
-      ]);
-      expect(events[0]).toHaveMetadataValue([
-        EventMetadataKey.GEMINI_CLI_BILLING_CREDITS_CONSUMED,
-        '10',
-      ]);
-      expect(events[0]).toHaveMetadataValue([
-        EventMetadataKey.GEMINI_CLI_BILLING_CREDITS_REMAINING,
-        '490',
-      ]);
-    });
-  });
-
-  describe('logOverageOptionSelectedEvent', () => {
-    it('logs an event with model, selected option, and credit balance', () => {
-      const { logger } = setup();
-      const event = new OverageOptionSelectedEvent(
-        'gemini-3-pro-preview',
-        'use_credits',
-        350,
-      );
-
-      logger?.logOverageOptionSelectedEvent(event);
-
-      const events = getEvents(logger!);
-      expect(events.length).toBe(1);
-      expect(events[0]).toHaveEventName(EventNames.OVERAGE_OPTION_SELECTED);
-      expect(events[0]).toHaveMetadataValue([
-        EventMetadataKey.GEMINI_CLI_BILLING_MODEL,
-        '"gemini-3-pro-preview"',
-      ]);
-      expect(events[0]).toHaveMetadataValue([
-        EventMetadataKey.GEMINI_CLI_BILLING_SELECTED_OPTION,
-        '"use_credits"',
-      ]);
-      expect(events[0]).toHaveMetadataValue([
-        EventMetadataKey.GEMINI_CLI_BILLING_CREDIT_BALANCE,
-        '350',
-      ]);
-    });
-  });
-
-  describe('logEmptyWalletMenuShownEvent', () => {
-    it('logs an event with the model', () => {
-      const { logger } = setup();
-      const event = new EmptyWalletMenuShownEvent('gemini-3-pro-preview');
-
-      logger?.logEmptyWalletMenuShownEvent(event);
-
-      const events = getEvents(logger!);
-      expect(events.length).toBe(1);
-      expect(events[0]).toHaveEventName(EventNames.EMPTY_WALLET_MENU_SHOWN);
-      expect(events[0]).toHaveMetadataValue([
-        EventMetadataKey.GEMINI_CLI_BILLING_MODEL,
-        '"gemini-3-pro-preview"',
-      ]);
-    });
-  });
-
-  describe('logCreditPurchaseClickEvent', () => {
-    it('logs an event with model and source', () => {
-      const { logger } = setup();
-      const event = new CreditPurchaseClickEvent(
-        'empty_wallet_menu',
-        'gemini-3-pro-preview',
-      );
-
-      logger?.logCreditPurchaseClickEvent(event);
-
-      const events = getEvents(logger!);
-      expect(events.length).toBe(1);
-      expect(events[0]).toHaveEventName(EventNames.CREDIT_PURCHASE_CLICK);
-      expect(events[0]).toHaveMetadataValue([
-        EventMetadataKey.GEMINI_CLI_BILLING_MODEL,
-        '"gemini-3-pro-preview"',
-      ]);
-      expect(events[0]).toHaveMetadataValue([
-        EventMetadataKey.GEMINI_CLI_BILLING_PURCHASE_SOURCE,
-        '"empty_wallet_menu"',
       ]);
     });
   });

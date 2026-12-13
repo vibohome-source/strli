@@ -142,7 +142,6 @@ export function resolvePolicyChain(
         chain = getModelPolicyChain({
           previewEnabled,
           isAutoSelection,
-          userTier: config.getUserTier(),
           useGemini31,
           useCustomToolModel,
           useLatestFlash,
@@ -154,7 +153,6 @@ export function resolvePolicyChain(
         chain = getModelPolicyChain({
           previewEnabled: false,
           isAutoSelection,
-          userTier: config.getUserTier(),
           useGemini31,
           useCustomToolModel,
           useLatestFlash,

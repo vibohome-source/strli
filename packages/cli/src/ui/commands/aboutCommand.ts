@@ -13,8 +13,6 @@ import process from 'node:process';
 import { MessageType, type HistoryItemAbout } from '../types.js';
 import {
   IdeClient,
-  UserAccountManager,
-  debugLogger,
   getVersion,
 } from '@google/gemini-cli-core';
 
@@ -39,17 +37,8 @@ export const aboutCommand: SlashCommand = {
     const cliVersion = await getVersion();
     const selectedAuthType =
       context.services.settings.merged.security.auth.selectedType || '';
-    const gcpProject = process.env['GOOGLE_CLOUD_PROJECT'] || '';
+    const gcpProject = '';
     const ideClient = await getIdeClientName(context);
-
-    const userAccountManager = new UserAccountManager();
-    const cachedAccount = userAccountManager.getCachedGoogleAccount();
-    debugLogger.log('AboutCommand: Retrieved cached Google account', {
-      cachedAccount,
-    });
-    const userEmail = cachedAccount ?? undefined;
-
-    const tier = context.services.agentContext?.config.getUserTierName();
 
     const aboutItem: Omit<HistoryItemAbout, 'id'> = {
       type: MessageType.ABOUT,
@@ -60,8 +49,6 @@ export const aboutCommand: SlashCommand = {
       selectedAuthType,
       gcpProject,
       ideClient,
-      userEmail,
-      tier,
     };
 
     context.ui.addItem(aboutItem);

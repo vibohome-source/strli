@@ -121,7 +121,6 @@ import { DiscoveredMCPTool } from '../tools/mcp-tool.js';
 import * as uiTelemetry from './uiTelemetry.js';
 import { makeFakeConfig } from '../test-utils/config.js';
 import { ClearcutLogger } from './clearcut-logger/clearcut-logger.js';
-import { UserAccountManager } from '../utils/userAccountManager.js';
 import { InstallationManager } from '../utils/installationManager.js';
 import { AgentTerminateMode } from '../agents/types.js';
 
@@ -150,10 +149,6 @@ describe('loggers', () => {
     vi.spyOn(uiTelemetry.uiTelemetryService, 'addEvent').mockImplementation(
       mockUiEvent.addEvent,
     );
-    vi.spyOn(
-      UserAccountManager.prototype,
-      'getCachedGoogleAccount',
-    ).mockReturnValue('test-user@example.com');
     vi.spyOn(
       InstallationManager.prototype,
       'getInstallationId',
@@ -212,7 +207,7 @@ describe('loggers', () => {
       getContentGeneratorConfig: () => ({
         model: 'test-model',
         apiKey: 'test-api-key',
-        authType: AuthType.USE_VERTEX_AI,
+        authType: AuthType.STRLI_API,
       }),
       getTelemetryEnabled: () => true,
       getUsageStatisticsEnabled: () => true,
@@ -327,7 +322,7 @@ describe('loggers', () => {
       const event = new UserPromptEvent(
         11,
         'prompt-id-8',
-        AuthType.USE_VERTEX_AI,
+        AuthType.STRLI_API,
         'test-prompt',
       );
 
@@ -366,7 +361,7 @@ describe('loggers', () => {
       const event = new UserPromptEvent(
         11,
         'prompt-id-9',
-        AuthType.COMPUTE_ADC,
+        AuthType.STRLI_API,
         'test-prompt',
       );
 
@@ -469,7 +464,7 @@ describe('loggers', () => {
             },
           ],
         },
-        AuthType.LOGIN_WITH_GOOGLE,
+        AuthType.STRLI_API,
         usageData,
         'test-response',
       );
@@ -588,7 +583,7 @@ describe('loggers', () => {
         100,
         { prompt_id: 'prompt-id-1', contents: [] },
         { candidates: [] },
-        AuthType.LOGIN_WITH_GOOGLE,
+        AuthType.STRLI_API,
         undefined,
         'test-response',
       );
@@ -626,7 +621,7 @@ describe('loggers', () => {
         100,
         { prompt_id: 'prompt-id-role', contents: [] },
         { candidates: [] },
-        AuthType.LOGIN_WITH_GOOGLE,
+        AuthType.STRLI_API,
         {},
         'test-response',
         LlmRole.SUBAGENT,
@@ -662,7 +657,7 @@ describe('loggers', () => {
         100,
         { prompt_id: 'prompt-id-noprompts', contents: [] },
         { candidates: [] },
-        AuthType.LOGIN_WITH_GOOGLE,
+        AuthType.STRLI_API,
         {},
         'this response should be hidden',
       );
@@ -679,7 +674,7 @@ describe('loggers', () => {
         100,
         { prompt_id: 'prompt-id-withprompts', contents: [] },
         { candidates: [] },
-        AuthType.LOGIN_WITH_GOOGLE,
+        AuthType.STRLI_API,
         {},
         'this response should be visible',
       );
@@ -756,7 +751,7 @@ describe('loggers', () => {
             port: 8080,
           },
         },
-        AuthType.LOGIN_WITH_GOOGLE,
+        AuthType.STRLI_API,
         'ApiError',
         503,
       );
@@ -848,7 +843,7 @@ describe('loggers', () => {
         'error',
         100,
         { prompt_id: 'prompt-id-1', contents: [] },
-        AuthType.LOGIN_WITH_GOOGLE,
+        AuthType.STRLI_API,
         'ApiError',
         500,
       );
@@ -881,7 +876,7 @@ describe('loggers', () => {
         'error',
         100,
         { prompt_id: 'prompt-id-role', contents: [] },
-        AuthType.LOGIN_WITH_GOOGLE,
+        AuthType.STRLI_API,
         'ApiError',
         503,
         LlmRole.SUBAGENT,
@@ -909,12 +904,10 @@ describe('loggers', () => {
       getTelemetryLogPromptsEnabled: () => true,
       getTelemetryTracesEnabled: () => false,
       isInteractive: () => false,
-      getExperiments: () => undefined,
-      getExperimentsAsync: async () => undefined,
       getContentGeneratorConfig: () => ({
-        authType: AuthType.LOGIN_WITH_GOOGLE,
+        authType: AuthType.STRLI_API,
       }),
-    } as Config;
+    } as unknown as Config;
 
     it('should log an API request with request_text', () => {
       const event = new ApiRequestEvent(
@@ -988,12 +981,10 @@ describe('loggers', () => {
         getTelemetryLogPromptsEnabled: () => true,
         getTelemetryTracesEnabled: () => true, // Enabled
         isInteractive: () => false,
-        getExperiments: () => undefined,
-        getExperimentsAsync: async () => undefined,
         getContentGeneratorConfig: () => ({
-          authType: AuthType.USE_GEMINI,
+          authType: AuthType.STRLI_API,
         }),
-      } as Config;
+      } as unknown as Config;
 
       const promptDetails = {
         prompt_id: 'prompt-id-semantic-1',
@@ -1078,12 +1069,10 @@ describe('loggers', () => {
         getTelemetryLogPromptsEnabled: () => false,
         getTelemetryTracesEnabled: () => false, // Disabled
         isInteractive: () => false,
-        getExperiments: () => undefined,
-        getExperimentsAsync: async () => undefined,
         getContentGeneratorConfig: () => ({
-          authType: AuthType.USE_VERTEX_AI,
+          authType: AuthType.STRLI_API,
         }),
-      } as Config;
+      } as unknown as Config;
 
       const promptDetails = {
         prompt_id: 'prompt-id-semantic-2',
@@ -1138,13 +1127,11 @@ describe('loggers', () => {
         getTelemetryLogPromptsEnabled: () => true,
         getTelemetryTracesEnabled: () => false,
         isInteractive: () => false,
-        getExperiments: () => undefined,
-        getExperimentsAsync: async () => undefined,
         getUsageStatisticsEnabled: () => true,
         getContentGeneratorConfig: () => ({
-          authType: AuthType.USE_GEMINI,
+          authType: AuthType.STRLI_API,
         }),
-      } as Config;
+      } as unknown as Config;
 
       const promptDetails = {
         prompt_id: 'prompt-id-semantic-3',
@@ -1202,7 +1189,7 @@ describe('loggers', () => {
     } as unknown as Config;
 
     it('should log flash fallback event', () => {
-      const event = new FlashFallbackEvent(AuthType.USE_VERTEX_AI);
+      const event = new FlashFallbackEvent(AuthType.STRLI_API);
 
       logFlashFallback(mockConfig, event);
 

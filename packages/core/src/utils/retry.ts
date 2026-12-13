@@ -5,15 +5,14 @@
  */
 
 import { ApiError, type GenerateContentResponse } from '@google/genai';
-import {
-  TerminalQuotaError,
-  RetryableQuotaError,
-  ValidationRequiredError,
-  classifyGoogleError,
-} from './googleQuotaErrors.js';
 import { delay, createAbortError } from './delay.js';
 import { debugLogger } from './debugLogger.js';
-import { getErrorStatus, ModelNotFoundError } from './httpErrors.js';
+import {
+  getErrorStatus,
+  ModelNotFoundError,
+  RetryableQuotaError,
+  TerminalQuotaError,
+} from './httpErrors.js';
 import type { RetryAvailabilityContext } from '../availability/modelPolicy.js';
 
 export type { RetryAvailabilityContext };
@@ -29,9 +28,6 @@ export interface RetryOptions {
     authType?: string,
     error?: unknown,
   ) => Promise<string | boolean | null>;
-  onValidationRequired?: (
-    error: ValidationRequiredError,
-  ) => Promise<'verify' | 'change_auth' | 'cancel'>;
   authType?: string;
   retryFetchErrors?: boolean;
   signal?: AbortSignal;
@@ -234,42 +230,21 @@ export function isRetryableError(
   return false;
 }
 
-/**
- * Enriches quota-related errors with helpful hints if using a shared Google project
- * without a dedicated user project set in their environment.
- */
-function enrichQuotaError(error: Error, authType?: string): Error {
-  const isQuotaError =
+function classifyRetryError(error: unknown): unknown {
+  if (
     error instanceof TerminalQuotaError ||
     error instanceof RetryableQuotaError ||
-    error.name === 'TerminalQuotaError' ||
-    error.name === 'RetryableQuotaError';
-
-  if (
-    isQuotaError &&
-    (authType === 'oauth-personal' ||
-      authType === 'compute-default-credentials' ||
-      authType === 'LOGIN_WITH_GOOGLE' ||
-      authType === 'COMPUTE_ADC')
+    error instanceof ModelNotFoundError
   ) {
-    const hasUserProject = !!(
-      process.env['GOOGLE_CLOUD_PROJECT'] ||
-      process.env['GOOGLE_CLOUD_PROJECT_ID']
-    );
-    if (!hasUserProject) {
-      const enrichment =
-        '\n\n💡 Tip: The shared Google Cloud project is experiencing high traffic and has hit its quota limits. ' +
-        'To get dedicated, uninterrupted quota, please set your own Google Cloud project by running:\n' +
-        '  gcloud config set project [PROJECT_ID]\n' +
-        'or by setting the GOOGLE_CLOUD_PROJECT environment variable.';
-      if (!error.message.includes('💡 Tip:')) {
-        Object.defineProperty(error, 'message', {
-          value: error.message + enrichment,
-          writable: true,
-          configurable: true,
-        });
-      }
-    }
+    return error;
+  }
+  const status = getErrorStatus(error);
+  if (status === 429) {
+    const message = error instanceof Error ? error.message : String(error);
+    return new RetryableQuotaError(message, error);
+  }
+  if (status === 404 && error instanceof Error) {
+    return new ModelNotFoundError(error.message, status);
   }
   return error;
 }
@@ -302,7 +277,6 @@ export async function retryWithBackoff<T>(
     initialDelayMs,
     maxDelayMs,
     onPersistent429,
-    onValidationRequired,
     authType,
     shouldRetryOnError,
     shouldRetryOnContent,
@@ -321,9 +295,7 @@ export async function retryWithBackoff<T>(
 
   let attempt = 0;
   let capacityAttempts = 0;
-  let validationAttempts = 0;
   const MAX_SILENT_CAPACITY_ATTEMPTS = 3;
-  const MAX_VALIDATION_ATTEMPTS = 3;
   let currentDelay = initialDelayMs;
   const throwIfAborted = () => {
     if (signal?.aborted) {
@@ -367,7 +339,7 @@ export async function retryWithBackoff<T>(
       }
       throwIfAborted();
 
-      let classifiedError = classifyGoogleError(error);
+      let classifiedError = classifyRetryError(error);
 
       const errorCode = getErrorStatus(error);
 
@@ -462,34 +434,8 @@ export async function retryWithBackoff<T>(
             }
           }
           // Terminal/not_found already recorded; nothing else to mark here.
-          throw classifiedError instanceof Error
-            ? enrichQuotaError(classifiedError, authType)
-            : classifiedError; // Throw if no fallback or fallback failed.
+          throw classifiedError; // Throw if no fallback or fallback failed.
         }
-      }
-
-      // Handle ValidationRequiredError - user needs to verify before proceeding
-      if (classifiedError instanceof ValidationRequiredError) {
-        if (
-          onValidationRequired &&
-          validationAttempts < MAX_VALIDATION_ATTEMPTS
-        ) {
-          validationAttempts++;
-          try {
-            const intent = await onValidationRequired(classifiedError);
-            if (intent === 'verify') {
-              // User verified, retry the request (bounded by MAX_VALIDATION_ATTEMPTS)
-              attempt = 0;
-              currentDelay = initialDelayMs;
-              continue;
-            }
-            // 'change_auth' or 'cancel' - mark as handled and throw
-            classifiedError.userHandled = true;
-          } catch (validationError) {
-            debugLogger.warn('Validation handler failed:', validationError);
-          }
-        }
-        throw classifiedError;
       }
 
       const is500 =
@@ -518,7 +464,7 @@ export async function retryWithBackoff<T>(
             }
           }
           throw classifiedError instanceof RetryableQuotaError
-            ? enrichQuotaError(classifiedError, authType)
+            ? classifiedError
             : error;
         }
 
@@ -527,7 +473,7 @@ export async function retryWithBackoff<T>(
           classifiedError.retryDelayMs !== undefined
         ) {
           if (classifiedError.retryDelayMs > maxDelayMs) {
-            throw enrichQuotaError(classifiedError, authType);
+            throw classifiedError;
           }
           currentDelay = Math.max(currentDelay, classifiedError.retryDelayMs);
           // Positive jitter up to +20% while respecting server minimum delay

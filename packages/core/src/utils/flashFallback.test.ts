@@ -18,16 +18,20 @@ import { retryWithBackoff } from './retry.js';
 import { AuthType } from '../core/contentGenerator.js';
 // Import the new types (Assuming this test file is in packages/core/src/utils/)
 import type { FallbackModelHandler } from '../fallback/types.js';
-import type { GoogleApiError } from './googleErrors.js';
-import { type HttpError } from './httpErrors.js';
-import { TerminalQuotaError } from './googleQuotaErrors.js';
+import { type HttpError, TerminalQuotaError } from './httpErrors.js';
+
+interface MockApiError {
+  code: number;
+  message: string;
+  details: unknown[];
+}
 
 vi.mock('node:fs');
 
 // Update the description to reflect that this tests the retry utility's integration
 describe('Retry Utility Fallback Integration', () => {
   let config: Config;
-  let mockGoogleApiError: GoogleApiError;
+  let mockGoogleApiError: MockApiError;
 
   beforeEach(() => {
     vi.mocked(fs.existsSync).mockReturnValue(true);
@@ -95,12 +99,12 @@ describe('Retry Utility Fallback Integration', () => {
       initialDelayMs: 1,
       maxDelayMs: 10,
       onPersistent429: mockPersistent429Callback,
-      authType: AuthType.LOGIN_WITH_GOOGLE,
+      authType: AuthType.STRLI_API,
     });
 
     expect(fallbackCalled).toBe(true);
     expect(mockPersistent429Callback).toHaveBeenCalledWith(
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
       expect.any(TerminalQuotaError),
     );
     expect(result).toBe('success after fallback');
@@ -125,14 +129,14 @@ describe('Retry Utility Fallback Integration', () => {
       initialDelayMs: 1,
       maxDelayMs: 10,
       onPersistent429: mockPersistent429Callback,
-      authType: AuthType.LOGIN_WITH_GOOGLE,
+      authType: AuthType.STRLI_API,
     });
 
     await expect(promise).rejects.toThrow('Capacity exhausted');
     expect(mockApiCall).toHaveBeenCalledTimes(1); // Only called once because it's terminal and fallback returned null
     expect(mockPersistent429Callback).toHaveBeenCalledTimes(1);
     expect(mockPersistent429Callback).toHaveBeenCalledWith(
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
       expect.any(TerminalQuotaError),
     );
   });
@@ -157,7 +161,7 @@ describe('Retry Utility Fallback Integration', () => {
       initialDelayMs: 1,
       maxDelayMs: 10,
       onPersistent429: mockPersistent429Callback,
-      authType: AuthType.LOGIN_WITH_GOOGLE,
+      authType: AuthType.STRLI_API,
     });
 
     await expect(promise).rejects.toThrow('Simulated 499 error');
@@ -179,7 +183,7 @@ describe('Retry Utility Fallback Integration', () => {
       initialDelayMs: 1,
       maxDelayMs: 10,
       onPersistent429: fallbackCallback,
-      authType: AuthType.USE_GEMINI, // API key auth type
+      authType: AuthType.STRLI_API,
     });
 
     await expect(promise).rejects.toThrow('Daily limit');

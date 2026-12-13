@@ -34,9 +34,7 @@ import {
   hasRedirectionAsync,
   isDefaultHasRedirection,
   processRestorableToolCalls,
-  recordToolCallInteractions,
   ToolErrorType,
-  ValidationRequiredError,
   coreEvents,
   CoreEvent,
   CoreToolCallStatus,
@@ -402,8 +400,6 @@ export const useGeminiStream = (
           client
             ?.getChat?.()
             ?.recordCompletedToolCalls(currentModel, normalizedCompletedCalls);
-
-          await recordToolCallInteractions(config, normalizedCompletedCalls);
         } catch (error) {
           debugLogger.warn(
             `Error recording completed tool call information: ${error}`,
@@ -1879,15 +1875,11 @@ export const useGeminiStream = (
 
           const userMessageTimestamp = Date.now();
 
-          // Reset quota error flag when starting a new query (not a continuation)
+          // Reset error/note state when starting a new query (not a continuation)
           if (!options?.isContinuation) {
             pendingToolCallRequestsRef.current = [];
             autoNudgeAttemptCountRef.current = 0;
             setModelSwitchedFromQuotaError(false);
-            config.setQuotaErrorOccurred(false);
-            config.resetBillingTurnState(
-              settings.merged.billing?.overageStrategy,
-            );
             suppressedToolErrorCountRef.current = 0;
             suppressedToolErrorNoteShownRef.current = false;
             lowVerbosityFailureNoteShownRef.current = false;
@@ -2010,12 +2002,6 @@ export const useGeminiStream = (
               spanMetadata.error = error;
               if (error instanceof UnauthorizedError) {
                 onAuthError('Session expired or is unauthorized.');
-              } else if (
-                // Suppress ValidationRequiredError if it was marked as handled (e.g. user clicked change_auth or cancelled)
-                error instanceof ValidationRequiredError &&
-                error.userHandled
-              ) {
-                // Error was handled by validation dialog, don't display again
               } else if (!isNodeError(error) || error.name !== 'AbortError') {
                 maybeAddSuppressedToolErrorNote(userMessageTimestamp);
                 addItem(
@@ -2059,7 +2045,6 @@ export const useGeminiStream = (
       maybeAddSuppressedToolErrorNote,
       maybeAddLowVerbosityFailureNote,
       isRespondingRef,
-      settings.merged.billing?.overageStrategy,
       setIsResponding,
     ],
   );

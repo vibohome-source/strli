@@ -337,21 +337,7 @@ export const ModelStatsDisplay: React.FC<ModelStatsDisplayProps> = ({
           <Box width={28}>
             <Text color={theme.text.link}>Auth Method:</Text>
           </Box>
-          <Text color={theme.text.primary}>
-            {selectedAuthType.startsWith('oauth')
-              ? userEmail
-                ? `Signed in with Google (${userEmail})`
-                : 'Signed in with Google'
-              : selectedAuthType}
-          </Text>
-        </Box>
-      )}
-      {showUserIdentity && tier && (
-        <Box>
-          <Box width={28}>
-            <Text color={theme.text.link}>Tier:</Text>
-          </Box>
-          <Text color={theme.text.primary}>{tier}</Text>
+          <Text color={theme.text.primary}>{selectedAuthType}</Text>
         </Box>
       )}
       {isAuto &&

@@ -21,8 +21,6 @@ import {
 } from './config.js';
 import { createMockSandboxConfig } from '@google/gemini-cli-test-utils';
 import { DEFAULT_MAX_ATTEMPTS } from '../utils/retry.js';
-import { ExperimentFlags } from '../code_assist/experiments/flagNames.js';
-import { debugLogger } from '../utils/debugLogger.js';
 import { coreEvents } from '../utils/events.js';
 import { ApprovalMode } from '../policy/types.js';
 import {
@@ -74,10 +72,6 @@ import {
   DEFAULT_GEMINI_MODEL,
   PREVIEW_GEMINI_3_1_MODEL,
   DEFAULT_GEMINI_MODEL_AUTO,
-  PREVIEW_GEMINI_MODEL_AUTO,
-  PREVIEW_GEMINI_FLASH_MODEL,
-  DEFAULT_GEMINI_FLASH_MODEL,
-  DEFAULT_GEMINI_FLASH_LITE_MODEL,
   resetModelsForTesting,
 } from './models.js';
 import { Storage } from './storage.js';
@@ -268,11 +262,7 @@ vi.mock('../context/memoryContextManager.js', () => ({
 
 import { BaseLlmClient } from '../core/baseLlmClient.js';
 import { tokenLimit } from '../core/tokenLimits.js';
-import { getCodeAssistServer } from '../code_assist/codeAssist.js';
-import { getExperiments } from '../code_assist/experiments/experiments.js';
-import type { CodeAssistServer } from '../code_assist/server.js';
 import { MemoryContextManager } from '../context/memoryContextManager.js';
-import { UserTierId } from '../code_assist/types.js';
 import type {
   ModelConfigService,
   ModelConfigServiceConfig,
@@ -284,8 +274,6 @@ vi.mock('../core/localLiteRtLmClient.js');
 vi.mock('../core/tokenLimits.js', () => ({
   tokenLimit: vi.fn(),
 }));
-vi.mock('../code_assist/codeAssist.js');
-vi.mock('../code_assist/experiments/experiments.js');
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -413,10 +401,6 @@ describe('Server Config (config.ts)', () => {
   beforeEach(() => {
     // Reset mocks if necessary
     vi.clearAllMocks();
-    vi.mocked(getExperiments).mockResolvedValue({
-      experimentIds: [],
-      flags: {},
-    });
   });
 
   describe('initialize', () => {
@@ -539,251 +523,16 @@ describe('Server Config (config.ts)', () => {
         expect(await config.getCompressionThreshold()).toBe(0.5);
       });
 
-      it('should return the remote experiment threshold if it is a positive number', async () => {
-        const config = new Config({
-          ...baseParams,
-          experiments: {
-            flags: {
-              [ExperimentFlags.CONTEXT_COMPRESSION_THRESHOLD]: {
-                floatValue: 0.8,
-              },
-            },
-          },
-        } as unknown as ConfigParameters);
-        expect(await config.getCompressionThreshold()).toBe(0.8);
-      });
-
-      it('should return undefined if the remote experiment threshold is 0', async () => {
-        const config = new Config({
-          ...baseParams,
-          experiments: {
-            flags: {
-              [ExperimentFlags.CONTEXT_COMPRESSION_THRESHOLD]: {
-                floatValue: 0.0,
-              },
-            },
-          },
-        } as unknown as ConfigParameters);
-        expect(await config.getCompressionThreshold()).toBeUndefined();
-      });
-
-      it('should return undefined if there are no experiments', async () => {
+      it('should return undefined if no threshold is configured', async () => {
         const config = new Config(baseParams);
         expect(await config.getCompressionThreshold()).toBeUndefined();
       });
     });
 
     describe('getUserCaching', () => {
-      it('should return the remote experiment flag when available', async () => {
-        const config = new Config({
-          ...baseParams,
-          experiments: {
-            flags: {
-              [ExperimentFlags.USER_CACHING]: {
-                boolValue: true,
-              },
-            },
-            experimentIds: [],
-          },
-        });
-        expect(await config.getUserCaching()).toBe(true);
-      });
-
-      it('should return false when the remote flag is false', async () => {
-        const config = new Config({
-          ...baseParams,
-          experiments: {
-            flags: {
-              [ExperimentFlags.USER_CACHING]: {
-                boolValue: false,
-              },
-            },
-            experimentIds: [],
-          },
-        });
-        expect(await config.getUserCaching()).toBe(false);
-      });
-
-      it('should return undefined if there are no experiments', async () => {
+      it('should return undefined by default', async () => {
         const config = new Config(baseParams);
         expect(await config.getUserCaching()).toBeUndefined();
-      });
-    });
-
-    describe('getNumericalRoutingEnabled', () => {
-      it('should return true by default if there are no experiments', async () => {
-        const config = new Config(baseParams);
-        expect(await config.getNumericalRoutingEnabled()).toBe(true);
-      });
-
-      it('should return true if the remote flag is set to true', async () => {
-        const config = new Config({
-          ...baseParams,
-          experiments: {
-            flags: {
-              [ExperimentFlags.ENABLE_NUMERICAL_ROUTING]: {
-                boolValue: true,
-              },
-            },
-            experimentIds: [],
-          },
-        } as unknown as ConfigParameters);
-        expect(await config.getNumericalRoutingEnabled()).toBe(true);
-      });
-
-      it('should return false if the remote flag is explicitly set to false', async () => {
-        const config = new Config({
-          ...baseParams,
-          experiments: {
-            flags: {
-              [ExperimentFlags.ENABLE_NUMERICAL_ROUTING]: {
-                boolValue: false,
-              },
-            },
-            experimentIds: [],
-          },
-        } as unknown as ConfigParameters);
-        expect(await config.getNumericalRoutingEnabled()).toBe(false);
-      });
-    });
-
-    describe('getResolvedClassifierThreshold', () => {
-      it('should return 90 by default if there are no experiments', async () => {
-        const config = new Config(baseParams);
-        expect(await config.getResolvedClassifierThreshold()).toBe(90);
-      });
-
-      it('should return the remote flag value if it is within range (0-100)', async () => {
-        const config = new Config({
-          ...baseParams,
-          experiments: {
-            flags: {
-              [ExperimentFlags.CLASSIFIER_THRESHOLD]: {
-                intValue: '75',
-              },
-            },
-            experimentIds: [],
-          },
-        } as unknown as ConfigParameters);
-        expect(await config.getResolvedClassifierThreshold()).toBe(75);
-      });
-
-      it('should return 90 if the remote flag is out of range (less than 0)', async () => {
-        const config = new Config({
-          ...baseParams,
-          experiments: {
-            flags: {
-              [ExperimentFlags.CLASSIFIER_THRESHOLD]: {
-                intValue: '-10',
-              },
-            },
-            experimentIds: [],
-          },
-        } as unknown as ConfigParameters);
-        expect(await config.getResolvedClassifierThreshold()).toBe(90);
-      });
-
-      it('should return 90 if the remote flag is out of range (greater than 100)', async () => {
-        const config = new Config({
-          ...baseParams,
-          experiments: {
-            flags: {
-              [ExperimentFlags.CLASSIFIER_THRESHOLD]: {
-                intValue: '110',
-              },
-            },
-            experimentIds: [],
-          },
-        } as unknown as ConfigParameters);
-        expect(await config.getResolvedClassifierThreshold()).toBe(90);
-      });
-    });
-
-    describe('getGemini31LaunchedSync', () => {
-      it.each([AuthType.USE_GEMINI, AuthType.USE_VERTEX_AI, AuthType.GATEWAY])(
-        'should return true for %s',
-        async (authType) => {
-          const config = new Config(baseParams);
-          vi.mocked(createContentGeneratorConfig).mockResolvedValue({
-            authType,
-          });
-          await config.refreshAuth(authType);
-          expect(config.getGemini31LaunchedSync()).toBe(true);
-        },
-      );
-
-      it('should fallback to experiments for other auth types', async () => {
-        vi.mocked(getExperiments).mockResolvedValue({
-          experimentIds: [],
-          flags: {
-            [ExperimentFlags.GEMINI_3_1_PRO_LAUNCHED]: {
-              flagId: ExperimentFlags.GEMINI_3_1_PRO_LAUNCHED,
-              boolValue: true,
-            },
-          },
-        });
-
-        const config = new Config(baseParams);
-
-        vi.mocked(createContentGeneratorConfig).mockResolvedValue({
-          authType: AuthType.LOGIN_WITH_GOOGLE,
-        });
-
-        await config.refreshAuth(AuthType.LOGIN_WITH_GOOGLE);
-        expect(config.getGemini31LaunchedSync()).toBe(true);
-      });
-    });
-
-    describe('getProModelNoAccessSync', () => {
-      it('should return experiment value for AuthType.LOGIN_WITH_GOOGLE', async () => {
-        vi.mocked(getExperiments).mockResolvedValue({
-          experimentIds: [],
-          flags: {
-            [ExperimentFlags.PRO_MODEL_NO_ACCESS]: {
-              boolValue: true,
-            },
-          },
-        });
-        const config = new Config(baseParams);
-        vi.mocked(createContentGeneratorConfig).mockResolvedValue({
-          authType: AuthType.LOGIN_WITH_GOOGLE,
-        });
-        await config.refreshAuth(AuthType.LOGIN_WITH_GOOGLE);
-        expect(config.getProModelNoAccessSync()).toBe(true);
-      });
-
-      it('should return experiment value for AuthType.COMPUTE_ADC', async () => {
-        vi.mocked(getExperiments).mockResolvedValue({
-          experimentIds: [],
-          flags: {
-            [ExperimentFlags.PRO_MODEL_NO_ACCESS]: {
-              boolValue: true,
-            },
-          },
-        });
-        const config = new Config(baseParams);
-        vi.mocked(createContentGeneratorConfig).mockResolvedValue({
-          authType: AuthType.COMPUTE_ADC,
-        });
-        await config.refreshAuth(AuthType.COMPUTE_ADC);
-        expect(config.getProModelNoAccessSync()).toBe(true);
-      });
-
-      it('should return false for other auth types even if experiment is true', async () => {
-        vi.mocked(getExperiments).mockResolvedValue({
-          experimentIds: [],
-          flags: {
-            [ExperimentFlags.PRO_MODEL_NO_ACCESS]: {
-              boolValue: true,
-            },
-          },
-        });
-        const config = new Config(baseParams);
-        vi.mocked(createContentGeneratorConfig).mockResolvedValue({
-          authType: AuthType.USE_GEMINI,
-        });
-        await config.refreshAuth(AuthType.USE_GEMINI);
-        expect(config.getProModelNoAccessSync()).toBe(false);
       });
     });
 
@@ -796,59 +545,12 @@ describe('Server Config (config.ts)', () => {
         vi.unstubAllEnvs();
       });
 
-      it('should return undefined if neither setting, env var, nor flag is set', () => {
+      it('should return undefined if neither setting nor env var is set', () => {
         const config = new Config(baseParams);
         expect(config.getRequestTimeoutMs()).toBeUndefined();
       });
 
-      it('should return timeout in milliseconds if flag is set', () => {
-        const config = new Config({
-          ...baseParams,
-          experiments: {
-            flags: {
-              [ExperimentFlags.DEFAULT_REQUEST_TIMEOUT]: {
-                intValue: '30',
-              },
-            },
-            experimentIds: [],
-          },
-        } as unknown as ConfigParameters);
-        expect(config.getRequestTimeoutMs()).toBe(30000);
-      });
-
-      it('should return undefined if intValue is not a valid integer', () => {
-        const config = new Config({
-          ...baseParams,
-          experiments: {
-            flags: {
-              [ExperimentFlags.DEFAULT_REQUEST_TIMEOUT]: {
-                intValue: 'abc',
-              },
-            },
-            experimentIds: [],
-          },
-        } as unknown as ConfigParameters);
-        expect(config.getRequestTimeoutMs()).toBeUndefined();
-      });
-
-      it('should return undefined if intValue is zero or negative', () => {
-        for (const intValue of ['0', '-10']) {
-          const config = new Config({
-            ...baseParams,
-            experiments: {
-              flags: {
-                [ExperimentFlags.DEFAULT_REQUEST_TIMEOUT]: {
-                  intValue,
-                },
-              },
-              experimentIds: [],
-            },
-          } as unknown as ConfigParameters);
-          expect(config.getRequestTimeoutMs()).toBeUndefined();
-        }
-      });
-
-      it('should use requestTimeoutMs from settings when no flag is set', () => {
+      it('should use requestTimeoutMs from settings', () => {
         const config = new Config({
           ...baseParams,
           requestTimeoutMs: 300000,
@@ -856,72 +558,36 @@ describe('Server Config (config.ts)', () => {
         expect(config.getRequestTimeoutMs()).toBe(300000);
       });
 
-      it('should prefer requestTimeoutMs from settings over the flag', () => {
-        const config = new Config({
-          ...baseParams,
-          requestTimeoutMs: 300000,
-          experiments: {
-            flags: {
-              [ExperimentFlags.DEFAULT_REQUEST_TIMEOUT]: {
-                intValue: '30',
-              },
-            },
-            experimentIds: [],
-          },
-        } as unknown as ConfigParameters);
-        expect(config.getRequestTimeoutMs()).toBe(300000);
-      });
-
-      it('should use GEMINI_API_HEADERS_TIMEOUT_MS environment variable and prefer it over settings and flag', () => {
+      it('should use GEMINI_API_HEADERS_TIMEOUT_MS environment variable and prefer it over settings', () => {
         vi.stubEnv('GEMINI_API_HEADERS_TIMEOUT_MS', '240000');
         const config = new Config({
           ...baseParams,
           requestTimeoutMs: 120000,
-          experiments: {
-            flags: {
-              [ExperimentFlags.DEFAULT_REQUEST_TIMEOUT]: {
-                intValue: '30',
-              },
-            },
-            experimentIds: [],
-          },
-        } as unknown as ConfigParameters);
+        });
         expect(config.getRequestTimeoutMs()).toBe(240000);
       });
 
-      it('should ignore invalid or non-positive requestTimeoutMs and GEMINI_API_HEADERS_TIMEOUT_MS and fall back to the flag', () => {
-        for (const envValue of ['0', '-5000', 'abc', 'Infinity']) {
-          vi.stubEnv('GEMINI_API_HEADERS_TIMEOUT_MS', envValue);
-          for (const requestTimeoutMs of [0, -1, NaN, Infinity]) {
-            const config = new Config({
-              ...baseParams,
-              requestTimeoutMs,
-              experiments: {
-                flags: {
-                  [ExperimentFlags.DEFAULT_REQUEST_TIMEOUT]: {
-                    intValue: '30',
-                  },
-                },
-                experimentIds: [],
-              },
-            } as unknown as ConfigParameters);
-            expect(config.getRequestTimeoutMs()).toBe(30000);
-          }
-        }
-      });
-
-      it('should apply requestTimeoutMs to the global fetch timeouts on refreshAuth (including Vertex AI)', async () => {
+      it('should apply requestTimeoutMs to the global fetch timeouts on refreshAuth', async () => {
         const config = new Config({
           ...baseParams,
           requestTimeoutMs: 300000,
         });
         vi.mocked(createContentGeneratorConfig).mockResolvedValue({
-          authType: AuthType.USE_VERTEX_AI,
+          authType: AuthType.STRLI_API,
         });
         vi.mocked(updateGlobalFetchTimeouts).mockClear();
 
-        await config.refreshAuth(AuthType.USE_VERTEX_AI);
+        await config.refreshAuth(AuthType.STRLI_API);
 
+        expect(updateGlobalFetchTimeouts).toHaveBeenCalledWith(300000);
+      });
+
+      it('should apply requestTimeoutMs to the global fetch timeouts in constructor', () => {
+        vi.mocked(updateGlobalFetchTimeouts).mockClear();
+        new Config({
+          ...baseParams,
+          requestTimeoutMs: 300000,
+        });
         expect(updateGlobalFetchTimeouts).toHaveBeenCalledWith(300000);
       });
     });
@@ -979,7 +645,7 @@ describe('Server Config (config.ts)', () => {
   describe('refreshAuth', () => {
     it('should refresh auth and update config', async () => {
       const config = new Config(baseParams);
-      const authType = AuthType.USE_GEMINI;
+      const authType = AuthType.STRLI_API;
       const mockContentConfig = {
         apiKey: 'test-key',
       };
@@ -996,7 +662,6 @@ describe('Server Config (config.ts)', () => {
         undefined,
         undefined,
         undefined,
-        undefined,
       );
       // Verify that contentGeneratorConfig is updated
       expect(config.getContentGeneratorConfig()).toEqual(mockContentConfig);
@@ -1008,33 +673,9 @@ describe('Server Config (config.ts)', () => {
       config.activateFallbackMode('fallback-model', 'failed-model');
       expect(config.getFallbackOverride('failed-model')).toBe('fallback-model');
 
-      await config.refreshAuth(AuthType.USE_GEMINI);
+      await config.refreshAuth(AuthType.STRLI_API);
 
       expect(config.getFallbackOverride('failed-model')).toBeUndefined();
-    });
-
-    it('should pass Vertex AI routing settings when refreshing auth', async () => {
-      const vertexAiRouting = {
-        requestType: 'shared' as const,
-        sharedRequestType: 'priority' as const,
-      };
-      const config = new Config({
-        ...baseParams,
-        vertexAiRouting,
-      });
-
-      vi.mocked(createContentGeneratorConfig).mockResolvedValue({});
-
-      await config.refreshAuth(AuthType.USE_VERTEX_AI);
-
-      expect(createContentGeneratorConfig).toHaveBeenCalledWith(
-        config,
-        AuthType.USE_VERTEX_AI,
-        undefined,
-        undefined,
-        undefined,
-        vertexAiRouting,
-      );
     });
 
     it('should reset model availability status', async () => {
@@ -1049,112 +690,9 @@ describe('Server Config (config.ts)', () => {
           }) as Partial<ContentGeneratorConfig> as ContentGeneratorConfig,
       );
 
-      await config.refreshAuth(AuthType.USE_GEMINI);
+      await config.refreshAuth(AuthType.STRLI_API);
 
       expect(spy).toHaveBeenCalled();
-    });
-
-    it('should strip thoughts when switching from GenAI to Vertex', async () => {
-      const config = new Config(baseParams);
-
-      vi.mocked(createContentGeneratorConfig).mockImplementation(
-        async (_: Config, authType: AuthType | undefined) =>
-          ({
-            authType,
-          }) as Partial<ContentGeneratorConfig> as ContentGeneratorConfig,
-      );
-
-      await config.refreshAuth(AuthType.USE_GEMINI);
-
-      await config.refreshAuth(AuthType.LOGIN_WITH_GOOGLE);
-
-      const loopContext: AgentLoopContext = config;
-      expect(
-        loopContext.geminiClient.stripThoughtsFromHistory,
-      ).toHaveBeenCalledWith();
-    });
-
-    it('should strip thoughts when switching from GenAI to Vertex AI', async () => {
-      const config = new Config(baseParams);
-
-      vi.mocked(createContentGeneratorConfig).mockImplementation(
-        async (_: Config, authType: AuthType | undefined) =>
-          ({
-            authType,
-          }) as Partial<ContentGeneratorConfig> as ContentGeneratorConfig,
-      );
-
-      await config.refreshAuth(AuthType.USE_GEMINI);
-
-      await config.refreshAuth(AuthType.USE_VERTEX_AI);
-
-      const loopContext: AgentLoopContext = config;
-      expect(
-        loopContext.geminiClient.stripThoughtsFromHistory,
-      ).toHaveBeenCalledWith();
-    });
-
-    it('should not strip thoughts when switching from Vertex to GenAI', async () => {
-      const config = new Config(baseParams);
-
-      vi.mocked(createContentGeneratorConfig).mockImplementation(
-        async (_: Config, authType: AuthType | undefined) =>
-          ({
-            authType,
-          }) as Partial<ContentGeneratorConfig> as ContentGeneratorConfig,
-      );
-
-      await config.refreshAuth(AuthType.USE_VERTEX_AI);
-
-      await config.refreshAuth(AuthType.USE_GEMINI);
-
-      const loopContext: AgentLoopContext = config;
-      expect(
-        loopContext.geminiClient.stripThoughtsFromHistory,
-      ).not.toHaveBeenCalledWith();
-    });
-
-    it('should switch to flash model if user has no Pro access and model is auto', async () => {
-      vi.mocked(getExperiments).mockResolvedValue({
-        experimentIds: [],
-        flags: {
-          [ExperimentFlags.PRO_MODEL_NO_ACCESS]: {
-            boolValue: true,
-          },
-        },
-      });
-
-      const config = new Config({
-        ...baseParams,
-        model: PREVIEW_GEMINI_MODEL_AUTO,
-      });
-
-      await config.refreshAuth(AuthType.LOGIN_WITH_GOOGLE);
-      await config.getExperimentsAsync();
-
-      await vi.waitFor(() => {
-        expect(config.getModel()).toBe(PREVIEW_GEMINI_FLASH_MODEL);
-      });
-    });
-
-    it('should NOT switch to flash model if user has Pro access and model is auto', async () => {
-      vi.mocked(getExperiments).mockResolvedValue({
-        experimentIds: [],
-        flags: {
-          [ExperimentFlags.PRO_MODEL_NO_ACCESS]: {
-            boolValue: false,
-          },
-        },
-      });
-
-      const config = new Config({
-        ...baseParams,
-        model: PREVIEW_GEMINI_MODEL_AUTO,
-      });
-
-      await config.refreshAuth(AuthType.LOGIN_WITH_GOOGLE);
-
-      expect(config.getModel()).toBe(PREVIEW_GEMINI_MODEL_AUTO);
     });
   });
 
@@ -2741,18 +2279,8 @@ describe('BaseLlmClient Lifecycle', () => {
     usageStatisticsEnabled: false,
   };
 
-  it('should throw an error if getBaseLlmClient is called before experiments have been fetched', () => {
-    const config = new Config(baseParams);
-    // By default on a new Config instance, experiments are undefined
-    expect(() => config.getBaseLlmClient()).toThrow(
-      'BaseLlmClient not initialized. Ensure experiments have been fetched and configuration is ready.',
-    );
-  });
-
   it('should throw an error if getBaseLlmClient is called before refreshAuth', () => {
     const config = new Config(baseParams);
-    // Explicitly set experiments to avoid triggering the new missing-experiments error
-    config.setExperiments({ flags: {}, experimentIds: [] });
     expect(() => config.getBaseLlmClient()).toThrow(
       'BaseLlmClient not initialized. Ensure authentication has occurred and ContentGenerator is ready.',
     );
@@ -2760,7 +2288,7 @@ describe('BaseLlmClient Lifecycle', () => {
 
   it('should successfully initialize BaseLlmClient after refreshAuth is called', async () => {
     const config = new Config(baseParams);
-    const authType = AuthType.USE_GEMINI;
+    const authType = AuthType.STRLI_API;
     const mockContentConfig = { model: 'gemini-flash', apiKey: 'test-key' };
 
     vi.mocked(createContentGeneratorConfig).mockResolvedValue(
@@ -3124,10 +2652,6 @@ describe('LocalLiteRtLmClient Lifecycle', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(getExperiments).mockResolvedValue({
-      experimentIds: [],
-      flags: {},
-    });
   });
 
   it('should successfully initialize LocalLiteRtLmClient on first call and reuse it', () => {
@@ -3157,112 +2681,6 @@ describe('LocalLiteRtLmClient Lifecycle', () => {
     config.getLocalLiteRtLmClient();
 
     expect(LocalLiteRtLmClient).toHaveBeenCalledWith(config);
-  });
-});
-
-describe('Config getExperiments', () => {
-  const baseParams: ConfigParameters = {
-    cwd: '/tmp',
-    targetDir: '/path/to/target',
-    debugMode: false,
-    sessionId: 'test-session-id',
-    model: 'gemini-pro',
-    usageStatisticsEnabled: false,
-  };
-
-  it('should return undefined when no experiments are provided', () => {
-    const config = new Config(baseParams);
-    expect(config.getExperiments()).toBeUndefined();
-  });
-
-  it('should return empty object when empty experiments are provided', () => {
-    const configWithEmptyExps = new Config({
-      ...baseParams,
-      experiments: { flags: {}, experimentIds: [] },
-    });
-    expect(configWithEmptyExps.getExperiments()).toEqual({
-      flags: {},
-      experimentIds: [],
-    });
-  });
-
-  it('should return the experiments configuration when provided', () => {
-    const mockExps = {
-      flags: {
-        testFlag: { boolValue: true },
-      },
-      experimentIds: [],
-    };
-
-    const config = new Config({
-      ...baseParams,
-      experiments: mockExps,
-    });
-
-    const retrievedExps = config.getExperiments();
-    expect(retrievedExps).toEqual(mockExps);
-    expect(retrievedExps).toBe(mockExps); // Should return the same reference
-  });
-});
-
-describe('Config setExperiments logging', () => {
-  const baseParams: ConfigParameters = {
-    cwd: '/tmp',
-    targetDir: '/path/to/target',
-    debugMode: false,
-    sessionId: 'test-session-id',
-    model: 'gemini-pro',
-    usageStatisticsEnabled: false,
-  };
-
-  it('logs a sorted, non-truncated summary of experiments when they are set', () => {
-    const config = new Config(baseParams);
-    const debugSpy = vi
-      .spyOn(debugLogger, 'debug')
-      .mockImplementation(() => {});
-    const experiments = {
-      flags: {
-        ZetaFlag: {
-          boolValue: true,
-          stringValue: 'zeta',
-          int32ListValue: { values: [1, 2] },
-        },
-        AlphaFlag: {
-          boolValue: false,
-          stringValue: 'alpha',
-          stringListValue: { values: ['a', 'b', 'c'] },
-        },
-        MiddleFlag: {
-          // Intentionally sparse to ensure undefined values are omitted
-          floatValue: 0.42,
-          int32ListValue: { values: [] },
-        },
-      },
-      experimentIds: [101, 99],
-    };
-
-    config.setExperiments(experiments);
-
-    const logCall = debugSpy.mock.calls.find(
-      ([message]) => message === 'Experiments loaded',
-    );
-    expect(logCall).toBeDefined();
-    const loggedSummary = logCall?.[1] as string;
-    expect(typeof loggedSummary).toBe('string');
-    expect(loggedSummary).toContain('experimentIds');
-    expect(loggedSummary).toContain('101');
-    expect(loggedSummary).toContain('AlphaFlag');
-    expect(loggedSummary).toContain('ZetaFlag');
-    const alphaIndex = loggedSummary.indexOf('AlphaFlag');
-    const zetaIndex = loggedSummary.indexOf('ZetaFlag');
-    expect(alphaIndex).toBeGreaterThan(-1);
-    expect(zetaIndex).toBeGreaterThan(-1);
-    expect(alphaIndex).toBeLessThan(zetaIndex);
-    expect(loggedSummary).toContain('\n');
-    expect(loggedSummary).not.toContain('stringListLength: 0');
-    expect(loggedSummary).not.toContain('int32ListLength: 0');
-
-    debugSpy.mockRestore();
   });
 });
 
@@ -3305,65 +2723,6 @@ describe('Availability Service Integration', () => {
     expect(spy).toHaveBeenCalled();
     expect(config.getActiveModel()).toBe(baseModel);
   });
-
-  it('resetTurn does NOT reset billing state', () => {
-    const config = new Config({
-      ...baseParams,
-      billing: { overageStrategy: 'ask' },
-    });
-
-    // Simulate accepting credits mid-turn
-    config.setOverageStrategy('always');
-    config.setCreditsNotificationShown(true);
-
-    // resetTurn should leave billing state intact
-    config.resetTurn();
-    expect(config.getBillingSettings().overageStrategy).toBe('always');
-    expect(config.getCreditsNotificationShown()).toBe(true);
-  });
-
-  it('resetBillingTurnState resets overageStrategy to configured value', () => {
-    const config = new Config({
-      ...baseParams,
-      billing: { overageStrategy: 'ask' },
-    });
-
-    config.setOverageStrategy('always');
-    expect(config.getBillingSettings().overageStrategy).toBe('always');
-
-    config.resetBillingTurnState('ask');
-    expect(config.getBillingSettings().overageStrategy).toBe('ask');
-  });
-
-  it('resetBillingTurnState preserves overageStrategy when configured as always', () => {
-    const config = new Config({
-      ...baseParams,
-      billing: { overageStrategy: 'always' },
-    });
-
-    config.resetBillingTurnState('always');
-    expect(config.getBillingSettings().overageStrategy).toBe('always');
-  });
-
-  it('resetBillingTurnState defaults to ask when no strategy provided', () => {
-    const config = new Config({
-      ...baseParams,
-      billing: { overageStrategy: 'always' },
-    });
-
-    config.resetBillingTurnState();
-    expect(config.getBillingSettings().overageStrategy).toBe('ask');
-  });
-
-  it('resetBillingTurnState resets creditsNotificationShown', () => {
-    const config = new Config(baseParams);
-
-    config.setCreditsNotificationShown(true);
-    expect(config.getCreditsNotificationShown()).toBe(true);
-
-    config.resetBillingTurnState();
-    expect(config.getCreditsNotificationShown()).toBe(false);
-  });
 });
 
 describe('Hooks configuration', () => {
@@ -3403,13 +2762,7 @@ describe('Hooks configuration', () => {
   });
 });
 
-describe('Config Quota & Preview Model Access', () => {
-  let config: Config;
-  let mockCodeAssistServer: {
-    projectId: string;
-    retrieveUserQuota: Mock;
-  };
-
+describe('Config Plan & PathValidator', () => {
   const baseParams: ConfigParameters = {
     cwd: '/tmp',
     targetDir: '/tmp',
@@ -3426,338 +2779,6 @@ describe('Config Quota & Preview Model Access', () => {
       image: 'gemini-cli-sandbox',
     },
   };
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockCodeAssistServer = {
-      projectId: 'test-project',
-      retrieveUserQuota: vi.fn(),
-    };
-    vi.mocked(getCodeAssistServer).mockReturnValue(
-      mockCodeAssistServer as Partial<CodeAssistServer> as CodeAssistServer,
-    );
-    config = new Config(baseParams);
-  });
-
-  describe('refreshUserQuota', () => {
-    it('should update hasAccessToPreviewModel to true if quota includes preview model', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [
-          {
-            modelId: 'gemini-3-pro-preview',
-            remainingAmount: '100',
-            remainingFraction: 1.0,
-          },
-        ],
-      });
-
-      await config.refreshUserQuota();
-      expect(config.getHasAccessToPreviewModel()).toBe(true);
-    });
-
-    it('should update hasAccessToPreviewModel to true if quota includes Gemini 3.1 preview model', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [
-          {
-            modelId: 'gemini-3.1-pro-preview',
-            remainingAmount: '100',
-            remainingFraction: 1.0,
-          },
-        ],
-      });
-
-      await config.refreshUserQuota();
-      expect(config.getHasAccessToPreviewModel()).toBe(true);
-    });
-
-    it('should update hasAccessToPreviewModel to false if quota does not include preview model', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [
-          {
-            modelId: 'some-other-model',
-            remainingAmount: '10',
-            remainingFraction: 0.1,
-          },
-        ],
-      });
-
-      await config.refreshUserQuota();
-      expect(config.getHasAccessToPreviewModel()).toBe(false);
-    });
-
-    it('should reverse-map gemini-3-flash back to gemini-3.5-flash in modelQuotas', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [
-          {
-            modelId: 'gemini-3-flash',
-            remainingAmount: '90',
-            remainingFraction: 0.9,
-          },
-        ],
-      });
-
-      config.setModel('gemini-3.5-flash');
-      await config.refreshUserQuota();
-
-      expect(config.getQuotaRemaining()).toBe(90);
-      expect(config.getQuotaLimit()).toBe(100);
-    });
-
-    it('should calculate pooled quota correctly for auto models', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [
-          {
-            modelId: 'gemini-2.5-pro',
-            remainingAmount: '10',
-            remainingFraction: 0.2,
-          },
-          {
-            modelId: 'gemini-3.5-flash',
-            remainingAmount: '80',
-            remainingFraction: 0.8,
-          },
-        ],
-      });
-
-      config.setModel('auto-gemini-2.5');
-      await config.refreshUserQuota();
-
-      const pooled = (
-        config as Partial<Config> as {
-          getPooledQuota: () => {
-            remaining?: number;
-            limit?: number;
-            resetTime?: string;
-          };
-        }
-      ).getPooledQuota();
-      // Pro: 10 / 0.2 = 50 total.
-      // Flash: 80 / 0.8 = 100 total.
-      // Pooled: (10 + 80) / (50 + 100) = 90 / 150 = 0.6
-      expect(pooled?.remaining).toBe(90);
-      expect(pooled?.limit).toBe(150);
-      expect((pooled?.remaining ?? 0) / (pooled?.limit ?? 1)).toBeCloseTo(0.6);
-    });
-
-    it('should return undefined pooled quota for non-auto models', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [
-          {
-            modelId: 'gemini-2.5-pro',
-            remainingAmount: '10',
-            remainingFraction: 0.2,
-          },
-        ],
-      });
-
-      config.setModel('gemini-2.5-pro');
-      await config.refreshUserQuota();
-
-      expect(
-        (
-          config as Partial<Config> as {
-            getPooledQuota: () => {
-              remaining?: number;
-              limit?: number;
-              resetTime?: string;
-            };
-          }
-        ).getPooledQuota(),
-      ).toEqual({});
-    });
-
-    it('should update hasAccessToPreviewModel to false if buckets are undefined', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({});
-
-      await config.refreshUserQuota();
-      expect(config.getHasAccessToPreviewModel()).toBe(false);
-    });
-
-    it('should return undefined and not update if codeAssistServer is missing', async () => {
-      vi.mocked(getCodeAssistServer).mockReturnValue(undefined);
-      const result = await config.refreshUserQuota();
-      expect(result).toBeUndefined();
-      // Never set => stays null (unknown); getter returns false by default
-      expect(config.getHasAccessToPreviewModel()).toBe(false);
-    });
-
-    it('should return undefined if retrieveUserQuota fails', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockRejectedValue(
-        new Error('Network error'),
-      );
-      const result = await config.refreshUserQuota();
-      expect(result).toBeUndefined();
-      // Never set => stays null (unknown); getter returns false by default
-      expect(config.getHasAccessToPreviewModel()).toBe(false);
-    });
-    it('should derive quota from remainingFraction when remainingAmount is missing', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [
-          {
-            modelId: 'gemini-3-flash-preview',
-            remainingFraction: 0.96,
-          },
-        ],
-      });
-
-      config.setModel('gemini-3-flash-preview');
-      mockCoreEvents.emitQuotaChanged.mockClear();
-      await config.refreshUserQuota();
-
-      // Normalized: limit=100, remaining=96
-      expect(mockCoreEvents.emitQuotaChanged).toHaveBeenCalledWith(
-        96,
-        100,
-        undefined,
-      );
-      expect(config.getQuotaRemaining()).toBe(96);
-      expect(config.getQuotaLimit()).toBe(100);
-    });
-
-    it('should store quota from remainingFraction when remainingFraction is 0', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [
-          {
-            modelId: 'gemini-3-pro-preview',
-            remainingFraction: 0,
-          },
-        ],
-      });
-
-      config.setModel('gemini-3-pro-preview');
-      mockCoreEvents.emitQuotaChanged.mockClear();
-      await config.refreshUserQuota();
-
-      // remaining=0, limit=100 but limit>0 check still passes
-      // however remaining=0 means 0% remaining = 100% used
-      expect(config.getQuotaRemaining()).toBe(0);
-      expect(config.getQuotaLimit()).toBe(100);
-    });
-
-    it('should emit QuotaChanged when model is switched via setModel', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [
-          {
-            modelId: 'gemini-2.5-pro',
-            remainingAmount: '10',
-            remainingFraction: 0.2,
-          },
-          {
-            modelId: 'gemini-2.5-flash',
-            remainingAmount: '80',
-            remainingFraction: 0.8,
-          },
-        ],
-      });
-
-      config.setModel('auto-gemini-2.5');
-      await config.refreshUserQuota();
-      mockCoreEvents.emitQuotaChanged.mockClear();
-
-      // Switch to a specific model — should re-emit quota for that model
-      config.setModel('gemini-2.5-pro');
-      expect(mockCoreEvents.emitQuotaChanged).toHaveBeenCalledWith(
-        10,
-        50,
-        undefined,
-      );
-    });
-  });
-
-  describe('refreshUserQuotaIfStale', () => {
-    beforeEach(() => {
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date('2025-01-01T00:00:00Z'));
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('should refresh quota if stale', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [],
-      });
-
-      // First call to initialize lastQuotaFetchTime
-      await config.refreshUserQuota();
-      expect(mockCodeAssistServer.retrieveUserQuota).toHaveBeenCalledTimes(1);
-
-      // Advance time by 31 seconds (default TTL is 30s)
-      vi.setSystemTime(Date.now() + 31_000);
-
-      await config.refreshUserQuotaIfStale();
-      expect(mockCodeAssistServer.retrieveUserQuota).toHaveBeenCalledTimes(2);
-    });
-
-    it('should not refresh quota if fresh', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [],
-      });
-
-      // First call
-      await config.refreshUserQuota();
-      expect(mockCodeAssistServer.retrieveUserQuota).toHaveBeenCalledTimes(1);
-
-      // Advance time by only 10 seconds
-      vi.setSystemTime(Date.now() + 10_000);
-
-      await config.refreshUserQuotaIfStale();
-      expect(mockCodeAssistServer.retrieveUserQuota).toHaveBeenCalledTimes(1);
-    });
-
-    it('should respect custom staleMs', async () => {
-      mockCodeAssistServer.retrieveUserQuota.mockResolvedValue({
-        buckets: [],
-      });
-
-      // First call
-      await config.refreshUserQuota();
-      expect(mockCodeAssistServer.retrieveUserQuota).toHaveBeenCalledTimes(1);
-
-      // Advance time by 5 seconds
-      vi.setSystemTime(Date.now() + 5_000);
-
-      // Refresh with 2s staleMs -> should refresh
-      await config.refreshUserQuotaIfStale(2_000);
-      expect(mockCodeAssistServer.retrieveUserQuota).toHaveBeenCalledTimes(2);
-
-      // Advance by another 5 seconds
-      vi.setSystemTime(Date.now() + 5_000);
-
-      // Refresh with 10s staleMs -> should NOT refresh
-      await config.refreshUserQuotaIfStale(10_000);
-      expect(mockCodeAssistServer.retrieveUserQuota).toHaveBeenCalledTimes(2);
-    });
-  });
-
-  describe('getUserTier and getUserTierName', () => {
-    it('should return undefined if contentGenerator is not initialized', () => {
-      const config = new Config(baseParams);
-      expect(config.getUserTier()).toBeUndefined();
-      expect(config.getUserTierName()).toBeUndefined();
-    });
-
-    it('should return values from contentGenerator after refreshAuth', async () => {
-      const config = new Config(baseParams);
-      const mockTier = UserTierId.STANDARD;
-      const mockTierName = 'Standard Tier';
-
-      vi.mocked(createContentGeneratorConfig).mockResolvedValue({
-        authType: AuthType.USE_GEMINI,
-      } as ContentGeneratorConfig);
-
-      vi.mocked(createContentGenerator).mockResolvedValue({
-        userTier: mockTier,
-        userTierName: mockTierName,
-      } as Partial<CodeAssistServer> as CodeAssistServer);
-
-      await config.refreshAuth(AuthType.USE_GEMINI);
-
-      expect(config.getUserTier()).toBe(mockTier);
-      expect(config.getUserTierName()).toBe(mockTierName);
-    });
-  });
 
   describe('isPlanEnabled', () => {
     it('should return true by default', () => {
@@ -4522,37 +3543,9 @@ describe('Model Persistence Bug Fix (#19864)', () => {
     model: PREVIEW_GEMINI_3_1_MODEL, // User saved preview model
   };
 
-  it('should NOT reset preview model for CodeAssist auth when refreshUserQuota is not called (no projectId)', async () => {
+  it('should NOT reset preview model on refreshAuth', async () => {
     const mockContentConfig = {
-      authType: AuthType.LOGIN_WITH_GOOGLE,
-    } as Partial<ContentGeneratorConfig> as ContentGeneratorConfig;
-
-    const mockContentGenerator = {
-      generateContent: vi.fn(),
-    } as Partial<ContentGenerator> as ContentGenerator;
-
-    vi.mocked(createContentGeneratorConfig).mockResolvedValue(
-      mockContentConfig,
-    );
-    vi.mocked(createContentGenerator).mockResolvedValue(mockContentGenerator);
-    // getCodeAssistServer returns undefined by default, so refreshUserQuota() isn't called;
-    // hasAccessToPreviewModel stays null; reset only when === false, so we don't reset.
-    const config = new Config(baseParams);
-
-    // Verify initial model is the preview model
-    expect(config.getModel()).toBe(PREVIEW_GEMINI_3_1_MODEL);
-
-    // Call refreshAuth to simulate restart (CodeAssist auth, no projectId)
-    await config.refreshAuth(AuthType.LOGIN_WITH_GOOGLE);
-
-    // Verify the model was NOT reset (bug fix)
-    expect(config.getModel()).toBe(PREVIEW_GEMINI_3_1_MODEL);
-    expect(config.getModel()).not.toBe(DEFAULT_GEMINI_MODEL_AUTO);
-  });
-
-  it('should NOT reset preview model for USE_GEMINI (hasAccessToPreviewModel is set to true)', async () => {
-    const mockContentConfig = {
-      authType: AuthType.USE_GEMINI,
+      authType: AuthType.STRLI_API,
     } as Partial<ContentGeneratorConfig> as ContentGeneratorConfig;
 
     const mockContentGenerator = {
@@ -4566,14 +3559,10 @@ describe('Model Persistence Bug Fix (#19864)', () => {
 
     const config = new Config(baseParams);
 
-    // Verify initial model is the preview model
     expect(config.getModel()).toBe(PREVIEW_GEMINI_3_1_MODEL);
 
-    // Call refreshAuth
-    await config.refreshAuth(AuthType.USE_GEMINI);
+    await config.refreshAuth(AuthType.STRLI_API);
 
-    // For USE_GEMINI, hasAccessToPreviewModel should be set to true
-    // So the model should NOT be reset
     expect(config.getModel()).toBe(PREVIEW_GEMINI_3_1_MODEL);
     expect(config.getHasAccessToPreviewModel()).toBe(true);
   });
@@ -4654,182 +3643,5 @@ describe('ADKSettings', () => {
     };
     const config = new Config(params);
     expect(config.getAgentSessionNoninteractiveEnabled()).toBe(true);
-  });
-});
-
-describe('hasLatestFlashGAAccess model setting', () => {
-  const baseParams: ConfigParameters = {
-    sessionId: 'test',
-    targetDir: '.',
-    debugMode: false,
-    model: 'test-model',
-    cwd: '.',
-  };
-
-  it('should set DEFAULT_GEMINI_FLASH_MODEL to gemini-3.8-flash and PREVIEW_GEMINI_FLASH_MODEL to gemini-3-flash-preview if hasLatestFlashGAAccess returns true and authType is USE_GEMINI', () => {
-    const config = new Config(baseParams);
-    config['contentGeneratorConfig'] = { authType: AuthType.USE_GEMINI };
-
-    // Set experiment to return true for LATEST_FLASH_GA_LAUNCHED
-    config.setExperiments({
-      experimentIds: [],
-      flags: {
-        [ExperimentFlags.LATEST_FLASH_GA_LAUNCHED]: {
-          boolValue: true,
-        },
-      },
-    });
-
-    // Call the method
-    const result = config.hasLatestFlashGAAccess();
-    expect(result).toBe(true);
-
-    expect(DEFAULT_GEMINI_FLASH_MODEL).toBe('gemini-3.8-flash');
-    expect(PREVIEW_GEMINI_FLASH_MODEL).toBe('gemini-3-flash-preview');
-  });
-
-  it('should set DEFAULT_GEMINI_FLASH_MODEL and PREVIEW_GEMINI_FLASH_MODEL to gemini-3.8-flash if hasLatestFlashGAAccess returns true and authType is not USE_GEMINI', () => {
-    const config = new Config(baseParams);
-    config['contentGeneratorConfig'] = { authType: AuthType.LOGIN_WITH_GOOGLE };
-
-    // Set experiment to return true for LATEST_FLASH_GA_LAUNCHED
-    config.setExperiments({
-      experimentIds: [],
-      flags: {
-        [ExperimentFlags.LATEST_FLASH_GA_LAUNCHED]: {
-          boolValue: true,
-        },
-      },
-    });
-
-    // Call the method
-    const result = config.hasLatestFlashGAAccess();
-    expect(result).toBe(true);
-
-    expect(DEFAULT_GEMINI_FLASH_MODEL).toBe('gemini-3.8-flash');
-    expect(PREVIEW_GEMINI_FLASH_MODEL).toBe('gemini-3.8-flash');
-  });
-
-  it.each([AuthType.USE_GEMINI, AuthType.USE_VERTEX_AI, AuthType.GATEWAY])(
-    'should return true even if experiment flag is false when authType is %s',
-    (authType) => {
-      const config = new Config(baseParams);
-      config['contentGeneratorConfig'] = { authType };
-
-      config.setExperiments({
-        experimentIds: [],
-        flags: {
-          [ExperimentFlags.LATEST_FLASH_GA_LAUNCHED]: {
-            boolValue: false,
-          },
-        },
-      });
-
-      const result = config.hasLatestFlashGAAccess();
-      expect(result).toBe(true);
-
-      if (authType === AuthType.USE_GEMINI) {
-        expect(DEFAULT_GEMINI_FLASH_MODEL).toBe('gemini-3.8-flash');
-        expect(PREVIEW_GEMINI_FLASH_MODEL).toBe('gemini-3-flash-preview');
-      } else {
-        expect(DEFAULT_GEMINI_FLASH_MODEL).toBe('gemini-3.8-flash');
-        expect(PREVIEW_GEMINI_FLASH_MODEL).toBe('gemini-3.8-flash');
-      }
-    },
-  );
-
-  it('should return false if experiment flag is false when authType is not in launch list (e.g. LOGIN_WITH_GOOGLE)', () => {
-    const config = new Config(baseParams);
-    config['contentGeneratorConfig'] = { authType: AuthType.LOGIN_WITH_GOOGLE };
-
-    config.setExperiments({
-      experimentIds: [],
-      flags: {
-        [ExperimentFlags.LATEST_FLASH_GA_LAUNCHED]: {
-          boolValue: false,
-        },
-      },
-    });
-
-    const result = config.hasLatestFlashGAAccess();
-    expect(result).toBe(false);
-
-    expect(DEFAULT_GEMINI_FLASH_MODEL).toBe('gemini-3.5-flash');
-    expect(PREVIEW_GEMINI_FLASH_MODEL).toBe('gemini-3-flash-preview');
-  });
-});
-
-describe('hasLatestFlashLiteGAAccess model setting', () => {
-  const baseParams: ConfigParameters = {
-    sessionId: 'test',
-    targetDir: '.',
-    debugMode: false,
-    model: 'test-model',
-    cwd: '.',
-  };
-
-  beforeEach(() => {
-    resetModelsForTesting();
-  });
-
-  afterEach(() => {
-    resetModelsForTesting();
-  });
-
-  it.each([AuthType.USE_GEMINI, AuthType.USE_VERTEX_AI, AuthType.GATEWAY])(
-    'should return true and set DEFAULT_GEMINI_FLASH_LITE_MODEL even if experiment flag is false when authType is %s',
-    (authType) => {
-      const config = new Config(baseParams);
-      config['contentGeneratorConfig'] = { authType };
-
-      config.setExperiments({
-        experimentIds: [],
-        flags: {
-          [ExperimentFlags.LATEST_FLASH_LITE_GA_LAUNCHED]: {
-            boolValue: false,
-          },
-        },
-      });
-
-      const result = config.hasLatestFlashLiteGAAccess();
-      expect(result).toBe(true);
-      expect(DEFAULT_GEMINI_FLASH_LITE_MODEL).toBe('gemini-3.5-flash-lite');
-    },
-  );
-
-  it('should return true and set DEFAULT_GEMINI_FLASH_LITE_MODEL if experiment flag is true for other auth types', () => {
-    const config = new Config(baseParams);
-    config['contentGeneratorConfig'] = { authType: AuthType.LOGIN_WITH_GOOGLE };
-
-    config.setExperiments({
-      experimentIds: [],
-      flags: {
-        [ExperimentFlags.LATEST_FLASH_LITE_GA_LAUNCHED]: {
-          boolValue: true,
-        },
-      },
-    });
-
-    const result = config.hasLatestFlashLiteGAAccess();
-    expect(result).toBe(true);
-    expect(DEFAULT_GEMINI_FLASH_LITE_MODEL).toBe('gemini-3.5-flash-lite');
-  });
-
-  it('should return false and keep base model if experiment flag is false for other auth types', () => {
-    const config = new Config(baseParams);
-    config['contentGeneratorConfig'] = { authType: AuthType.LOGIN_WITH_GOOGLE };
-
-    config.setExperiments({
-      experimentIds: [],
-      flags: {
-        [ExperimentFlags.LATEST_FLASH_LITE_GA_LAUNCHED]: {
-          boolValue: false,
-        },
-      },
-    });
-
-    const result = config.hasLatestFlashLiteGAAccess();
-    expect(result).toBe(false);
-    expect(DEFAULT_GEMINI_FLASH_LITE_MODEL).toBe('gemini-3.1-flash-lite');
   });
 });

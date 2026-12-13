@@ -18,9 +18,8 @@ import { OTLPTraceExporter as OTLPTraceExporterHttp } from '@opentelemetry/expor
 import { OTLPLogExporter as OTLPLogExporterHttp } from '@opentelemetry/exporter-logs-otlp-http';
 import { OTLPMetricExporter as OTLPMetricExporterHttp } from '@opentelemetry/exporter-metrics-otlp-http';
 import { Metadata } from '@grpc/grpc-js';
-import { ConsoleSpanExporter } from '@opentelemetry/sdk-trace-node';
 import { NodeSDK } from '@opentelemetry/sdk-node';
-import { GoogleAuth, type JWTInput } from 'google-auth-library';
+import { GoogleAuth } from 'google-auth-library';
 import {
   GcpTraceExporter,
   GcpLogExporter,
@@ -31,7 +30,6 @@ import { TelemetryTarget } from './index.js';
 import * as os from 'node:os';
 import * as path from 'node:path';
 
-import { authEvents } from '../code_assist/oauth2.js';
 import { debugLogger } from '../utils/debugLogger.js';
 
 vi.mock('@opentelemetry/exporter-trace-otlp-grpc');
@@ -375,68 +373,6 @@ describe('Telemetry SDK', () => {
     expect(NodeSDK.prototype.start).toHaveBeenCalled();
   });
 
-  it('should defer initialization when useCliAuth is true and no credentials are provided', async () => {
-    vi.spyOn(mockConfig, 'getTelemetryUseCliAuth').mockReturnValue(true);
-    vi.spyOn(mockConfig, 'getTelemetryTarget').mockReturnValue(
-      TelemetryTarget.GCP,
-    );
-    vi.spyOn(mockConfig, 'getTelemetryOtlpEndpoint').mockReturnValue('');
-
-    // 1. Initial state: No credentials.
-    // Should NOT initialize any exporters.
-    await initializeTelemetry(mockConfig);
-
-    // Verify nothing was initialized
-    expect(ConsoleSpanExporter).not.toHaveBeenCalled();
-    expect(GcpTraceExporter).not.toHaveBeenCalled();
-
-    // Verify deferral log
-    expect(debugLogger.log).toHaveBeenCalledWith(
-      expect.stringContaining('deferring telemetry initialization'),
-    );
-  });
-
-  it('should initialize with GCP exporters when credentials are provided via post_auth', async () => {
-    vi.spyOn(mockConfig, 'getTelemetryUseCliAuth').mockReturnValue(true);
-    vi.spyOn(mockConfig, 'getTelemetryTarget').mockReturnValue(
-      TelemetryTarget.GCP,
-    );
-    vi.spyOn(mockConfig, 'getTelemetryOtlpEndpoint').mockReturnValue('');
-
-    // 1. Initial state: No credentials.
-    await initializeTelemetry(mockConfig);
-
-    // Verify nothing happened yet
-    expect(GcpTraceExporter).not.toHaveBeenCalled();
-
-    // 2. Set project ID and emit post_auth event
-    vi.stubEnv('GOOGLE_CLOUD_PROJECT', 'test-project');
-    vi.stubEnv('OTLP_GOOGLE_CLOUD_PROJECT', 'test-project');
-
-    const mockCredentials = {
-      client_email: 'test@example.com',
-      private_key: '-----BEGIN PRIVATE KEY-----\n...',
-      type: 'authorized_user',
-    };
-
-    // Emit the event directly
-    authEvents.emit('post_auth', mockCredentials);
-
-    // Wait for the event handler to process.
-    await vi.waitFor(() => {
-      // Check if debugLogger was called, which indicates the listener ran
-      expect(debugLogger.log).toHaveBeenCalledWith(
-        'Telemetry reinit with credentials.',
-      );
-
-      // Should use GCP exporters now with the project ID
-      expect(GcpTraceExporter).toHaveBeenCalledWith(
-        'test-project',
-        mockCredentials,
-      );
-    });
-  });
-
   describe('bufferTelemetryEvent', () => {
     it('should execute immediately if SDK is initialized', async () => {
       await initializeTelemetry(mockConfig);
@@ -485,57 +421,11 @@ describe('Telemetry SDK', () => {
       const calledCount = callbacks.filter(
         (cb) => cb.mock.calls.length > 0,
       ).length;
-      expect(calledCount).toBe(100);
+    expect(calledCount).toBe(100);
       expect(callbacks[0]).not.toHaveBeenCalled();
       expect(callbacks[19]).not.toHaveBeenCalled();
       expect(callbacks[20]).toHaveBeenCalled();
       expect(callbacks[119]).toHaveBeenCalled();
     });
-  });
-
-  it('should disable telemetry and log error if useCollector and useCliAuth are both true', async () => {
-    vi.spyOn(mockConfig, 'getTelemetryUseCollector').mockReturnValue(true);
-    vi.spyOn(mockConfig, 'getTelemetryUseCliAuth').mockReturnValue(true);
-
-    await initializeTelemetry(mockConfig);
-
-    expect(debugLogger.error).toHaveBeenCalledWith(
-      expect.stringContaining(
-        'Telemetry configuration error: "useCollector" and "useCliAuth" cannot both be true',
-      ),
-    );
-    expect(NodeSDK.prototype.start).not.toHaveBeenCalled();
-  });
-  it('should log error when re-initializing with different credentials', async () => {
-    const creds1 = { client_email: 'user1@example.com' };
-    const creds2 = { client_email: 'user2@example.com' };
-
-    // 1. Initialize with first account
-    await initializeTelemetry(mockConfig, creds1 as JWTInput);
-
-    // 2. Attempt to initialize with second account
-    await initializeTelemetry(mockConfig, creds2 as JWTInput);
-
-    // 3. Verify error log
-    expect(debugLogger.error).toHaveBeenCalledWith(
-      expect.stringContaining(
-        'Telemetry credentials have changed (from user1@example.com to user2@example.com)',
-      ),
-    );
-  });
-
-  it('should NOT log error when re-initializing with SAME credentials', async () => {
-    const creds1 = { client_email: 'user1@example.com' };
-
-    // 1. Initialize with first account
-    await initializeTelemetry(mockConfig, creds1 as JWTInput);
-
-    // 2. Attempt to initialize with same account
-    await initializeTelemetry(mockConfig, creds1 as JWTInput);
-
-    // 3. Verify NO error log
-    expect(debugLogger.error).not.toHaveBeenCalledWith(
-      expect.stringContaining('Telemetry credentials have changed'),
-    );
   });
 });

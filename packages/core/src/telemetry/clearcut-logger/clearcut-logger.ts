@@ -54,16 +54,9 @@ import type {
   OnboardingStartEvent,
   OnboardingSuccessEvent,
 } from '../types.js';
-import type {
-  CreditsUsedEvent,
-  OverageOptionSelectedEvent,
-  EmptyWalletMenuShownEvent,
-  CreditPurchaseClickEvent,
-} from '../billingEvents.js';
-import { EventMetadataKey } from './event-metadata-key.js';
 import type { Config } from '../../config/config.js';
+import { EventMetadataKey } from './event-metadata-key.js';
 import { InstallationManager } from '../../utils/installationManager.js';
-import { UserAccountManager } from '../../utils/userAccountManager.js';
 import {
   safeJsonStringify,
   safeJsonStringifyBooleanValuesOnly,
@@ -297,7 +290,6 @@ export class ClearcutLogger {
   private sessionData: EventValue[] = [];
   private promptId: string = '';
   private readonly installationManager: InstallationManager;
-  private readonly userAccountManager: UserAccountManager;
   private readonly hashedGHRepositoryName?: string;
 
   /**
@@ -327,7 +319,6 @@ export class ClearcutLogger {
     this.events = new FixedDeque<LogEventEntry[]>(Array, MAX_EVENTS);
     this.promptId = config?.getSessionId() ?? '';
     this.installationManager = new InstallationManager();
-    this.userAccountManager = new UserAccountManager();
 
     const ghRepositoryName = determineGHRepositoryName();
     if (ghRepositoryName) {
@@ -394,20 +385,7 @@ export class ClearcutLogger {
     event: LogEvent,
   ): Promise<void> {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-floating-promises
-      this.config?.getExperimentsAsync().then((experiments) => {
-        if (experiments) {
-          const exp_id_data: EventValue[] = [
-            {
-              gemini_cli_key: EventMetadataKey.GEMINI_CLI_EXPERIMENT_IDS,
-              value: experiments.experimentIds.toString() ?? 'NA',
-            },
-          ];
-          event.event_metadata = [[...event.event_metadata[0], ...exp_id_data]];
-        }
-
-        this.enqueueHelper(event, experiments?.experimentIds);
-      });
+      this.enqueueHelper(event, undefined);
     } catch (error) {
       debugLogger.warn('ClearcutLogger: Failed to enqueue log event.', error);
     }
@@ -417,7 +395,7 @@ export class ClearcutLogger {
     eventName: EventNames,
     data: EventValue[] = [],
   ): LogEvent {
-    const email = this.userAccountManager.getCachedGoogleAccount();
+    const email: string | null = null;
     const surface = determineSurface();
     const ghWorkflowName = determineGHWorkflowName();
     const ghEventName = determineGHEventName();
@@ -507,7 +485,7 @@ export class ClearcutLogger {
     if (eventName !== EventNames.START_SESSION) {
       data.push(...this.sessionData);
     }
-    const totalAccounts = this.userAccountManager.getLifetimeGoogleAccounts();
+    const totalAccounts = 0;
 
     data = this.addDefaultFields(data, totalAccounts);
 
@@ -1862,84 +1840,6 @@ export class ClearcutLogger {
   }
 
   // ==========================================================================
-  // Billing / AI Credits Events
-  // ==========================================================================
-
-  logCreditsUsedEvent(event: CreditsUsedEvent): void {
-    const data: EventValue[] = [
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_BILLING_MODEL,
-        value: JSON.stringify(event.model),
-      },
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_BILLING_CREDITS_CONSUMED,
-        value: JSON.stringify(event.credits_consumed),
-      },
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_BILLING_CREDITS_REMAINING,
-        value: JSON.stringify(event.credits_remaining),
-      },
-    ];
-
-    this.enqueueLogEvent(this.createLogEvent(EventNames.CREDITS_USED, data));
-    this.flushIfNeeded();
-  }
-
-  logOverageOptionSelectedEvent(event: OverageOptionSelectedEvent): void {
-    const data: EventValue[] = [
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_BILLING_MODEL,
-        value: JSON.stringify(event.model),
-      },
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_BILLING_SELECTED_OPTION,
-        value: JSON.stringify(event.selected_option),
-      },
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_BILLING_CREDIT_BALANCE,
-        value: JSON.stringify(event.credit_balance),
-      },
-    ];
-
-    this.enqueueLogEvent(
-      this.createLogEvent(EventNames.OVERAGE_OPTION_SELECTED, data),
-    );
-    this.flushIfNeeded();
-  }
-
-  logEmptyWalletMenuShownEvent(event: EmptyWalletMenuShownEvent): void {
-    const data: EventValue[] = [
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_BILLING_MODEL,
-        value: JSON.stringify(event.model),
-      },
-    ];
-
-    this.enqueueLogEvent(
-      this.createLogEvent(EventNames.EMPTY_WALLET_MENU_SHOWN, data),
-    );
-    this.flushIfNeeded();
-  }
-
-  logCreditPurchaseClickEvent(event: CreditPurchaseClickEvent): void {
-    const data: EventValue[] = [
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_BILLING_MODEL,
-        value: JSON.stringify(event.model),
-      },
-      {
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_BILLING_PURCHASE_SOURCE,
-        value: JSON.stringify(event.source),
-      },
-    ];
-
-    this.enqueueLogEvent(
-      this.createLogEvent(EventNames.CREDIT_PURCHASE_CLICK, data),
-    );
-    this.flushIfNeeded();
-  }
-
-  // ==========================================================================
   // Browser Agent Events
   // ==========================================================================
 
@@ -2124,12 +2024,6 @@ export class ClearcutLogger {
             : '',
       },
     ];
-    if (this.config?.getExperiments()) {
-      defaultLogMetadata.push({
-        gemini_cli_key: EventMetadataKey.GEMINI_CLI_EXPERIMENT_IDS,
-        value: this.config?.getExperiments()?.experimentIds.toString() ?? 'NA',
-      });
-    }
     return [...data, ...defaultLogMetadata];
   }
 

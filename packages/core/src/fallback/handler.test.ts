@@ -35,7 +35,7 @@ import { createDefaultPolicy } from '../availability/policyCatalog.js';
 import {
   RetryableQuotaError,
   TerminalQuotaError,
-} from '../utils/googleQuotaErrors.js';
+} from '../utils/httpErrors.js';
 
 // Mock the telemetry logger and event class
 vi.mock('../telemetry/index.js', () => ({
@@ -58,7 +58,7 @@ vi.mock('../utils/debugLogger.js', () => ({
 
 const MOCK_PRO_MODEL = DEFAULT_GEMINI_MODEL;
 const FALLBACK_MODEL = DEFAULT_GEMINI_FLASH_MODEL;
-const AUTH_OAUTH = AuthType.LOGIN_WITH_GOOGLE;
+const AUTH_OAUTH = AuthType.STRLI_API;
 
 const createMockConfig = (overrides: Partial<Config> = {}): Config =>
   ({
@@ -435,7 +435,7 @@ describe('handleFallback', () => {
       const result = await handleFallback(
         policyConfig,
         'gemini-3.1-pro-preview-customtools',
-        AuthType.USE_GEMINI,
+        AuthType.STRLI_API,
         capacityError,
       );
 

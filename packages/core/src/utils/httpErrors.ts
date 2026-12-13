@@ -44,3 +44,42 @@ export class ModelNotFoundError extends Error {
     this.code = code ? code : 404;
   }
 }
+
+export class TerminalQuotaError extends Error {
+  retryDelayMs?: number;
+  reason?: string;
+  status?: number;
+
+  constructor(
+    message: string,
+    override readonly cause?: unknown,
+    retryDelaySeconds?: number,
+    reason?: string,
+  ) {
+    super(message);
+    this.name = 'TerminalQuotaError';
+    this.status = getErrorStatus(cause);
+    this.retryDelayMs = retryDelaySeconds
+      ? retryDelaySeconds * 1000
+      : undefined;
+    this.reason = reason;
+  }
+}
+
+export class RetryableQuotaError extends Error {
+  retryDelayMs?: number;
+  status?: number;
+
+  constructor(
+    message: string,
+    override readonly cause?: unknown,
+    retryDelaySeconds?: number,
+  ) {
+    super(message);
+    this.name = 'RetryableQuotaError';
+    this.status = getErrorStatus(cause);
+    this.retryDelayMs = retryDelaySeconds
+      ? retryDelaySeconds * 1000
+      : undefined;
+  }
+}

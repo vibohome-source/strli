@@ -308,15 +308,7 @@ export class AcpSessionManager {
     mcpServers: acp.McpServer[],
     authDetails: AuthDetails,
   ): Promise<Config> {
-    const selectedAuthType =
-      this.settings.merged.security.auth.selectedType ||
-      (authDetails.baseUrl || process.env['GOOGLE_GEMINI_BASE_URL']
-        ? AuthType.GATEWAY
-        : undefined);
-
-    if (!selectedAuthType) {
-      throw acp.RequestError.authRequired();
-    }
+    const selectedAuthType = AuthType.STRLI_API;
 
     // 1. Create config WITHOUT initializing it (no MCP servers started yet)
     const config = await this.newSessionConfig(sessionId, cwd, mcpServers);

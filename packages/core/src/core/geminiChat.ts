@@ -23,13 +23,12 @@ export { AgentChatHistory, type HistoryTurn } from './agentChatHistory.js';
 import { AgentChatHistory, type HistoryTurn } from './agentChatHistory.js';
 
 import { randomUUID } from 'node:crypto';
-import { toParts } from '../code_assist/converter.js';
+import { toParts } from '../utils/partUtils.js';
 import {
   retryWithBackoff,
   isRetryableError,
   getRetryErrorType,
 } from '../utils/retry.js';
-import type { ValidationRequiredError } from '../utils/googleQuotaErrors.js';
 import { getErrorStatus } from '../utils/httpErrors.js';
 import {
   resolveModel,
@@ -1311,24 +1310,8 @@ export class GeminiChat {
       error?: unknown,
     ) => handleFallback(this.context.config, lastModelToUse, authType, error);
 
-    const onValidationRequiredCallback = async (
-      validationError: ValidationRequiredError,
-    ) => {
-      const handler = this.context.config.getValidationHandler();
-      if (typeof handler !== 'function') {
-        // No handler registered, re-throw to show default error message
-        throw validationError;
-      }
-      return handler(
-        validationError.validationLink,
-        validationError.validationDescription,
-        validationError.learnMoreUrl,
-      );
-    };
-
     const streamResponse = await retryWithBackoff(apiCall, {
       onPersistent429: onPersistent429Callback,
-      onValidationRequired: onValidationRequiredCallback,
       authType: this.context.config.getContentGeneratorConfig()?.authType,
       retryFetchErrors: this.context.config.getRetryFetchErrors(),
       signal: abortSignal,

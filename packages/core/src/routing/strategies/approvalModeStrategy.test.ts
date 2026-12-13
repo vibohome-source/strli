@@ -50,10 +50,10 @@ describe('ApprovalModeStrategy', () => {
       getUseCustomToolModel: vi.fn().mockImplementation(async () => {
         const launched = await mockConfig.getGemini31Launched();
         const authType = mockConfig.getContentGeneratorConfig?.()?.authType;
-        return launched && authType === AuthType.USE_GEMINI;
+        return launched && authType === AuthType.STRLI_API;
       }),
       getContentGeneratorConfig: vi.fn().mockReturnValue({
-        authType: AuthType.LOGIN_WITH_GOOGLE,
+        authType: AuthType.STRLI_API,
       }),
       hasLatestFlashGAAccess: vi.fn().mockReturnValue(false),
       hasLatestFlashLiteGAAccess: vi.fn().mockReturnValue(false),

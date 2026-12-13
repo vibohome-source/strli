@@ -4,39 +4,52 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Box } from 'ink';
-import { type Config, AuthType } from '@google/gemini-cli-core';
-import { GeminiPrivacyNotice } from './GeminiPrivacyNotice.js';
-import { CloudPaidPrivacyNotice } from './CloudPaidPrivacyNotice.js';
-import { CloudFreePrivacyNotice } from './CloudFreePrivacyNotice.js';
+import { Box, Newline, Text } from 'ink';
+import type { Config } from '@google/gemini-cli-core';
+import { theme } from '../semantic-colors.js';
+import { useKeypress } from '../hooks/useKeypress.js';
 
 interface PrivacyNoticeProps {
   onExit: () => void;
-  config: Config;
+  config?: Config;
 }
 
-const PrivacyNoticeText = ({
-  config,
-  onExit,
-}: {
-  config: Config;
-  onExit: () => void;
-}) => {
-  const authType = config.getContentGeneratorConfig()?.authType;
+export const PrivacyNotice = ({ onExit }: PrivacyNoticeProps) => {
+  useKeypress(
+    (key) => {
+      if (key.name === 'escape') {
+        onExit();
+        return true;
+      }
+      return false;
+    },
+    { isActive: true },
+  );
 
-  switch (authType) {
-    case AuthType.USE_GEMINI:
-      return <GeminiPrivacyNotice onExit={onExit} />;
-    case AuthType.USE_VERTEX_AI:
-      return <CloudPaidPrivacyNotice onExit={onExit} />;
-    case AuthType.LOGIN_WITH_GOOGLE:
-    default:
-      return <CloudFreePrivacyNotice config={config} onExit={onExit} />;
-  }
+  return (
+    <Box borderStyle="round" padding={1} flexDirection="column">
+      <Box flexDirection="column" marginBottom={1}>
+        <Text bold color={theme.text.accent}>
+          Strli Agent Privacy &amp; Data Notice
+        </Text>
+        <Newline />
+        <Text color={theme.text.primary}>
+          • Strli Agent stores settings, session state, and extensions locally
+          under ~/.strli and model endpoint configuration under
+          ~/.config/strli/model.json.
+        </Text>
+        <Text color={theme.text.primary}>
+          • Prompts, files, and tool outputs are sent only to the OpenAI-compatible
+          model endpoint you configured (plus any MCP servers or web tools you
+          explicitly invoke).
+        </Text>
+        <Text color={theme.text.primary}>
+          • Telemetry and usage statistics are disabled unless explicitly enabled
+          in your local telemetry settings.
+        </Text>
+        <Newline />
+        <Text color={theme.text.secondary}>Press Esc to exit.</Text>
+      </Box>
+    </Box>
+  );
 };
-
-export const PrivacyNotice = ({ onExit, config }: PrivacyNoticeProps) => (
-  <Box borderStyle="round" padding={1} flexDirection="column">
-    <PrivacyNoticeText config={config} onExit={onExit} />
-  </Box>
-);

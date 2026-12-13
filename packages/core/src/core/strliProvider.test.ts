@@ -255,7 +255,7 @@ describe('Strli model provider configuration', () => {
     expect(getAuthTypeFromEnv()).toBe(AuthType.STRLI_API);
     const config = await createContentGeneratorConfig(
       makeFakeConfig(),
-      AuthType.LOGIN_WITH_GOOGLE,
+      'oauth-personal' as AuthType,
     );
     expect(config.authType).toBe(AuthType.STRLI_API);
     expect(config.apiKey).toBeUndefined();

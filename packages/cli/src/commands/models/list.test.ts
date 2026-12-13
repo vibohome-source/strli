@@ -314,7 +314,7 @@ describe('models list command', () => {
         merged: {
           security: {
             auth: {
-              selectedType: AuthType.LOGIN_WITH_GOOGLE,
+              selectedType: AuthType.STRLI_API,
             },
           },
         },
@@ -343,7 +343,7 @@ describe('models list command', () => {
         description:
           'Let Gemini CLI decide the best model for the task: gemini-3.1-pro-preview, gemini-3.8-flash',
       });
-      expect(mockRefreshAuth).toHaveBeenCalledWith(AuthType.LOGIN_WITH_GOOGLE);
+      expect(mockRefreshAuth).toHaveBeenCalledWith(AuthType.STRLI_API);
     });
 
     it('should fall back to getAuthTypeFromEnv when selectedType is not set', async () => {
@@ -359,7 +359,7 @@ describe('models list command', () => {
         loadedSettings: { merged: {} } as unknown as LoadedSettings,
       });
 
-      expect(mockRefreshAuth).toHaveBeenCalledWith(AuthType.USE_GEMINI);
+      expect(mockRefreshAuth).toHaveBeenCalledWith(AuthType.STRLI_API);
     });
 
     it('should skip refreshAuth when security.auth.useExternal is true', async () => {
@@ -375,7 +375,7 @@ describe('models list command', () => {
           merged: {
             security: {
               auth: {
-                selectedType: AuthType.LOGIN_WITH_GOOGLE,
+                selectedType: AuthType.STRLI_API,
                 useExternal: true,
               },
             },
@@ -401,14 +401,14 @@ describe('models list command', () => {
           merged: {
             security: {
               auth: {
-                selectedType: AuthType.LOGIN_WITH_GOOGLE,
+                selectedType: AuthType.STRLI_API,
               },
             },
           },
         } as unknown as LoadedSettings,
       });
 
-      expect(mockRefreshAuth).toHaveBeenCalledWith(AuthType.LOGIN_WITH_GOOGLE);
+      expect(mockRefreshAuth).toHaveBeenCalledWith(AuthType.STRLI_API);
       expect(stdoutWriteSpy).toHaveBeenCalled();
     });
 
@@ -430,7 +430,7 @@ describe('models list command', () => {
           merged: {
             security: {
               auth: {
-                selectedType: AuthType.LOGIN_WITH_GOOGLE,
+                selectedType: AuthType.STRLI_API,
               },
             },
           },
@@ -456,7 +456,7 @@ describe('models list command', () => {
           merged: {
             security: {
               auth: {
-                selectedType: AuthType.USE_VERTEX_AI,
+                selectedType: AuthType.STRLI_API,
               },
             },
           },
@@ -464,7 +464,7 @@ describe('models list command', () => {
       });
 
       expect(mockValidateAuthMethod).toHaveBeenCalledWith(
-        AuthType.USE_VERTEX_AI,
+        AuthType.STRLI_API,
       );
       expect(mockRefreshAuth).not.toHaveBeenCalled();
       expect(stdoutWriteSpy).toHaveBeenCalled();
@@ -484,7 +484,7 @@ describe('models list command', () => {
       });
 
       expect(mockValidateAuthMethod).not.toHaveBeenCalled();
-      expect(mockRefreshAuth).toHaveBeenCalledWith(AuthType.GATEWAY);
+      expect(mockRefreshAuth).toHaveBeenCalledWith(AuthType.STRLI_API);
     });
 
     it('should throw before refreshing auth when enforcedType conflicts with selectedType', async () => {
@@ -501,8 +501,8 @@ describe('models list command', () => {
             merged: {
               security: {
                 auth: {
-                  selectedType: AuthType.LOGIN_WITH_GOOGLE,
-                  enforcedType: AuthType.USE_GEMINI,
+                  selectedType: AuthType.STRLI_API,
+                  enforcedType: AuthType.STRLI_API,
                 },
               },
             },
@@ -537,7 +537,7 @@ describe('models list command', () => {
             merged: {
               security: {
                 auth: {
-                  enforcedType: AuthType.LOGIN_WITH_GOOGLE,
+                  enforcedType: AuthType.STRLI_API,
                 },
               },
             },
@@ -568,8 +568,8 @@ describe('models list command', () => {
             merged: {
               security: {
                 auth: {
-                  selectedType: AuthType.USE_GEMINI,
-                  enforcedType: AuthType.USE_GEMINI,
+                  selectedType: AuthType.STRLI_API,
+                  enforcedType: AuthType.STRLI_API,
                 },
               },
             },
@@ -599,8 +599,8 @@ describe('models list command', () => {
             merged: {
               security: {
                 auth: {
-                  selectedType: AuthType.LOGIN_WITH_GOOGLE,
-                  enforcedType: AuthType.LOGIN_WITH_GOOGLE,
+                  selectedType: AuthType.STRLI_API,
+                  enforcedType: AuthType.STRLI_API,
                 },
               },
             },
@@ -608,7 +608,7 @@ describe('models list command', () => {
         }),
       ).rejects.toThrow('OAuth credentials missing');
 
-      expect(mockRefreshAuth).toHaveBeenCalledWith(AuthType.LOGIN_WITH_GOOGLE);
+      expect(mockRefreshAuth).toHaveBeenCalledWith(AuthType.STRLI_API);
       expect(stdoutWriteSpy).not.toHaveBeenCalled();
     });
   });

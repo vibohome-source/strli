@@ -172,7 +172,7 @@ describe('buildAvailableModels', () => {
       merged: {
         security: {
           auth: {
-            selectedType: AuthType.LOGIN_WITH_GOOGLE,
+            selectedType: AuthType.STRLI_API,
           },
         },
       },
@@ -205,7 +205,7 @@ describe('buildAvailableModels', () => {
       hasLatestFlashLiteGAAccess: () => false,
       getExperimentalDynamicModelConfiguration: () => false,
       getContentGeneratorConfig: () => ({
-        authType: AuthType.USE_GEMINI,
+        authType: AuthType.STRLI_API,
       }),
     } as unknown as Config;
 

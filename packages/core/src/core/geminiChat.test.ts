@@ -42,7 +42,7 @@ import type { Config } from '../config/config.js';
 import { setSimulate429 } from '../utils/testUtils.js';
 import { DEFAULT_THINKING_MODE } from '../config/models.js';
 import { AuthType } from './contentGenerator.js';
-import { TerminalQuotaError } from '../utils/googleQuotaErrors.js';
+import { TerminalQuotaError } from '../utils/httpErrors.js';
 import { type RetryOptions } from '../utils/retry.js';
 import { uiTelemetryService } from '../telemetry/uiTelemetry.js';
 import { createMockMessageBus } from '../test-utils/mock-message-bus.js';
@@ -3473,7 +3473,7 @@ describe('GeminiChat', () => {
     });
 
     it('should call handleFallback with the specific failed model and retry if handler returns true', async () => {
-      const authType = AuthType.LOGIN_WITH_GOOGLE;
+      const authType = AuthType.STRLI_API;
       vi.mocked(mockConfig.getContentGeneratorConfig).mockReturnValue({
         authType,
       });
@@ -4215,7 +4215,7 @@ describe('GeminiChat', () => {
           await apiCall();
         } catch (e) {
           if (options?.onPersistent429) {
-            await options.onPersistent429(AuthType.LOGIN_WITH_GOOGLE, e);
+            await options.onPersistent429(AuthType.STRLI_API, e);
           }
           throw e; // throw anyway to end test
         }

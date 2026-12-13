@@ -39,7 +39,6 @@ import {
   retryWithBackoff,
   type RetryAvailabilityContext,
 } from '../utils/retry.js';
-import type { ValidationRequiredError } from '../utils/googleQuotaErrors.js';
 import { getErrorStatus } from '../utils/httpErrors.js';
 import { getErrorMessage, isAbortError } from '../utils/errors.js';
 import { tokenLimit } from './tokenLimits.js';
@@ -932,11 +931,6 @@ export class GeminiClient {
         ) {
           return turn;
         }
-        if (this.config.getQuotaErrorOccurred()) {
-          throw new Error(
-            'YOLO Pro could not verify task completion after a quota error.',
-          );
-        }
         const progress = await checkGoalProgress(
           this.getChat(),
           this.config.getBaseLlmClient(),
@@ -971,10 +965,7 @@ export class GeminiClient {
             displayContent,
           );
         }
-      } else if (
-        !this.config.getQuotaErrorOccurred() &&
-        !this.config.getSkipNextSpeakerCheck()
-      ) {
+      } else if (!this.config.getSkipNextSpeakerCheck()) {
         const nextSpeakerCheck = await checkNextSpeaker(
           this.getChat(),
           this.config.getBaseLlmClient(),
@@ -1261,29 +1252,8 @@ export class GeminiClient {
         // Pass the captured model to the centralized handler.
         handleFallback(this.config, currentAttemptModel, authType, error);
 
-      const onValidationRequiredCallback = async (
-        validationError: ValidationRequiredError,
-      ) => {
-        // Suppress validation dialog for background calls (e.g. prompt-completion)
-        // to prevent the dialog from appearing on startup or during typing.
-        if (modelConfigKey.model === 'prompt-completion') {
-          throw validationError;
-        }
-
-        const handler = this.config.getValidationHandler();
-        if (typeof handler !== 'function') {
-          throw validationError;
-        }
-        return handler(
-          validationError.validationLink,
-          validationError.validationDescription,
-          validationError.learnMoreUrl,
-        );
-      };
-
       const result = await retryWithBackoff(apiCall, {
         onPersistent429: onPersistent429Callback,
-        onValidationRequired: onValidationRequiredCallback,
         authType: this.config.getContentGeneratorConfig()?.authType,
         maxAttempts: availabilityMaxAttempts,
         retryFetchErrors: this.config.getRetryFetchErrors(),

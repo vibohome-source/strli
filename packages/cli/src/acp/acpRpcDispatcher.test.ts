@@ -107,7 +107,7 @@ describe('GeminiAgent - RPC Dispatcher', () => {
     (loadSettings as unknown as Mock).mockImplementation(() => ({
       merged: {
         security: {
-          auth: { selectedType: AuthType.LOGIN_WITH_GOOGLE },
+          auth: { selectedType: AuthType.STRLI_API },
           enablePermanentToolApproval: true,
         },
         mcpServers: {},
@@ -127,7 +127,7 @@ describe('GeminiAgent - RPC Dispatcher', () => {
     expect(response.protocolVersion).toBe(acp.PROTOCOL_VERSION);
     expect(response.authMethods).toHaveLength(4);
     const gatewayAuth = response.authMethods?.find(
-      (m) => m.id === AuthType.GATEWAY,
+      (m) => m.id === AuthType.STRLI_API,
     );
     expect(gatewayAuth?._meta).toEqual({
       gateway: {
@@ -136,7 +136,7 @@ describe('GeminiAgent - RPC Dispatcher', () => {
       },
     });
     const geminiAuth = response.authMethods?.find(
-      (m) => m.id === AuthType.USE_GEMINI,
+      (m) => m.id === AuthType.STRLI_API,
     );
     expect(geminiAuth?._meta).toEqual({
       'api-key': {
@@ -148,11 +148,11 @@ describe('GeminiAgent - RPC Dispatcher', () => {
 
   it('should authenticate correctly', async () => {
     await agent.authenticate({
-      methodId: AuthType.LOGIN_WITH_GOOGLE,
+      methodId: AuthType.STRLI_API,
     });
 
     expect(mockConfig.refreshAuth).toHaveBeenCalledWith(
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
       undefined,
       undefined,
       undefined,
@@ -160,20 +160,20 @@ describe('GeminiAgent - RPC Dispatcher', () => {
     expect(mockSettings.setValue).toHaveBeenCalledWith(
       SettingScope.User,
       'security.auth.selectedType',
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
     );
   });
 
   it('should authenticate correctly with api-key in _meta', async () => {
     await agent.authenticate({
-      methodId: AuthType.USE_GEMINI,
+      methodId: AuthType.STRLI_API,
       _meta: {
         'api-key': 'test-api-key',
       },
     } as unknown as acp.AuthenticateRequest);
 
     expect(mockConfig.refreshAuth).toHaveBeenCalledWith(
-      AuthType.USE_GEMINI,
+      AuthType.STRLI_API,
       'test-api-key',
       undefined,
       undefined,
@@ -181,13 +181,13 @@ describe('GeminiAgent - RPC Dispatcher', () => {
     expect(mockSettings.setValue).toHaveBeenCalledWith(
       SettingScope.User,
       'security.auth.selectedType',
-      AuthType.USE_GEMINI,
+      AuthType.STRLI_API,
     );
   });
 
   it('should authenticate correctly with gateway method', async () => {
     await agent.authenticate({
-      methodId: AuthType.GATEWAY,
+      methodId: AuthType.STRLI_API,
       _meta: {
         gateway: {
           baseUrl: 'https://example.com',
@@ -197,7 +197,7 @@ describe('GeminiAgent - RPC Dispatcher', () => {
     } as unknown as acp.AuthenticateRequest);
 
     expect(mockConfig.refreshAuth).toHaveBeenCalledWith(
-      AuthType.GATEWAY,
+      AuthType.STRLI_API,
       undefined,
       'https://example.com',
       { Authorization: 'Bearer token' },
@@ -205,14 +205,14 @@ describe('GeminiAgent - RPC Dispatcher', () => {
     expect(mockSettings.setValue).toHaveBeenCalledWith(
       SettingScope.User,
       'security.auth.selectedType',
-      AuthType.GATEWAY,
+      AuthType.STRLI_API,
     );
   });
 
   it('should throw acp.RequestError when gateway payload is malformed', async () => {
     await expect(
       agent.authenticate({
-        methodId: AuthType.GATEWAY,
+        methodId: AuthType.STRLI_API,
         _meta: {
           gateway: {
             baseUrl: 123,

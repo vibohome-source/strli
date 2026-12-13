@@ -5,9 +5,8 @@
  */
 
 import type React from 'react';
-import { useCallback, useContext, useMemo, useState, useEffect } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import { Box, Text } from 'ink';
-import { ModelQuotaDisplay } from './ModelQuotaDisplay.js';
 import { useUIState } from '../contexts/UIStateContext.js';
 import {
   PREVIEW_GEMINI_MODEL,
@@ -23,7 +22,6 @@ import {
   ModelSlashCommandEvent,
   logModelSlashCommand,
   getDisplayString,
-  AuthType,
   PREVIEW_GEMINI_3_1_CUSTOM_TOOLS_MODEL,
   isProModel,
   getAutoModelDescription,
@@ -32,7 +30,6 @@ import { useKeypress } from '../hooks/useKeypress.js';
 import { theme } from '../semantic-colors.js';
 import { DescriptiveRadioButtonSelect } from './shared/DescriptiveRadioButtonSelect.js';
 import { ConfigContext } from '../contexts/ConfigContext.js';
-import { useSettings } from '../contexts/SettingsContext.js';
 
 interface ModelDialogProps {
   onClose: () => void;
@@ -40,27 +37,10 @@ interface ModelDialogProps {
 
 export function ModelDialog({ onClose }: ModelDialogProps): React.JSX.Element {
   const config = useContext(ConfigContext);
-  const settings = useSettings();
-  const { terminalWidth } = useUIState();
-  const [hasAccessToProModel, setHasAccessToProModel] = useState<boolean>(
-    () => !(config?.getProModelNoAccessSync() ?? false),
-  );
-  const [view, setView] = useState<'main' | 'manual'>(() =>
-    config?.getProModelNoAccessSync() ? 'manual' : 'main',
-  );
+  const { terminalWidth: _terminalWidth } = useUIState();
+  const [hasAccessToProModel] = useState<boolean>(true);
+  const [view, setView] = useState<'main' | 'manual'>('main');
   const [persistMode, setPersistMode] = useState(false);
-
-  useEffect(() => {
-    async function checkAccess() {
-      if (!config) return;
-      const noAccess = await config.getProModelNoAccess();
-      setHasAccessToProModel(!noAccess);
-      if (noAccess) {
-        setView('manual');
-      }
-    }
-    void checkAccess();
-  }, [config]);
 
   // Determine the Preferred Model (read once when the dialog opens).
   const preferredModel = config?.getModel() || GEMINI_MODEL_ALIAS_AUTO;
@@ -69,9 +49,7 @@ export function ModelDialog({ onClose }: ModelDialogProps): React.JSX.Element {
   const useGemini31 = config?.getGemini31LaunchedSync?.() ?? false;
   const useLatestFlash = config?.hasLatestFlashGAAccess?.() ?? false;
   const useLatestFlashLite = config?.hasLatestFlashLiteGAAccess?.() ?? false;
-  const selectedAuthType = settings.merged.security.auth.selectedType;
-  const useCustomToolModel =
-    useGemini31 && selectedAuthType === AuthType.USE_GEMINI;
+  const useCustomToolModel = false;
 
   const manualModelSelected = useMemo(() => {
     if (
@@ -380,10 +358,6 @@ export function ModelDialog({ onClose }: ModelDialogProps): React.JSX.Element {
           {'> To use a specific model on startup, use the --model flag.'}
         </Text>
       </Box>
-      <ModelQuotaDisplay
-        buckets={config?.getLastRetrievedQuota()?.buckets}
-        availableWidth={terminalWidth - 2}
-      />
       <Box marginTop={1} flexDirection="column">
         <Text color={theme.text.secondary}>(Press Esc to close)</Text>
       </Box>

@@ -4,11 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {
-  IdeClient,
-  UserAccountManager,
-  getVersion,
-} from '@google/gemini-cli-core';
+import { IdeClient, getVersion } from '@google/gemini-cli-core';
 import type {
   Command,
   CommandContext,
@@ -37,14 +33,7 @@ export class AboutCommand implements Command {
     const cliVersion = await getVersion();
     const selectedAuthType =
       context.settings.merged?.security?.auth?.selectedType ?? '';
-    const gcpProject = process.env['GOOGLE_CLOUD_PROJECT'] || '';
     const ideClient = await getIdeClientName(context);
-
-    const userAccountManager = new UserAccountManager();
-    const cachedAccount = userAccountManager.getCachedGoogleAccount();
-    const userEmail = cachedAccount ?? 'Unknown';
-
-    const tier = context.agentContext.config.getUserTierName() || 'Unknown';
 
     const info = [
       `- Version: ${cliVersion}`,
@@ -52,10 +41,7 @@ export class AboutCommand implements Command {
       `- Sandbox: ${sandboxEnv}`,
       `- Model: ${modelVersion}`,
       `- Auth Type: ${selectedAuthType}`,
-      `- GCP Project: ${gcpProject}`,
       `- IDE Client: ${ideClient}`,
-      `- User Email: ${userEmail}`,
-      `- Tier: ${tier}`,
     ].join('\n');
 
     return {

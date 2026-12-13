@@ -16,7 +16,6 @@
  */
 
 import type { Config } from '../../config/config.js';
-import { AuthType } from '../../core/contentGenerator.js';
 import type { LocalAgentDefinition } from '../types.js';
 import type { MessageBus } from '../../confirmation-bus/message-bus.js';
 import type { AnyDeclarativeTool } from '../../tools/tools.js';
@@ -231,18 +230,6 @@ export async function createBrowserAgentDefinition(
           message:
             `Visual tools missing (${missingVisualTools.join(', ')}). ` +
             `The installed chrome-devtools-mcp version may be too old.`,
-        };
-      }
-      const authType = config.getContentGeneratorConfig()?.authType;
-      const blockedAuthTypes = new Set([
-        AuthType.LOGIN_WITH_GOOGLE,
-        AuthType.LEGACY_CLOUD_SHELL,
-        AuthType.COMPUTE_ADC,
-      ]);
-      if (authType && blockedAuthTypes.has(authType)) {
-        return {
-          code: 'blocked_auth_type',
-          message: 'Visual agent model not available for current auth type.',
         };
       }
       return undefined;

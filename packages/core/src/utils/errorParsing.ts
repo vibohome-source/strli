@@ -5,44 +5,24 @@
  */
 
 import { isApiError, isStructuredError } from './quotaErrorDetection.js';
-import { DEFAULT_GEMINI_FLASH_MODEL } from '../config/models.js';
-import type { UserTierId } from '../code_assist/types.js';
 import { AuthType } from '../core/contentGenerator.js';
 
-const RATE_LIMIT_ERROR_MESSAGE_USE_GEMINI =
-  '\nPlease wait and try again later. To increase your limits, request a quota increase through AI Studio, or switch to another /auth method';
-const RATE_LIMIT_ERROR_MESSAGE_VERTEX =
-  '\nPlease wait and try again later. To increase your limits, request a quota increase through Vertex, or switch to another /auth method';
-const getRateLimitErrorMessageDefault = (
-  fallbackModel: string = DEFAULT_GEMINI_FLASH_MODEL,
-) =>
-  `\nPossible quota limitations in place or slow response times detected. Switching to the ${fallbackModel} model for the rest of this session.`;
-
-function getRateLimitMessage(
-  authType?: AuthType,
-  fallbackModel?: string,
-): string {
-  switch (authType) {
-    case AuthType.USE_GEMINI:
-      return RATE_LIMIT_ERROR_MESSAGE_USE_GEMINI;
-    case AuthType.USE_VERTEX_AI:
-      return RATE_LIMIT_ERROR_MESSAGE_VERTEX;
-    default:
-      return getRateLimitErrorMessageDefault(fallbackModel);
-  }
-}
+const getRateLimitErrorMessageDefault = (fallbackModel?: string) =>
+  fallbackModel
+    ? `\nPossible quota limitations in place or slow response times detected. Switching to the ${fallbackModel} model for the rest of this session.`
+    : '\nRate limit reached (HTTP 429). Please wait and try again later.';
 
 export function parseAndFormatApiError(
   error: unknown,
-  authType?: AuthType,
-  userTier?: UserTierId,
-  currentModel?: string,
+  _authType?: AuthType,
+  _userTier?: unknown,
+  _currentModel?: string,
   fallbackModel?: string,
 ): string {
   if (isStructuredError(error)) {
     let text = `[API Error: ${error.message}]`;
     if (error.status === 429) {
-      text += getRateLimitMessage(authType, fallbackModel);
+      text += getRateLimitErrorMessageDefault(fallbackModel);
     }
     return text;
   }
@@ -71,7 +51,7 @@ export function parseAndFormatApiError(
         }
         let text = `[API Error: ${finalMessage} (Status: ${parsedError.error.status})]`;
         if (parsedError.error.code === 429) {
-          text += getRateLimitMessage(authType, fallbackModel);
+          text += getRateLimitErrorMessageDefault(fallbackModel);
         }
         return text;
       }

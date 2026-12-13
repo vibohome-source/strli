@@ -23,7 +23,7 @@ import {
   AppContext as InkAppContext,
 } from 'ink';
 import { App } from './App.js';
-import { getAppName, getContextFileName } from './utils/strliBranding.js';
+import { getContextFileName } from './utils/strliBranding.js';
 import { AppContext } from './contexts/AppContext.js';
 import { UIStateContext, type UIState } from './contexts/UIStateContext.js';
 import { QuotaContext } from './contexts/QuotaContext.js';
@@ -51,8 +51,6 @@ import {
   type Config,
   type IdeInfo,
   type IdeContext,
-  type UserTierId,
-  type GeminiUserTier,
   type UserFeedbackPayload,
   type HookSystemMessagePayload,
   type AgentDefinition,
@@ -61,19 +59,16 @@ import {
   ideContextStore,
   getErrorMessage,
   getAllGeminiMdFilenames,
-  AuthType,
-  clearCachedCredentialFile,
+  type AuthType,
   type ResumedSessionData,
   recordExitFail,
   ShellExecutionService,
-  saveApiKey,
   debugLogger,
   isValidEditorType,
   coreEvents,
   CoreEvent,
   flattenMemory,
   type MemoryChangedPayload,
-  writeToStdout,
   disableMouseEvents,
   enterAlternateScreen,
   enableMouseEvents,
@@ -86,11 +81,7 @@ import {
   generateSummary,
   type ConsentRequestPayload,
   type AgentsDiscoveredPayload,
-  ChangeAuthRequestedError,
-  ProjectIdRequiredError,
   buildUserSteeringHintPrompt,
-  logBillingEvent,
-  ApiKeyUpdatedEvent,
   LegacyAgentProtocol,
   type InjectionSource,
 } from '@google/gemini-cli-core';
@@ -100,7 +91,6 @@ import { useHistory } from './hooks/useHistoryManager.js';
 import { useMemoryMonitor } from './hooks/useMemoryMonitor.js';
 import { useThemeCommand } from './hooks/useThemeCommand.js';
 import { useAuthCommand } from './auth/useAuth.js';
-import { useQuotaAndFallback } from './hooks/useQuotaAndFallback.js';
 import { useEditorSettings } from './hooks/useEditorSettings.js';
 import { useSettingsCommand } from './hooks/useSettingsCommand.js';
 import { useModelCommand } from './hooks/useModelCommand.js';
@@ -566,7 +556,6 @@ export const AppContainer = (props: AppContainerProps) => {
 
   const [currentModel, setCurrentModel] = useState(config.getModel());
 
-  const [userTier, setUserTier] = useState<UserTierId | undefined>(undefined);
   const [quotaStats, setQuotaStats] = useState<QuotaStats | undefined>(() => {
     const remaining = config.getQuotaRemaining();
     const limit = config.getQuotaLimit();
@@ -577,9 +566,6 @@ export const AppContainer = (props: AppContainerProps) => {
       ? { remaining, limit, resetTime }
       : undefined;
   });
-  const [paidTier, setPaidTier] = useState<GeminiUserTier | undefined>(
-    undefined,
-  );
 
   const [isConfigInitialized, setConfigInitialized] = useState(false);
 
@@ -962,58 +948,18 @@ export const AppContainer = (props: AppContainerProps) => {
     setAuthState,
     authError,
     onAuthError,
-    apiKeyDefaultValue,
-    reloadApiKey,
-    accountSuspensionInfo,
-    setAccountSuspensionInfo,
   } = useAuthCommand(
     settings,
     config,
     initializationResult.authError,
-    initializationResult.accountSuspensionInfo,
   );
-  const [authContext, setAuthContext] = useState<{ requiresRestart?: boolean }>(
+  const [_authContext, setAuthContext] = useState<{ requiresRestart?: boolean }>(
     {},
   );
 
-  useEffect(() => {
-    if (authState === AuthState.Authenticated && authContext.requiresRestart) {
-      setAuthState(AuthState.AwaitingLoginRestart);
-      setAuthContext({});
-    }
-  }, [authState, authContext, setAuthState]);
-
-  const handleShowAuthSelection = useCallback(() => {
-    setAuthState(AuthState.Updating);
-  }, [setAuthState]);
-
-  const {
-    proQuotaRequest,
-    handleProQuotaChoice,
-    validationRequest,
-    handleValidationChoice,
-    // G1 AI Credits
-    overageMenuRequest,
-    handleOverageMenuChoice,
-    emptyWalletRequest,
-    handleEmptyWalletChoice,
-  } = useQuotaAndFallback({
-    config,
-    historyManager,
-    userTier,
-    paidTier,
-    settings,
-    setModelSwitchedFromQuotaError,
-    onShowAuthSelection: handleShowAuthSelection,
-    errorVerbosity: settings.merged.ui.errorVerbosity,
-  });
-
   // Derive auth state variables for backward compatibility with UIStateContext
   const isAuthDialogOpen = authState === AuthState.Updating;
-  // TODO: Consider handling other auth types that should also skip the blocking screen
-  const isAuthenticating =
-    authState === AuthState.Unauthenticated &&
-    settings.merged.security.auth.selectedType !== AuthType.USE_GEMINI;
+  const isAuthenticating = false;
 
   // Session browser and resume functionality
   const isGeminiClientInitialized = config.getGeminiClient()?.isInitialized();
@@ -1046,92 +992,23 @@ export const AppContainer = (props: AppContainerProps) => {
   const handleAuthSelect = useCallback(
     async (authType: AuthType | undefined, scope: LoadableSettingScope) => {
       if (authType) {
-        const previousAuthType =
-          config.getContentGeneratorConfig()?.authType ?? 'unknown';
-        if (authType === AuthType.LOGIN_WITH_GOOGLE) {
-          setAuthContext({ requiresRestart: true });
-        } else {
-          setAuthContext({});
-        }
-        await clearCachedCredentialFile();
+        setAuthContext({});
         settings.setValue(scope, 'security.auth.selectedType', authType);
 
         try {
-          config.setRemoteAdminSettings(undefined);
           await config.refreshAuth(authType);
           setAuthState(AuthState.Authenticated);
-          logBillingEvent(
-            config,
-            new ApiKeyUpdatedEvent(previousAuthType, authType),
-          );
         } catch (e) {
-          if (e instanceof ChangeAuthRequestedError) {
-            return;
-          }
-          if (e instanceof ProjectIdRequiredError) {
-            // OAuth succeeded but account setup requires project ID
-            // Show the error message directly without "Failed to authenticate" prefix
-            onAuthError(getErrorMessage(e));
-            return;
-          }
           onAuthError(
             `Failed to authenticate: ${e instanceof Error ? e.message : String(e)}`,
           );
           return;
         }
-
-        if (
-          authType === AuthType.LOGIN_WITH_GOOGLE &&
-          config.isBrowserLaunchSuppressed()
-        ) {
-          writeToStdout(`
-----------------------------------------------------------------
-Logging in with Google... Restarting ${getAppName()} to continue.
-----------------------------------------------------------------
-          `);
-          await relaunchApp();
-        }
       }
       setAuthState(AuthState.Authenticated);
     },
-    [settings, config, setAuthState, onAuthError, setAuthContext],
+    [settings, config, setAuthState, onAuthError],
   );
-
-  const handleApiKeySubmit = useCallback(
-    async (apiKey: string) => {
-      try {
-        onAuthError(null);
-        if (!apiKey.trim()) {
-          onAuthError('API key cannot be empty or whitespace only.');
-          return;
-        }
-
-        await saveApiKey(apiKey);
-        await reloadApiKey();
-        await config.refreshAuth(AuthType.USE_GEMINI);
-        setAuthState(AuthState.Authenticated);
-      } catch (e) {
-        onAuthError(
-          `Failed to save API key: ${e instanceof Error ? e.message : String(e)}`,
-        );
-      }
-    },
-    [setAuthState, onAuthError, reloadApiKey, config],
-  );
-
-  const handleApiKeyCancel = useCallback(() => {
-    // Go back to auth method selection
-    setAuthState(AuthState.Updating);
-  }, [setAuthState]);
-
-  // Sync user tier from config when authentication changes
-  useEffect(() => {
-    // Only sync when not currently authenticating
-    if (authState === AuthState.Authenticated) {
-      setUserTier(config.getUserTier());
-      setPaidTier(config.getUserPaidTier());
-    }
-  }, [config, authState]);
 
   // Check for enforced auth type mismatch
   useEffect(() => {
@@ -1148,13 +1025,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       settings.merged.security.auth.selectedType &&
       !settings.merged.security.auth.useExternal
     ) {
-      // We skip validation for Gemini API key here because it might be stored
-      // in the keychain, which we can't check synchronously.
-      // The useAuth hook handles validation for this case.
-      if (settings.merged.security.auth.selectedType === AuthType.USE_GEMINI) {
-        return;
-      }
-
       const authMethod = settings.merged.security.auth.selectedType;
       void (async () => {
         try {
@@ -1795,8 +1665,7 @@ Logging in with Google... Restarting ${getAppName()} to continue.
     !isResuming &&
     (streamingState === StreamingState.Idle ||
       streamingState === StreamingState.Responding ||
-      streamingState === StreamingState.WaitingForConfirmation) &&
-    !proQuotaRequest;
+      streamingState === StreamingState.WaitingForConfirmation);
 
   const observerRef = useRef<ResizeObserver | null>(null);
 
@@ -2151,12 +2020,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
     [handleSlashCommand, settings],
   );
 
-  const isAwaitingLoginRestart = authState === AuthState.AwaitingLoginRestart;
-  const loginRestartMessage =
-    settings.merged.security.auth.selectedType === AuthType.USE_VERTEX_AI
-      ? 'Authenticating to Vertex AI in Cloud Shell requires a restart to apply project settings.'
-      : undefined;
-
   const dialogsVisible =
     shouldShowIdePrompt ||
     isFolderTrustDialogOpen ||
@@ -2180,13 +2043,7 @@ Logging in with Google... Restarting ${getAppName()} to continue.
     isEditorDialogOpen ||
     showPrivacyNotice ||
     showIdeRestartPrompt ||
-    !!proQuotaRequest ||
-    !!validationRequest ||
-    !!overageMenuRequest ||
-    !!emptyWalletRequest ||
     isSessionBrowserOpen ||
-    authState === AuthState.AwaitingApiKeyInput ||
-    isAwaitingLoginRestart ||
     !!newAgents;
 
   const handleGlobalKeypress = useCallback(
@@ -2593,10 +2450,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
     !!authConsentRequest ||
     hasConfirmUpdateExtensionRequests ||
     hasLoopDetectionConfirmationRequest ||
-    !!proQuotaRequest ||
-    !!validationRequest ||
-    !!overageMenuRequest ||
-    !!emptyWalletRequest ||
     !!customDialog;
 
   const loadingPhrases = settings.merged.ui.loadingPhrases;
@@ -2784,22 +2637,9 @@ Logging in with Google... Restarting ${getAppName()} to continue.
 
   const quotaState = useMemo(
     () => ({
-      userTier,
       stats: quotaStats,
-      proQuotaRequest,
-      validationRequest,
-      // G1 AI Credits dialog state
-      overageMenuRequest,
-      emptyWalletRequest,
     }),
-    [
-      userTier,
-      quotaStats,
-      proQuotaRequest,
-      validationRequest,
-      overageMenuRequest,
-      emptyWalletRequest,
-    ],
+    [quotaStats],
   );
 
   const uiState: UIState = useMemo(
@@ -2812,12 +2652,7 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       isAuthenticating,
       isConfigInitialized,
       authError,
-      accountSuspensionInfo,
       isAuthDialogOpen,
-      isAwaitingApiKeyInput: authState === AuthState.AwaitingApiKeyInput,
-      isAwaitingLoginRestart,
-      loginRestartMessage,
-      apiKeyDefaultValue,
       editorError,
       isEditorDialogOpen,
       showPrivacyNotice,
@@ -2931,7 +2766,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       isAuthenticating,
       isConfigInitialized,
       authError,
-      accountSuspensionInfo,
       isAuthDialogOpen,
       editorError,
       isEditorDialogOpen,
@@ -3024,10 +2858,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       embeddedShellFocused,
       showDebugProfiler,
       customDialog,
-      apiKeyDefaultValue,
-      authState,
-      isAwaitingLoginRestart,
-      loginRestartMessage,
       transientMessage,
       bannerData,
       bannerVisible,
@@ -3078,11 +2908,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       refreshStatic,
       handleFinalSubmit,
       handleClearScreen,
-      handleProQuotaChoice,
-      handleValidationChoice,
-      // G1 AI Credits handlers
-      handleOverageMenuChoice,
-      handleEmptyWalletChoice,
       openSessionBrowser,
       closeSessionBrowser,
       handleResumeSession,
@@ -3090,8 +2915,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       setQueueErrorMessage,
       addMessage,
       popAllMessages,
-      handleApiKeySubmit,
-      handleApiKeyCancel,
       setBannerVisible,
       setShortcutsHelpVisible,
       setCleanUiDetailsVisible,
@@ -3103,10 +2926,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       setActiveBackgroundTaskPid,
       setIsBackgroundTaskListOpen,
       setAuthContext,
-      dismissLoginRestart: () => {
-        setAuthContext({});
-        setAuthState(AuthState.Updating);
-      },
       onHintInput: () => {},
       onHintBackspace: () => {},
       onHintClear: () => {},
@@ -3144,10 +2963,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
         setNewAgents(null);
       },
       getPreferredEditor,
-      clearAccountSuspension: () => {
-        setAccountSuspensionInfo(null);
-        setAuthState(AuthState.Updating);
-      },
       setVoiceModeEnabled: (value: boolean) => {
         setVoiceModeEnabled(value);
       },
@@ -3181,10 +2996,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       refreshStatic,
       handleFinalSubmit,
       handleClearScreen,
-      handleProQuotaChoice,
-      handleValidationChoice,
-      handleOverageMenuChoice,
-      handleEmptyWalletChoice,
       openSessionBrowser,
       closeSessionBrowser,
       handleResumeSession,
@@ -3192,8 +3003,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       setQueueErrorMessage,
       addMessage,
       popAllMessages,
-      handleApiKeySubmit,
-      handleApiKeyCancel,
       setBannerVisible,
       setShortcutsHelpVisible,
       setCleanUiDetailsVisible,
@@ -3205,7 +3014,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       setActiveBackgroundTaskPid,
       setIsBackgroundTaskListOpen,
       setAuthContext,
-      setAccountSuspensionInfo,
       newAgents,
       config,
       historyManager,

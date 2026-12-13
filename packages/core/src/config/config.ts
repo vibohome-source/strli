@@ -7,7 +7,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { SandboxPolicyManager } from '../policy/sandboxPolicyManager.js';
-import { inspect } from 'node:util';
 import process from 'node:process';
 import { z } from 'zod';
 import type { ConversationRecord } from '../services/chatRecordingService.js';
@@ -23,9 +22,7 @@ import {
   createContentGeneratorConfig,
   type ContentGenerator,
   type ContentGeneratorConfig,
-  type VertexAiRoutingConfig,
 } from '../core/contentGenerator.js';
-import type { OverageStrategy } from '../billing/billing.js';
 import { PromptRegistry } from '../prompts/prompt-registry.js';
 import { ResourceRegistry } from '../resources/resource-registry.js';
 import { ToolRegistry } from '../tools/tool-registry.js';
@@ -85,19 +82,8 @@ import { tokenLimit } from '../core/tokenLimits.js';
 import {
   DEFAULT_GEMINI_EMBEDDING_MODEL,
   DEFAULT_GEMINI_FLASH_MODEL,
-  DEFAULT_GEMINI_MODEL_AUTO,
-  isAutoModel,
   isPreviewModel,
   isGemini2Model,
-  PREVIEW_GEMINI_FLASH_MODEL,
-  resolveModel,
-  setFlashModels,
-  BASE_GEMINI_FLASH_MODEL,
-  LATEST_GEMINI_FLASH_MODEL,
-  LEGACY_CCPA_FLASH_MODEL,
-  BASE_GEMINI_FLASH_LITE_MODEL,
-  LATEST_GEMINI_FLASH_LITE_MODEL,
-  setFlashLiteModel,
 } from './models.js';
 import { shouldAttemptBrowserLaunch } from '../utils/browser.js';
 import type { MCPOAuthConfig } from '../mcp/oauth-provider.js';
@@ -127,10 +113,7 @@ import {
   ApprovalModeSwitchEvent,
   ApprovalModeDurationEvent,
 } from '../telemetry/types.js';
-import type {
-  FallbackModelHandler,
-  ValidationHandler,
-} from '../fallback/types.js';
+import type { FallbackModelHandler } from '../fallback/types.js';
 import { ModelAvailabilityService } from '../availability/modelAvailabilityService.js';
 import { ModelRouterService } from '../routing/modelRouterService.js';
 import { OutputFormat } from '../output/types.js';
@@ -166,28 +149,16 @@ import {
   type SafetyCheckerRule,
 } from '../policy/types.js';
 import { HookSystem } from '../hooks/index.js';
-import type {
-  UserTierId,
-  GeminiUserTier,
-  RetrieveUserQuotaResponse,
-  AdminControlsSettings,
-} from '../code_assist/types.js';
+import type { AdminControlsSettings } from '../mcp/adminMcpUtils.js';
 import type { HierarchicalMemory } from './memory.js';
-import { getCodeAssistServer } from '../code_assist/codeAssist.js';
-import {
-  getExperiments,
-  type Experiments,
-} from '../code_assist/experiments/experiments.js';
 import { AgentRegistry } from '../agents/registry.js';
 import { AcknowledgedAgentsService } from '../agents/acknowledgedAgents.js';
 import { setGlobalProxy, updateGlobalFetchTimeouts } from '../utils/fetch.js';
-import { ExperimentFlags } from '../code_assist/experiments/flagNames.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { ragLogger } from '../utils/ragLogger.js';
 import { SkillManager, type SkillDefinition } from '../skills/skillManager.js';
 import { startupProfiler } from '../telemetry/startupProfiler.js';
 import type { AgentDefinition } from '../agents/types.js';
-import { fetchAdminControls } from '../code_assist/admin/admin_controls.js';
 import { isSubpath, resolveToRealPath } from '../utils/paths.js';
 import { validatePath } from '../utils/path-validator.js';
 import { InjectionService } from './injectionService.js';
@@ -718,7 +689,6 @@ export interface ConfigParameters {
   modelConfigServiceConfig?: ModelConfigServiceConfig;
   enableHooks?: boolean;
   enableHooksUI?: boolean;
-  experiments?: Experiments;
   contextManagement?: Partial<ContextManagementConfig>;
   hooks?: { [K in HookEventName]?: HookDefinition[] };
   disabledHooks?: string[];
@@ -755,10 +725,6 @@ export interface ConfigParameters {
     agents?: AgentSettings;
   }>;
   enableConseca?: boolean;
-  billing?: {
-    overageStrategy?: OverageStrategy;
-  };
-  vertexAiRouting?: VertexAiRoutingConfig;
   logRagSnippets?: boolean;
 }
 
@@ -866,15 +832,10 @@ export class Config implements McpContext, AgentLoopContext {
   private readonly _enabledExtensions: string[];
   private readonly enableExtensionReloading: boolean;
   fallbackModelHandler?: FallbackModelHandler;
-  validationHandler?: ValidationHandler;
-  private quotaErrorOccurred: boolean = false;
-  private creditsNotificationShown: boolean = false;
   private modelQuotas: Map<
     string,
     { remaining: number; limit: number; resetTime?: string }
   > = new Map();
-  private lastRetrievedQuota?: RetrieveUserQuotaResponse;
-  private lastQuotaFetchTime = 0;
   private lastEmittedQuotaRemaining: number | undefined;
   private lastEmittedQuotaLimit: number | undefined;
 
@@ -964,8 +925,6 @@ export class Config implements McpContext, AgentLoopContext {
     | ({ [K in HookEventName]?: HookDefinition[] } & { disabled?: string[] })
     | undefined;
   private disabledHooks: string[];
-  private experiments: Experiments | undefined;
-  private experimentsPromise: Promise<Experiments | undefined> | undefined;
   private hookSystem?: HookSystem;
   private readonly onModelChange: ((model: string) => void) | undefined;
   private readonly onReload:
@@ -975,11 +934,6 @@ export class Config implements McpContext, AgentLoopContext {
         agents?: AgentSettings;
       }>)
     | undefined;
-
-  private readonly billing: {
-    overageStrategy: OverageStrategy;
-  };
-  private readonly vertexAiRouting: VertexAiRoutingConfig | undefined;
 
   private readonly enableAgents: boolean;
   private agents: AgentSettings;
@@ -1416,14 +1370,8 @@ export class Config implements McpContext, AgentLoopContext {
       this.projectHooks = params.projectHooks;
     }
 
-    this.experiments = params.experiments;
     this.onModelChange = params.onModelChange;
     this.onReload = params.onReload;
-
-    this.billing = {
-      overageStrategy: params.billing?.overageStrategy ?? 'ask',
-    };
-    this.vertexAiRouting = params.vertexAiRouting;
 
     if (params.contextFileName) {
       setGeminiMdFilename(params.contextFileName);
@@ -1605,21 +1553,6 @@ export class Config implements McpContext, AgentLoopContext {
     this.fallbackOverrides.clear();
     this.modelConfigService.clearRuntimeOverrides();
 
-    // Vertex and Genai have incompatible encryption and sending history with
-    // thoughtSignature from Genai to Vertex will fail, we need to strip them
-    if (
-      this.contentGeneratorConfig?.authType === AuthType.USE_GEMINI &&
-      authMethod !== AuthType.USE_GEMINI
-    ) {
-      // Restore the conversation history to the new client
-      this.geminiClient.stripThoughtsFromHistory();
-    }
-
-    // Reset availability status when switching auth (e.g. from limited key to OAuth)
-    this.modelAvailabilityService.reset();
-
-    // Clear stale authType to ensure getGemini31LaunchedSync doesn't return stale results
-    // during the transition.
     if (this.contentGeneratorConfig) {
       this.contentGeneratorConfig.authType = undefined;
     }
@@ -1630,7 +1563,6 @@ export class Config implements McpContext, AgentLoopContext {
       apiKey,
       baseUrl,
       customHeaders,
-      this.vertexAiRouting,
     );
     this.contentGenerator = await createContentGenerator(
       newContentGeneratorConfig,
@@ -1640,95 +1572,14 @@ export class Config implements McpContext, AgentLoopContext {
     // Only assign to instance properties after successful initialization
     this.contentGeneratorConfig = newContentGeneratorConfig;
 
-    const codeAssistServer = getCodeAssistServer(this);
-    const quotaPromise = codeAssistServer?.projectId
-      ? this.refreshUserQuota()
-      : Promise.resolve();
-
-    this.experimentsPromise = getExperiments(codeAssistServer)
-      .then((experiments) => {
-        this.setExperiments(experiments);
-        return experiments;
-      })
-      .catch((e) => {
-        debugLogger.error('Failed to fetch experiments', e);
-        return undefined;
-      });
-
-    const [experiments] = await Promise.all([
-      this.experimentsPromise,
-      quotaPromise.catch((e) => {
-        debugLogger.error('Failed to fetch user quota', e);
-      }),
-    ]);
-
     const requestTimeoutMs = this.getRequestTimeoutMs();
     if (requestTimeoutMs !== undefined) {
       updateGlobalFetchTimeouts(requestTimeoutMs);
     }
 
-    // Initialize BaseLlmClient now that the ContentGenerator and experiments are available
+    // Initialize BaseLlmClient now that the ContentGenerator is available
     this.baseLlmClient = new BaseLlmClient(this.contentGenerator, this);
-
-    const authType = this.contentGeneratorConfig.authType;
-    if (
-      authType === AuthType.USE_GEMINI ||
-      authType === AuthType.USE_VERTEX_AI
-    ) {
-      this.setHasAccessToPreviewModel(true);
-    }
-
-    // Only reset when we have explicit "no access" (hasAccessToPreviewModel === false).
-    // When null (quota not fetched) or true, we preserve the saved model.
-    if (
-      isPreviewModel(this.model, this) &&
-      this.hasAccessToPreviewModel === false
-    ) {
-      this.setModel(DEFAULT_GEMINI_MODEL_AUTO);
-    }
-
-    const adminControlsEnabled =
-      experiments?.flags[ExperimentFlags.ENABLE_ADMIN_CONTROLS]?.boolValue ??
-      false;
-
-    try {
-      const adminControls = await fetchAdminControls(
-        codeAssistServer,
-        this.getRemoteAdminSettings(),
-        adminControlsEnabled,
-        (newSettings: AdminControlsSettings) => {
-          this.setRemoteAdminSettings(newSettings);
-          coreEvents.emitAdminSettingsChanged();
-        },
-      );
-      this.setRemoteAdminSettings(adminControls);
-    } catch (e) {
-      debugLogger.error('Failed to fetch admin controls', e);
-    }
-
-    if ((await this.getProModelNoAccess()) && isAutoModel(this.model)) {
-      this.setModel(PREVIEW_GEMINI_FLASH_MODEL);
-    }
-  }
-
-  async getExperimentsAsync(): Promise<Experiments | undefined> {
-    if (this.experiments) {
-      return this.experiments;
-    }
-    const codeAssistServer = getCodeAssistServer(this);
-    return getExperiments(codeAssistServer);
-  }
-
-  getUserTier(): UserTierId | undefined {
-    return this.contentGenerator?.userTier;
-  }
-
-  getUserTierName(): string | undefined {
-    return this.contentGenerator?.userTierName;
-  }
-
-  getUserPaidTier(): GeminiUserTier | undefined {
-    return this.contentGenerator?.paidTier;
+    this.setHasAccessToPreviewModel(true);
   }
 
   /**
@@ -1736,12 +1587,6 @@ export class Config implements McpContext, AgentLoopContext {
    */
   getBaseLlmClient(): BaseLlmClient {
     if (!this.baseLlmClient) {
-      // Handle cases where initialization might be deferred or authentication failed
-      if (!this.experiments) {
-        throw new Error(
-          'BaseLlmClient not initialized. Ensure experiments have been fetched and configuration is ready.',
-        );
-      }
       if (this.contentGenerator) {
         this.baseLlmClient = new BaseLlmClient(
           this.getContentGenerator(),
@@ -1919,12 +1764,8 @@ export class Config implements McpContext, AgentLoopContext {
     this.latestApiRequest = undefined;
     this.lastModeSwitchTime = performance.now();
     this.compressionTruncationCounter = 0;
-    this.quotaErrorOccurred = false;
-    this.creditsNotificationShown = false;
     this.modelAvailabilityService.reset();
     this.modelQuotas.clear();
-    this.lastRetrievedQuota = undefined;
-    this.lastQuotaFetchTime = 0;
 
     // Force an event emission to clear the UI display
     coreEvents.emitQuotaChanged(undefined, undefined, undefined);
@@ -2068,43 +1909,13 @@ export class Config implements McpContext, AgentLoopContext {
     return this.fallbackModelHandler;
   }
 
-  setValidationHandler(handler: ValidationHandler): void {
-    this.validationHandler = handler;
-  }
-
-  getValidationHandler(): ValidationHandler | undefined {
-    return this.validationHandler;
-  }
-
   resetTurn(): void {
     this.modelAvailabilityService.resetTurn();
     this._activeModel = this.model;
   }
 
-  /** Resets billing state (overageStrategy, creditsNotificationShown) once per user prompt. */
-  resetBillingTurnState(overageStrategy?: OverageStrategy): void {
-    this.creditsNotificationShown = false;
-    this.billing.overageStrategy = overageStrategy ?? 'ask';
-  }
-
   getMaxSessionTurns(): number {
     return this.maxSessionTurns;
-  }
-
-  setQuotaErrorOccurred(value: boolean): void {
-    this.quotaErrorOccurred = value;
-  }
-
-  getQuotaErrorOccurred(): boolean {
-    return this.quotaErrorOccurred;
-  }
-
-  setCreditsNotificationShown(value: boolean): void {
-    this.creditsNotificationShown = value;
-  }
-
-  getCreditsNotificationShown(): boolean {
-    return this.creditsNotificationShown;
   }
 
   setQuota(
@@ -2126,101 +1937,16 @@ export class Config implements McpContext, AgentLoopContext {
     }
   }
 
-  private getPooledQuota(): {
-    remaining?: number;
-    limit?: number;
-    resetTime?: string;
-  } {
-    const model = this.getModel();
-    if (!isAutoModel(model, this)) {
-      return {};
-    }
-
-    const primaryModel = resolveModel(
-      model,
-      this.getGemini31LaunchedSync(),
-      this.getUseCustomToolModelSync(),
-      this.getHasAccessToPreviewModel(),
-      this,
-      this.hasLatestFlashGAAccess(),
-      this.hasLatestFlashLiteGAAccess(),
-    );
-
-    const isPreview = isPreviewModel(primaryModel, this);
-    const proModel = primaryModel;
-    const flashModel = isPreview
-      ? PREVIEW_GEMINI_FLASH_MODEL
-      : DEFAULT_GEMINI_FLASH_MODEL;
-
-    const proQuota = this.modelQuotas.get(proModel);
-    const flashQuota = this.modelQuotas.get(flashModel);
-
-    if (proQuota || flashQuota) {
-      // For reset time, take the one that is furthest in the future (most conservative)
-      const resetTime = [proQuota?.resetTime, flashQuota?.resetTime]
-        .filter((t): t is string => !!t)
-        .sort()
-        .reverse()[0];
-
-      return {
-        remaining: (proQuota?.remaining ?? 0) + (flashQuota?.remaining ?? 0),
-        limit: (proQuota?.limit ?? 0) + (flashQuota?.limit ?? 0),
-        resetTime,
-      };
-    }
-
-    return {};
-  }
-
   getQuotaRemaining(): number | undefined {
-    const pooled = this.getPooledQuota();
-    if (pooled.remaining !== undefined) {
-      return pooled.remaining;
-    }
-    const primaryModel = resolveModel(
-      this.getModel(),
-      this.getGemini31LaunchedSync(),
-      this.getUseCustomToolModelSync(),
-      this.getHasAccessToPreviewModel(),
-      this,
-      this.hasLatestFlashGAAccess(),
-      this.hasLatestFlashLiteGAAccess(),
-    );
-    return this.modelQuotas.get(primaryModel)?.remaining;
+    return this.modelQuotas.get(this.getModel())?.remaining;
   }
 
   getQuotaLimit(): number | undefined {
-    const pooled = this.getPooledQuota();
-    if (pooled.limit !== undefined) {
-      return pooled.limit;
-    }
-    const primaryModel = resolveModel(
-      this.getModel(),
-      this.getGemini31LaunchedSync(),
-      this.getUseCustomToolModelSync(),
-      this.getHasAccessToPreviewModel(),
-      this,
-      this.hasLatestFlashGAAccess(),
-      this.hasLatestFlashLiteGAAccess(),
-    );
-    return this.modelQuotas.get(primaryModel)?.limit;
+    return this.modelQuotas.get(this.getModel())?.limit;
   }
 
   getQuotaResetTime(): string | undefined {
-    const pooled = this.getPooledQuota();
-    if (pooled.resetTime !== undefined) {
-      return pooled.resetTime;
-    }
-    const primaryModel = resolveModel(
-      this.getModel(),
-      this.getGemini31LaunchedSync(),
-      this.getUseCustomToolModelSync(),
-      this.getHasAccessToPreviewModel(),
-      this,
-      this.hasLatestFlashGAAccess(),
-      this.hasLatestFlashLiteGAAccess(),
-    );
-    return this.modelQuotas.get(primaryModel)?.resetTime;
+    return this.modelQuotas.get(this.getModel())?.resetTime;
   }
 
   getEmbeddingModel(): string {
@@ -2367,133 +2093,6 @@ export class Config implements McpContext, AgentLoopContext {
 
   setHasAccessToPreviewModel(hasAccess: boolean | null): void {
     this.hasAccessToPreviewModel = hasAccess;
-  }
-
-  async refreshAvailableCredits(): Promise<void> {
-    const codeAssistServer = getCodeAssistServer(this);
-    if (!codeAssistServer) {
-      return;
-    }
-    try {
-      await codeAssistServer.refreshAvailableCredits();
-    } catch {
-      // Non-fatal: proceed even if refresh fails.
-      // The actual credit balance will be verified server-side.
-    }
-  }
-
-  async refreshUserQuota(): Promise<RetrieveUserQuotaResponse | undefined> {
-    const codeAssistServer = getCodeAssistServer(this);
-    if (!codeAssistServer || !codeAssistServer.projectId) {
-      return undefined;
-    }
-    try {
-      const quota = await codeAssistServer.retrieveUserQuota({
-        project: codeAssistServer.projectId,
-      });
-
-      if (quota.buckets) {
-        this.lastRetrievedQuota = quota;
-        this.lastQuotaFetchTime = Date.now();
-
-        for (const bucket of quota.buckets) {
-          if (!bucket.modelId || bucket.remainingFraction == null) {
-            continue;
-          }
-
-          let modelId = bucket.modelId;
-          if (
-            modelId === LEGACY_CCPA_FLASH_MODEL ||
-            modelId === BASE_GEMINI_FLASH_MODEL ||
-            modelId === LATEST_GEMINI_FLASH_MODEL
-          ) {
-            modelId = this.hasLatestFlashGAAccess()
-              ? LATEST_GEMINI_FLASH_MODEL
-              : BASE_GEMINI_FLASH_MODEL;
-          } else if (
-            modelId === BASE_GEMINI_FLASH_LITE_MODEL ||
-            modelId === LATEST_GEMINI_FLASH_LITE_MODEL
-          ) {
-            modelId = this.hasLatestFlashLiteGAAccess()
-              ? LATEST_GEMINI_FLASH_LITE_MODEL
-              : BASE_GEMINI_FLASH_LITE_MODEL;
-          }
-
-          let remaining: number;
-          let limit: number;
-
-          if (bucket.remainingAmount) {
-            remaining = parseInt(bucket.remainingAmount, 10);
-            limit =
-              bucket.remainingFraction > 0
-                ? Math.round(remaining / bucket.remainingFraction)
-                : (this.modelQuotas.get(modelId)?.limit ?? 0);
-          } else {
-            // Server only sent remainingFraction — use a normalized scale.
-            limit = 100;
-            remaining = Math.round(bucket.remainingFraction * limit);
-          }
-
-          if (!isNaN(remaining) && Number.isFinite(limit) && limit > 0) {
-            this.modelQuotas.set(modelId, {
-              remaining,
-              limit,
-              resetTime: bucket.resetTime,
-            });
-          }
-        }
-      }
-
-      const hasAccess =
-        quota.buckets?.some(
-          (b) => b.modelId && isPreviewModel(b.modelId, this),
-        ) ?? false;
-      this.setHasAccessToPreviewModel(hasAccess);
-
-      if (quota.buckets) {
-        this.emitQuotaChangedEvent();
-      }
-
-      return quota;
-    } catch (e) {
-      debugLogger.debug('Failed to retrieve user quota', e);
-      return undefined;
-    }
-  }
-
-  async refreshUserQuotaIfStale(
-    staleMs = 30_000,
-  ): Promise<RetrieveUserQuotaResponse | undefined> {
-    const now = Date.now();
-    if (now - this.lastQuotaFetchTime > staleMs) {
-      return this.refreshUserQuota();
-    }
-    return this.lastRetrievedQuota;
-  }
-
-  getLastRetrievedQuota(): RetrieveUserQuotaResponse | undefined {
-    return this.lastRetrievedQuota;
-  }
-
-  getRemainingQuotaForModel(modelId: string):
-    | {
-        remainingAmount?: number;
-        remainingFraction?: number;
-        resetTime?: string;
-      }
-    | undefined {
-    const bucket = this.lastRetrievedQuota?.buckets?.find(
-      (b) => b.modelId === modelId,
-    );
-    if (!bucket) return undefined;
-
-    return {
-      remainingAmount: bucket.remainingAmount
-        ? parseInt(bucket.remainingAmount, 10)
-        : undefined,
-      remainingFraction: bucket.remainingFraction,
-      resetTime: bucket.resetTime,
-    };
   }
 
   getCoreTools(): string[] | undefined {
@@ -2767,38 +2366,12 @@ export class Config implements McpContext, AgentLoopContext {
   }
 
   async getToolOutputMaskingConfig(): Promise<ToolOutputMaskingConfig> {
-    await this.ensureExperimentsLoaded();
-
-    const remoteProtection =
-      this.experiments?.flags[ExperimentFlags.MASKING_PROTECTION_THRESHOLD]
-        ?.intValue;
-    const remotePrunable =
-      this.experiments?.flags[ExperimentFlags.MASKING_PRUNABLE_THRESHOLD]
-        ?.intValue;
-    const remoteProtectLatest =
-      this.experiments?.flags[ExperimentFlags.MASKING_PROTECT_LATEST_TURN]
-        ?.boolValue;
-
-    const parsedProtection = remoteProtection
-      ? parseInt(remoteProtection, 10)
-      : undefined;
-    const parsedPrunable = remotePrunable
-      ? parseInt(remotePrunable, 10)
-      : undefined;
-
     return {
       protectionThresholdTokens:
-        parsedProtection !== undefined && !isNaN(parsedProtection)
-          ? parsedProtection
-          : this.contextManagement.tools.outputMasking
-              .protectionThresholdTokens,
+        this.contextManagement.tools.outputMasking.protectionThresholdTokens,
       minPrunableThresholdTokens:
-        parsedPrunable !== undefined && !isNaN(parsedPrunable)
-          ? parsedPrunable
-          : this.contextManagement.tools.outputMasking
-              .minPrunableThresholdTokens,
+        this.contextManagement.tools.outputMasking.minPrunableThresholdTokens,
       protectLatestTurn:
-        remoteProtectLatest ??
         this.contextManagement.tools.outputMasking.protectLatestTurn,
     };
   }
@@ -3042,19 +2615,6 @@ export class Config implements McpContext, AgentLoopContext {
 
   getTelemetryOutfile(): string | undefined {
     return this.telemetrySettings.outfile;
-  }
-
-  getBillingSettings(): { overageStrategy: OverageStrategy } {
-    return this.billing;
-  }
-
-  /**
-   * Updates the overage strategy at runtime.
-   * Used to switch from 'ask' to 'always' after the user accepts credits
-   * via the overage dialog, so subsequent API calls auto-include credits.
-   */
-  setOverageStrategy(strategy: OverageStrategy): void {
-    this.billing.overageStrategy = strategy;
   }
 
   getTelemetryUseCollector(): boolean {
@@ -3577,25 +3137,11 @@ export class Config implements McpContext, AgentLoopContext {
   }
 
   async getCompressionThreshold(): Promise<number | undefined> {
-    if (this.compressionThreshold) {
-      return this.compressionThreshold;
-    }
-
-    await this.ensureExperimentsLoaded();
-
-    const remoteThreshold =
-      this.experiments?.flags[ExperimentFlags.CONTEXT_COMPRESSION_THRESHOLD]
-        ?.floatValue;
-    if (remoteThreshold === 0) {
-      return undefined;
-    }
-    return remoteThreshold;
+    return this.compressionThreshold;
   }
 
   async getUserCaching(): Promise<boolean | undefined> {
-    await this.ensureExperimentsLoaded();
-
-    return this.experiments?.flags[ExperimentFlags.USER_CACHING]?.boolValue;
+    return undefined;
   }
 
   async getPlanModeRoutingEnabled(): Promise<boolean> {
@@ -3603,193 +3149,59 @@ export class Config implements McpContext, AgentLoopContext {
   }
 
   async getNumericalRoutingEnabled(): Promise<boolean> {
-    await this.ensureExperimentsLoaded();
-
-    const flag =
-      this.experiments?.flags[ExperimentFlags.ENABLE_NUMERICAL_ROUTING];
-    return flag?.boolValue ?? true;
+    return false;
   }
 
-  /**
-   * Returns the resolved complexity threshold for routing.
-   * If a remote threshold is provided and within range (0-100), it is returned.
-   * Otherwise, the default threshold (90) is returned.
-   */
   async getResolvedClassifierThreshold(): Promise<number> {
-    const remoteValue = await this.getClassifierThreshold();
-    const defaultValue = 90;
-
-    if (
-      remoteValue !== undefined &&
-      !isNaN(remoteValue) &&
-      remoteValue >= 0 &&
-      remoteValue <= 100
-    ) {
-      return remoteValue;
-    }
-
-    return defaultValue;
+    return 90;
   }
 
   async getClassifierThreshold(): Promise<number | undefined> {
-    await this.ensureExperimentsLoaded();
-
-    const flag = this.experiments?.flags[ExperimentFlags.CLASSIFIER_THRESHOLD];
-    if (flag?.intValue !== undefined) {
-      return parseInt(flag.intValue, 10);
-    }
-    return flag?.floatValue;
+    return undefined;
   }
 
   async getBannerTextNoCapacityIssues(): Promise<string> {
-    await this.ensureExperimentsLoaded();
-    return (
-      this.experiments?.flags[ExperimentFlags.BANNER_TEXT_NO_CAPACITY_ISSUES]
-        ?.stringValue ?? ''
-    );
+    return '';
   }
 
   async getBannerTextCapacityIssues(): Promise<string> {
-    await this.ensureExperimentsLoaded();
-    return (
-      this.experiments?.flags[ExperimentFlags.BANNER_TEXT_CAPACITY_ISSUES]
-        ?.stringValue ?? ''
-    );
+    return '';
   }
 
-  /**
-   * Returns whether the user has access to Pro models.
-   * This is determined by the PRO_MODEL_NO_ACCESS experiment flag.
-   */
   async getProModelNoAccess(): Promise<boolean> {
-    await this.ensureExperimentsLoaded();
-    return this.getProModelNoAccessSync();
+    return false;
   }
 
-  /**
-   * Returns whether the user has access to Pro models synchronously.
-   *
-   * Note: This method should only be called after startup, once experiments have been loaded.
-   */
   getProModelNoAccessSync(): boolean {
-    if (
-      this.contentGeneratorConfig?.authType !== AuthType.LOGIN_WITH_GOOGLE &&
-      this.contentGeneratorConfig?.authType !== AuthType.COMPUTE_ADC
-    ) {
-      return false;
-    }
-    return (
-      this.experiments?.flags[ExperimentFlags.PRO_MODEL_NO_ACCESS]?.boolValue ??
-      false
-    );
+    return false;
   }
 
-  /**
-   * Returns whether Gemini 3.1 Pro has been launched.
-   * This method is async and ensures that experiments are loaded before returning the result.
-   */
   async getGemini31Launched(): Promise<boolean> {
-    await this.ensureExperimentsLoaded();
-    return this.getGemini31LaunchedSync();
+    return false;
   }
 
-  /**
-   * Returns whether the custom tool model should be used.
-   */
   async getUseCustomToolModel(): Promise<boolean> {
-    const useGemini3_1 = await this.getGemini31Launched();
-    const authType = this.contentGeneratorConfig?.authType;
-    return useGemini3_1 && authType === AuthType.USE_GEMINI;
+    return false;
   }
 
-  /**
-   * Returns whether the custom tool model should be used.
-   *
-   * Note: This method should only be called after startup, once experiments have been loaded.
-   */
   getUseCustomToolModelSync(): boolean {
-    const useGemini3_1 = this.getGemini31LaunchedSync();
-    const authType = this.contentGeneratorConfig?.authType;
-    return useGemini3_1 && authType === AuthType.USE_GEMINI;
+    return false;
   }
 
-  private isGemini31LaunchedForAuthType(authType?: AuthType): boolean {
-    return (
-      authType === AuthType.USE_GEMINI ||
-      authType === AuthType.USE_VERTEX_AI ||
-      authType === AuthType.GATEWAY
-    );
-  }
-
-  /**
-   * Returns whether the latest Flash GA model (currently Gemini 3.8 Flash) has been launched.
-   */
   hasLatestFlashGAAccess(): boolean {
-    const authType = this.contentGeneratorConfig?.authType;
-    const hasAccess = (() => {
-      if (this.isGemini31LaunchedForAuthType(authType)) {
-        return true;
-      }
-      return (
-        this.experiments?.flags[ExperimentFlags.LATEST_FLASH_GA_LAUNCHED]
-          ?.boolValue ?? false
-      );
-    })();
-
-    if (hasAccess) {
-      if (authType === AuthType.USE_GEMINI) {
-        setFlashModels('gemini-3-flash-preview', LATEST_GEMINI_FLASH_MODEL);
-      } else {
-        setFlashModels(LATEST_GEMINI_FLASH_MODEL, LATEST_GEMINI_FLASH_MODEL);
-      }
-    } else {
-      setFlashModels('gemini-3-flash-preview', BASE_GEMINI_FLASH_MODEL);
-    }
-    return hasAccess;
+    return true;
   }
 
-  /** @deprecated Use hasLatestFlashGAAccess() */
   hasGemini35FlashGAAccess(): boolean {
     return this.hasLatestFlashGAAccess();
   }
 
-  /**
-   * Returns whether the latest Flash Lite GA model (currently Gemini 3.5 Flash Lite) has been launched.
-   */
   hasLatestFlashLiteGAAccess(): boolean {
-    const authType = this.contentGeneratorConfig?.authType;
-    const hasAccess = (() => {
-      if (this.isGemini31LaunchedForAuthType(authType)) {
-        return true;
-      }
-      return (
-        this.experiments?.flags[ExperimentFlags.LATEST_FLASH_LITE_GA_LAUNCHED]
-          ?.boolValue ?? false
-      );
-    })();
-
-    setFlashLiteModel(
-      hasAccess ? LATEST_GEMINI_FLASH_LITE_MODEL : BASE_GEMINI_FLASH_LITE_MODEL,
-    );
-    return hasAccess;
+    return true;
   }
 
-  /**
-   * Returns whether Gemini 3.1 has been launched.
-   *
-   * Note: This method should only be called after startup, once experiments have been loaded.
-   * If you need to call this during startup or from an async context, use
-   * getGemini31Launched instead.
-   */
   getGemini31LaunchedSync(): boolean {
-    const authType = this.contentGeneratorConfig?.authType;
-    if (this.isGemini31LaunchedForAuthType(authType)) {
-      return true;
-    }
-    return (
-      this.experiments?.flags[ExperimentFlags.GEMINI_3_1_PRO_LAUNCHED]
-        ?.boolValue ?? false
-    );
+    return false;
   }
 
   /**
@@ -3798,7 +3210,6 @@ export class Config implements McpContext, AgentLoopContext {
    * Precedence:
    * 1. `GEMINI_API_HEADERS_TIMEOUT_MS` environment variable
    * 2. `model.requestTimeoutMs` setting (`ConfigParameters.requestTimeoutMs`)
-   * 3. `DEFAULT_REQUEST_TIMEOUT` experiment flag (in seconds, converted to ms)
    */
   getRequestTimeoutMs(): number | undefined {
     const envTimeout = Number(process.env['GEMINI_API_HEADERS_TIMEOUT_MS']);
@@ -3814,14 +3225,6 @@ export class Config implements McpContext, AgentLoopContext {
       return this.requestTimeoutMs;
     }
 
-    const flag =
-      this.experiments?.flags?.[ExperimentFlags.DEFAULT_REQUEST_TIMEOUT];
-    if (flag?.intValue !== undefined) {
-      const seconds = parseInt(flag.intValue, 10);
-      if (Number.isInteger(seconds) && seconds > 0) {
-        return seconds * 1000; // Convert seconds to milliseconds
-      }
-    }
     return undefined;
   }
 
@@ -3830,17 +3233,6 @@ export class Config implements McpContext, AgentLoopContext {
    */
   get clientVersion(): string {
     return this._clientVersion;
-  }
-
-  private async ensureExperimentsLoaded(): Promise<void> {
-    if (!this.experimentsPromise) {
-      return;
-    }
-    try {
-      await this.experimentsPromise;
-    } catch (e) {
-      debugLogger.debug('Failed to fetch experiments', e);
-    }
   }
 
   isInteractiveShellEnabled(): boolean {
@@ -4313,60 +3705,6 @@ export class Config implements McpContext, AgentLoopContext {
    */
   getDisabledHooks(): string[] {
     return this.disabledHooks;
-  }
-
-  /**
-   * Get experiments configuration
-   */
-  getExperiments(): Experiments | undefined {
-    return this.experiments;
-  }
-
-  /**
-   * Set experiments configuration
-   */
-  setExperiments(experiments: Experiments): void {
-    this.experiments = experiments;
-    const flagSummaries = Object.entries(experiments.flags ?? {})
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([flagId, flag]) => {
-        const summary: Record<string, unknown> = { flagId };
-        if (flag.boolValue !== undefined) {
-          summary['boolValue'] = flag.boolValue;
-        }
-        if (flag.floatValue !== undefined) {
-          summary['floatValue'] = flag.floatValue;
-        }
-        if (flag.intValue !== undefined) {
-          summary['intValue'] = flag.intValue;
-        }
-        if (flag.stringValue !== undefined) {
-          summary['stringValue'] = flag.stringValue;
-        }
-        const int32Length = flag.int32ListValue?.values?.length ?? 0;
-        if (int32Length > 0) {
-          summary['int32ListLength'] = int32Length;
-        }
-        const stringListLength = flag.stringListValue?.values?.length ?? 0;
-        if (stringListLength > 0) {
-          summary['stringListLength'] = stringListLength;
-        }
-        return summary;
-      });
-    const summary = {
-      experimentIds: experiments.experimentIds ?? [],
-      flags: flagSummaries,
-    };
-    const summaryString = inspect(summary, {
-      depth: null,
-      maxArrayLength: null,
-      maxStringLength: null,
-      breakLength: 80,
-      compact: false,
-    });
-    debugLogger.debug('Experiments loaded', summaryString);
-    this.hasLatestFlashGAAccess();
-    this.hasLatestFlashLiteGAAccess();
   }
 
   private onAgentsRefreshed = async () => {

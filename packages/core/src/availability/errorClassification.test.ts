@@ -10,10 +10,10 @@ import {
   isCapacityQuotaError,
 } from './errorClassification.js';
 import {
+  ModelNotFoundError,
   RetryableQuotaError,
   TerminalQuotaError,
-} from '../utils/googleQuotaErrors.js';
-import { ModelNotFoundError } from '../utils/httpErrors.js';
+} from '../utils/httpErrors.js';
 
 const mockGoogleApiError = {
   code: 429,

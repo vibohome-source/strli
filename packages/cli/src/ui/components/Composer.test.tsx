@@ -276,12 +276,7 @@ const renderComposer = async (
   };
 
   const quotaState: QuotaState = {
-    userTier: undefined,
     stats: undefined,
-    proQuotaRequest: null,
-    validationRequest: null,
-    overageMenuRequest: null,
-    emptyWalletRequest: null,
     ...quotaStateOverrides,
   };
 

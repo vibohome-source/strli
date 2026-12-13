@@ -11,7 +11,7 @@ import { Config } from '../config/config.js';
 import {
   RetryableQuotaError,
   TerminalQuotaError,
-} from '../utils/googleQuotaErrors.js';
+} from '../utils/httpErrors.js';
 import {
   PREVIEW_GEMINI_3_1_CUSTOM_TOOLS_MODEL,
   PREVIEW_GEMINI_MODEL,
@@ -25,7 +25,6 @@ import type { FallbackIntent } from '../fallback/types.js';
 import { LlmRole } from '../telemetry/types.js';
 import type { GenerateContentResponse } from '@google/genai';
 import { normalizeModelId } from '../utils/modelUtils.js';
-import { ExperimentFlags } from '../code_assist/experiments/flagNames.js';
 
 vi.mock('node:fs');
 
@@ -95,7 +94,7 @@ describe('Auto Routing Fallback Integration', () => {
     client = new BaseLlmClient(
       fakeGenerator,
       config,
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
     );
 
     let attemptsPro = 0;
@@ -175,7 +174,7 @@ describe('Auto Routing Fallback Integration', () => {
     const clientNonAuto = new BaseLlmClient(
       fakeGenerator,
       configNonAuto,
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
     );
 
     let attemptsPro = 0;
@@ -245,19 +244,11 @@ describe('Auto Routing Fallback Integration', () => {
     });
 
     vi.spyOn(config, 'isInteractive').mockReturnValue(true);
-    config.setExperiments({
-      flags: {
-        [ExperimentFlags.LATEST_FLASH_GA_LAUNCHED]: {
-          boolValue: true,
-        },
-      },
-      experimentIds: [],
-    });
 
     client = new BaseLlmClient(
       fakeGenerator,
       config,
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
     );
 
     let attemptsPro = 0;
@@ -341,7 +332,7 @@ describe('Auto Routing Fallback Integration', () => {
     const clientDynamic = new BaseLlmClient(
       fakeGenerator,
       configDynamic,
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
     );
 
     let attemptsPro = 0;
@@ -420,7 +411,7 @@ describe('Auto Routing Fallback Integration', () => {
     client = new BaseLlmClient(
       fakeGenerator,
       config,
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
     );
 
     let attemptsPro = 0;
@@ -528,7 +519,7 @@ describe('Auto Routing Fallback Integration', () => {
     client = new BaseLlmClient(
       fakeGenerator,
       config,
-      AuthType.LOGIN_WITH_GOOGLE,
+      AuthType.STRLI_API,
     );
 
     let attemptsPro = 0;
@@ -609,7 +600,7 @@ describe('Auto Routing Fallback Integration', () => {
     vi.spyOn(config, 'getGemini31LaunchedSync').mockReturnValue(true);
     vi.spyOn(config, 'getUseCustomToolModelSync').mockReturnValue(true);
 
-    client = new BaseLlmClient(fakeGenerator, config, AuthType.USE_GEMINI);
+    client = new BaseLlmClient(fakeGenerator, config, AuthType.STRLI_API);
 
     let attemptsProTurn1 = 0;
     let attemptsFlashTurn1 = 0;

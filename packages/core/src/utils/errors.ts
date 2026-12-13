@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { parseGoogleApiError, type ErrorInfo } from './googleErrors.js';
-
 interface GaxiosError {
   response?: {
     data?: unknown;
@@ -140,17 +138,6 @@ export class ForbiddenError extends Error {
     this.name = 'ForbiddenError';
   }
 }
-export class AccountSuspendedError extends ForbiddenError {
-  readonly appealUrl?: string;
-  readonly appealLinkText?: string;
-
-  constructor(message: string, metadata?: Record<string, string>) {
-    super(message);
-    this.name = 'AccountSuspendedError';
-    this.appealUrl = metadata?.['appeal_url'];
-    this.appealLinkText = metadata?.['appeal_url_link_text'];
-  }
-}
 export class UnauthorizedError extends Error {
   constructor(message: string) {
     super(message);
@@ -211,24 +198,7 @@ function isResponseData(data: unknown): data is ResponseData {
 }
 
 export function toFriendlyError(error: unknown): unknown {
-  // First, try structured parsing for TOS_VIOLATION detection.
-  const googleApiError = parseGoogleApiError(error);
-  if (googleApiError && googleApiError.code === 403) {
-    const tosDetail = googleApiError.details.find(
-      (d): d is ErrorInfo =>
-        d['@type'] === 'type.googleapis.com/google.rpc.ErrorInfo' &&
-        'reason' in d &&
-        d.reason === 'TOS_VIOLATION',
-    );
-    if (tosDetail) {
-      return new AccountSuspendedError(
-        googleApiError.message,
-        tosDetail.metadata,
-      );
-    }
-  }
-
-  // Fall back to basic Gaxios error parsing for other HTTP errors.
+  // Basic HTTP/Gaxios error parsing.
   if (isGaxiosError(error)) {
     const data = parseResponseData(error);
     if (data && data.error && data.error.message && data.error.code) {
@@ -244,13 +214,6 @@ export function toFriendlyError(error: unknown): unknown {
     }
   }
   return error;
-}
-
-export function isAccountSuspendedError(
-  error: unknown,
-): AccountSuspendedError | null {
-  const friendly = toFriendlyError(error);
-  return friendly instanceof AccountSuspendedError ? friendly : null;
 }
 
 function parseResponseData(error: GaxiosError): ResponseData | undefined {
@@ -471,25 +434,6 @@ export function normalizeError(error: unknown): NormalizedErrorInfo {
     };
   }
 
-  let googleMessage: string | undefined;
-  let googleCode: number | undefined;
-  let googleDetails: unknown;
-  try {
-    const googleApiError = parseGoogleApiError(error);
-    if (googleApiError && typeof googleApiError.code === 'number') {
-      googleMessage = asNonEmptyString(googleApiError.message);
-      googleCode = googleApiError.code;
-      if (
-        Array.isArray(googleApiError.details) &&
-        googleApiError.details.length > 0
-      ) {
-        googleDetails = googleApiError.details;
-      }
-    }
-  } catch {
-    // Fall back to structural property inspection below.
-  }
-
   let responseStatus: number | string | undefined;
   let responseErrorMessage: string | undefined;
   let responseErrorCode: number | string | undefined;
@@ -589,7 +533,6 @@ export function normalizeError(error: unknown): NormalizedErrorInfo {
       : ownMessage;
 
   const extractedMessage =
-    googleMessage ??
     responseErrorMessage ??
     nestedMessage ??
     effectiveOwnMessage ??
@@ -604,7 +547,6 @@ export function normalizeError(error: unknown): NormalizedErrorInfo {
 
   const status =
     responseStatus ??
-    googleCode ??
     ownStatus ??
     responseErrorCode ??
     nestedStatus ??
@@ -614,14 +556,10 @@ export function normalizeError(error: unknown): NormalizedErrorInfo {
     causeCode ??
     responseErrorStatus;
 
-  const code =
-    ownCode ?? responseErrorCode ?? googleCode ?? nestedCode ?? causeCode;
+  const code = ownCode ?? responseErrorCode ?? nestedCode ?? causeCode;
 
   const details =
-    googleDetails ??
-    responseErrorDetails ??
-    safeGet(error, 'details') ??
-    nestedDetails;
+    responseErrorDetails ?? safeGet(error, 'details') ?? nestedDetails;
 
   let finalMessage = extractedMessage;
   if (!finalMessage) {

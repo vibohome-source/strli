@@ -12,7 +12,6 @@ import {
   type SerializableConfirmationDetails,
   type ToolResultDisplay,
   type ToolDisplay,
-  type RetrieveUserQuotaResponse,
   type SkillDefinition,
   type AgentDefinition,
   type ApprovalMode,
@@ -236,7 +235,7 @@ export interface QuotaStats {
 export type HistoryItemStats = HistoryItemQuotaBase & {
   type: 'stats';
   duration: string;
-  quotas?: RetrieveUserQuotaResponse;
+  quotas?: Record<string, unknown>;
   creditBalance?: number;
 };
 

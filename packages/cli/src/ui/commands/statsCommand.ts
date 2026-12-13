@@ -14,8 +14,6 @@ import type {
 import { MessageType } from '../types.js';
 import { formatDuration } from '../utils/formatters.js';
 import {
-  UserAccountManager,
-  getG1CreditBalance,
   aggregateUsageFromRecordings,
   DEFAULT_HEATMAP_WINDOW_DAYS,
   formatLocalDateKey,
@@ -31,15 +29,7 @@ function getUserIdentity(context: CommandContext) {
   const selectedAuthType =
     context.services.settings.merged.security.auth.selectedType || '';
 
-  const userAccountManager = new UserAccountManager();
-  const cachedAccount = userAccountManager.getCachedGoogleAccount();
-  const userEmail = cachedAccount ?? undefined;
-
-  const tier = context.services.agentContext?.config.getUserTierName();
-  const paidTier = context.services.agentContext?.config.getUserPaidTier();
-  const creditBalance = getG1CreditBalance(paidTier) ?? undefined;
-
-  return { selectedAuthType, userEmail, tier, creditBalance };
+  return { selectedAuthType };
 }
 
 async function defaultSessionView(context: CommandContext) {
@@ -54,35 +44,15 @@ async function defaultSessionView(context: CommandContext) {
   }
   const wallDuration = now.getTime() - sessionStartTime.getTime();
 
-  const { selectedAuthType, userEmail, tier, creditBalance } =
-    getUserIdentity(context);
+  const { selectedAuthType } = getUserIdentity(context);
   const currentModel = context.services.agentContext?.config.getModel();
 
   const statsItem: HistoryItemStats = {
     type: MessageType.STATS,
     duration: formatDuration(wallDuration),
     selectedAuthType,
-    userEmail,
-    tier,
     currentModel,
-    creditBalance,
   };
-
-  if (context.services.agentContext?.config) {
-    const [quota] = await Promise.all([
-      context.services.agentContext.config.refreshUserQuota(),
-      context.services.agentContext.config.refreshAvailableCredits(),
-    ]);
-    if (quota) {
-      statsItem.quotas = quota;
-      statsItem.pooledRemaining =
-        context.services.agentContext.config.getQuotaRemaining();
-      statsItem.pooledLimit =
-        context.services.agentContext.config.getQuotaLimit();
-      statsItem.pooledResetTime =
-        context.services.agentContext.config.getQuotaResetTime();
-    }
-  }
 
   context.ui.addItem(statsItem);
 }
@@ -164,23 +134,12 @@ export const statsCommand: SlashCommand = {
       autoExecute: true,
       isSafeConcurrent: true,
       action: (context: CommandContext) => {
-        const { selectedAuthType, userEmail, tier } = getUserIdentity(context);
+        const { selectedAuthType } = getUserIdentity(context);
         const currentModel = context.services.agentContext?.config.getModel();
-        const pooledRemaining =
-          context.services.agentContext?.config.getQuotaRemaining();
-        const pooledLimit =
-          context.services.agentContext?.config.getQuotaLimit();
-        const pooledResetTime =
-          context.services.agentContext?.config.getQuotaResetTime();
         context.ui.addItem({
           type: MessageType.MODEL_STATS,
           selectedAuthType,
-          userEmail,
-          tier,
           currentModel,
-          pooledRemaining,
-          pooledLimit,
-          pooledResetTime,
         } as HistoryItemModelStats);
       },
     },

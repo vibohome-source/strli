@@ -7,7 +7,7 @@
 import {
   type AgentLoopContext,
   AuthType,
-  clearCachedCredentialFile,
+  clearStrliProviderConfig,
   getVersion,
 } from '@google/gemini-cli-core';
 import * as acp from '@agentclientprotocol/sdk';
@@ -85,7 +85,7 @@ export class GeminiAgent {
 
     // Only clear credentials when switching to a different auth method
     if (selectedAuthType && selectedAuthType !== method) {
-      await clearCachedCredentialFile();
+      clearStrliProviderConfig();
     }
     // Check for api-key in _meta
     const meta = hasMeta(req) ? req._meta : undefined;

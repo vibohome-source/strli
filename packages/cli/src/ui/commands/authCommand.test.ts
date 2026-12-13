@@ -114,17 +114,17 @@ describe('authCommand', () => {
   });
 
   describe('auth signout subcommand', () => {
-    it('should clear cached credentials', async () => {
+    it('should clear saved provider config', async () => {
       const logoutCommand = authCommand.subCommands?.[1];
       expect(logoutCommand?.name).toBe('signout');
 
-      const { clearCachedCredentialFile } = await import(
+      const { clearStrliProviderConfig } = await import(
         '@google/gemini-cli-core'
       );
 
       await logoutCommand!.action!(mockContext, '');
 
-      expect(clearCachedCredentialFile).toHaveBeenCalledOnce();
+      expect(clearStrliProviderConfig).toHaveBeenCalledOnce();
     });
 
     it('should clear selectedAuthType setting', async () => {
