@@ -1782,7 +1782,6 @@ describe('Server Config (config.ts)', () => {
     expect(configInternal.modelQuotas.size).toBe(0);
     expect(configInternal.lastEmittedQuotaRemaining).toBeUndefined();
     expect(configInternal.lastEmittedQuotaLimit).toBeUndefined();
-    expect(configInternal.lastQuotaFetchTime).toBe(0);
 
     // Event emission
     expect(emitQuotaSpy).toHaveBeenCalledWith(undefined, undefined, undefined);

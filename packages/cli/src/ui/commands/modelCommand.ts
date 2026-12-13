@@ -142,12 +142,10 @@ const manageModelCommand: SlashCommand = {
   description: 'Opens a dialog to configure the model',
   kind: CommandKind.BUILT_IN,
   autoExecute: true,
-  action: async (_context: CommandContext) => {
-    return {
-      type: 'dialog',
-      dialog: 'auth',
-    };
-  },
+  action: async (_context: CommandContext) => ({
+    type: 'dialog',
+    dialog: 'auth',
+  }),
 };
 
 export const modelCommand: SlashCommand = {

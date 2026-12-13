@@ -130,8 +130,11 @@ describe('OpenAI-compatible HTTP adapter', () => {
         model: 'configured-model',
         stream: false,
         messages: [
-          { role: 'system', content: 'You can use tools.' },
-          { role: 'user', content: '你好' },
+          {
+            role: 'system',
+            content: expect.stringContaining('You can use tools.'),
+          },
+          { role: 'user', content: expect.stringContaining('你好') },
         ],
       },
     });
@@ -374,7 +377,9 @@ describe('OpenAI-compatible HTTP adapter', () => {
         ...request,
         config: { tools: [{ googleSearch: {} }] },
       }),
-    ).rejects.toThrow('Google 内置搜索');
+    ).rejects.toThrow(
+      '当前模型接口仅支持普通函数工具或 MCP 服务，不支持服务端内置工具。',
+    );
     expect(requests).toEqual([]);
   });
 

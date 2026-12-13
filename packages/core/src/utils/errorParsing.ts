@@ -5,7 +5,7 @@
  */
 
 import { isApiError, isStructuredError } from './quotaErrorDetection.js';
-import { AuthType } from '../core/contentGenerator.js';
+import type { AuthType } from '../core/contentGenerator.js';
 
 const getRateLimitErrorMessageDefault = (fallbackModel?: string) =>
   fallbackModel

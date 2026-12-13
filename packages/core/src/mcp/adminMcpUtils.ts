@@ -87,12 +87,13 @@ export function applyAdminAllowlist(
   for (const [serverId, localConfig] of Object.entries(localMcpServers)) {
     const adminConfig = adminAllowlist[serverId];
     if (adminConfig) {
-      const mergedConfig = {
-        ...localConfig,
+      const mergedConfig: {
+        -readonly [K in keyof MCPServerConfig]: MCPServerConfig[K];
+      } = Object.assign({}, localConfig, {
         url: adminConfig.url,
         type: adminConfig.type,
         trust: adminConfig.trust,
-      };
+      });
 
       delete mergedConfig.command;
       delete mergedConfig.args;

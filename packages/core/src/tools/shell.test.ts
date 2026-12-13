@@ -2395,7 +2395,7 @@ EOF`;
       });
       expect(mockShellExecutionService).not.toHaveBeenCalled();
       expect(result.llmContent).toBe(
-        "Tool Error: Do not invoke interactive 'gemini' or 'gemini config' via the Shell tool. Use built-in slash commands (/model, /settings) or inform the user how to change their setting.",
+        "Tool Error: Do not invoke interactive 'strli' or 'strli config' via the Shell tool. Use built-in slash commands (/model, /settings) or inform the user how to change their setting.",
       );
       expect(result.error?.type).toBe(ToolErrorType.SHELL_EXECUTE_ERROR);
     });
@@ -2410,7 +2410,7 @@ EOF`;
       });
       expect(mockShellExecutionService).not.toHaveBeenCalled();
       expect(result.llmContent).toContain(
-        "Tool Error: Do not invoke interactive 'gemini' or 'gemini config' via the Shell tool.",
+        "Tool Error: Do not invoke interactive 'strli' or 'strli config' via the Shell tool.",
       );
     });
 

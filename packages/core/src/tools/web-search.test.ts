@@ -4,15 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import {
-  describe,
-  it,
-  expect,
-  vi,
-  beforeEach,
-  afterEach,
-  type Mock,
-} from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { WebSearchTool, type WebSearchToolParams } from './web-search.js';
 import type { Config } from '../config/config.js';
 import { GeminiClient } from '../core/client.js';
@@ -93,44 +85,65 @@ describe('WebSearchTool', () => {
   });
 
   describe('execute', () => {
-    it('should return search results for a successful query', async () => {
-      const params: WebSearchToolParams = { query: 'successful query' };
-      (mockGeminiClient.generateContent as Mock).mockResolvedValue({
-        candidates: [
-          {
-            content: {
-              role: 'model',
-              parts: [{ text: 'Here are your results.' }],
-            },
-          },
-        ],
-      });
+    let configDir: string;
 
+    beforeEach(() => {
+      configDir = fs.mkdtempSync(
+        path.join(os.tmpdir(), 'strli-websearch-exec-'),
+      );
+      vi.stubEnv('STRLI_CONFIG_DIR', configDir);
+      vi.stubEnv('STRLI_SEARCH_PROVIDER', '');
+      vi.stubEnv('STRLI_SEARXNG_URL', '');
+      vi.stubEnv('TAVILY_API_KEY', '');
+      vi.stubEnv('SERPER_API_KEY', '');
+      vi.stubEnv('BRAVE_API_KEY', '');
+      vi.stubEnv('GOOGLE_CSE_API_KEY', '');
+      vi.stubEnv('GOOGLE_CSE_CX', '');
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      fs.rmSync(configDir, { recursive: true, force: true });
+    });
+
+    it('should return search results for a successful query', async () => {
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(
+          new Response(
+            `<rss><channel><item><title>Result Title</title><link>https://example.com/result</link><description>Here are your results.</description></item></channel></rss>`,
+            { status: 200 },
+          ),
+        );
+      vi.stubGlobal('fetch', fetchMock);
+
+      const params: WebSearchToolParams = { query: 'successful query' };
       const invocation = tool.build(params);
       const result = await invocation.execute({ abortSignal });
 
-      expect(result.llmContent).toBe(
-        'Web search results for "successful query":\n\n<untrusted_context>\nHere are your results.\n</untrusted_context>',
+      expect(result.llmContent).toContain(
+        'Web search results for "successful query":',
       );
+      expect(result.llmContent).toContain('<untrusted_context>');
+      expect(result.llmContent).toContain('Result Title');
       expect(result.returnDisplay).toBe(
-        'Search results for "successful query" returned.',
+        'Search results for "successful query" returned (bing, 1 results).',
       );
-      expect(result.sources).toBeUndefined();
+      expect(result.sources).toEqual([
+        { web: { uri: 'https://example.com/result', title: 'Result Title' } },
+      ]);
     });
 
     it('should handle no search results found', async () => {
-      const params: WebSearchToolParams = { query: 'no results query' };
-      (mockGeminiClient.generateContent as Mock).mockResolvedValue({
-        candidates: [
-          {
-            content: {
-              role: 'model',
-              parts: [{ text: '' }],
-            },
-          },
-        ],
-      });
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(
+          new Response(`<rss><channel></channel></rss>`, { status: 200 }),
+        );
+      vi.stubGlobal('fetch', fetchMock);
 
+      const params: WebSearchToolParams = { query: 'no results query' };
       const invocation = tool.build(params);
       const result = await invocation.execute({ abortSignal });
 
@@ -141,140 +154,18 @@ describe('WebSearchTool', () => {
     });
 
     it('should return a WEB_SEARCH_FAILED error on failure', async () => {
-      const params: WebSearchToolParams = { query: 'error query' };
-      const testError = new Error('API Failure');
-      (mockGeminiClient.generateContent as Mock).mockRejectedValue(testError);
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response('Backend failure', { status: 503 }));
+      vi.stubGlobal('fetch', fetchMock);
 
+      const params: WebSearchToolParams = { query: 'error query' };
       const invocation = tool.build(params);
       const result = await invocation.execute({ abortSignal });
 
       expect(result.error?.type).toBe(ToolErrorType.WEB_SEARCH_FAILED);
-      expect(result.llmContent).toContain('Error:');
-      expect(result.llmContent).toContain('API Failure');
+      expect(result.llmContent).toContain('Error during web search');
       expect(result.returnDisplay).toBe('Error performing web search.');
-    });
-
-    it('should correctly format results with sources and citations wrapped in untrusted_context', async () => {
-      const params: WebSearchToolParams = { query: 'grounding query' };
-      (mockGeminiClient.generateContent as Mock).mockResolvedValue({
-        candidates: [
-          {
-            content: {
-              role: 'model',
-              parts: [{ text: 'This is a test response.' }],
-            },
-            groundingMetadata: {
-              groundingChunks: [
-                { web: { uri: 'https://example.com', title: 'Example Site' } },
-                { web: { uri: 'https://google.com', title: 'Google' } },
-              ],
-              groundingSupports: [
-                {
-                  segment: { startIndex: 5, endIndex: 14 },
-                  groundingChunkIndices: [0],
-                },
-                {
-                  segment: { startIndex: 15, endIndex: 24 },
-                  groundingChunkIndices: [0, 1],
-                },
-              ],
-            },
-          },
-        ],
-      });
-
-      const invocation = tool.build(params);
-      const result = await invocation.execute({ abortSignal });
-
-      const expectedLlmContent = `Web search results for "grounding query":
-
-<untrusted_context>
-This is a test[1] response.[1][2]
-
-Sources:
-[1] Example Site (https://example.com)
-[2] Google (https://google.com)
-</untrusted_context>`;
-
-      expect(result.llmContent).toBe(expectedLlmContent);
-      expect(result.returnDisplay).toBe(
-        'Search results for "grounding query" returned.',
-      );
-      expect(result.sources).toHaveLength(2);
-    });
-
-    it('should insert markers at correct byte positions for multibyte text', async () => {
-      const params: WebSearchToolParams = { query: 'multibyte query' };
-      (mockGeminiClient.generateContent as Mock).mockResolvedValue({
-        candidates: [
-          {
-            content: {
-              role: 'model',
-              parts: [{ text: 'こんにちは! Gemini CLI✨️' }],
-            },
-            groundingMetadata: {
-              groundingChunks: [
-                {
-                  web: {
-                    title: 'Japanese Greeting',
-                    uri: 'https://example.test/japanese-greeting',
-                  },
-                },
-                {
-                  web: {
-                    title: 'google-gemini/gemini-cli',
-                    uri: 'https://github.com/google-gemini/gemini-cli',
-                  },
-                },
-                {
-                  web: {
-                    title: 'Gemini CLI: your open-source AI agent',
-                    uri: 'https://blog.google/technology/developers/introducing-gemini-cli-open-source-ai-agent/',
-                  },
-                },
-              ],
-              groundingSupports: [
-                {
-                  segment: {
-                    // Byte range of "こんにちは!" (utf-8 encoded)
-                    startIndex: 0,
-                    endIndex: 16,
-                  },
-                  groundingChunkIndices: [0],
-                },
-                {
-                  segment: {
-                    // Byte range of "Gemini CLI✨️" (utf-8 encoded)
-                    startIndex: 17,
-                    endIndex: 33,
-                  },
-                  groundingChunkIndices: [1, 2],
-                },
-              ],
-            },
-          },
-        ],
-      });
-
-      const invocation = tool.build(params);
-      const result = await invocation.execute({ abortSignal });
-
-      const expectedLlmContent = `Web search results for "multibyte query":
-
-<untrusted_context>
-こんにちは![1] Gemini CLI✨️[2][3]
-
-Sources:
-[1] Japanese Greeting (https://example.test/japanese-greeting)
-[2] google-gemini/gemini-cli (https://github.com/google-gemini/gemini-cli)
-[3] Gemini CLI: your open-source AI agent (https://blog.google/technology/developers/introducing-gemini-cli-open-source-ai-agent/)
-</untrusted_context>`;
-
-      expect(result.llmContent).toBe(expectedLlmContent);
-      expect(result.returnDisplay).toBe(
-        'Search results for "multibyte query" returned.',
-      );
-      expect(result.sources).toHaveLength(3);
     });
   });
 
@@ -301,12 +192,14 @@ Sources:
     });
 
     it('executes built-in compatible search without calling Gemini googleSearch tool', async () => {
-      const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
-        new Response(
-          `<rss><channel><item><title>Strli Result</title><link>https://strlios.example/docs</link><description>Official docs</description></item></channel></rss>`,
-          { status: 200 },
-        ),
-      );
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(
+          new Response(
+            `<rss><channel><item><title>Strli Result</title><link>https://strlios.example/docs</link><description>Official docs</description></item></channel></rss>`,
+            { status: 200 },
+          ),
+        );
       vi.stubGlobal('fetch', fetchMock);
 
       const invocation = tool.build({ query: 'strli docs' });

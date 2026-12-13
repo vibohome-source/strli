@@ -510,20 +510,13 @@ describe('<StatsDisplay />', () => {
       });
 
       const { lastFrame } = await renderWithProviders(
-        <StatsDisplay
-          duration="1s"
-          selectedAuthType="oauth"
-          userEmail="test@example.com"
-          tier="Pro"
-        />,
+        <StatsDisplay duration="1s" selectedAuthType="strli-api" />,
         { width: 100 },
       );
       const output = lastFrame();
 
       expect(output).toContain('Auth Method:');
-      expect(output).toContain('Signed in with Google (test@example.com)');
-      expect(output).toContain('Tier:');
-      expect(output).toContain('Pro');
+      expect(output).toContain('strli-api');
     });
 
     it('renders User row with API Key and no Tier', async () => {

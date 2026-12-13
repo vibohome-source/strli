@@ -25,13 +25,13 @@ describe('strliBranding', () => {
     vi.unstubAllEnvs();
   });
 
-  it('returns upstream defaults when STRLI_AGENT_DISTRIBUTION is unset', () => {
+  it('always returns Strli branding even when STRLI_AGENT_DISTRIBUTION is unset', () => {
     vi.stubEnv('STRLI_AGENT_DISTRIBUTION', '');
-    expect(getAppName()).toBe('Gemini CLI');
-    expect(getCliCommand()).toBe('gemini');
-    expect(getContextFileName()).toBe('GEMINI.md');
-    expect(getMessagePrefix()).toBe('✦ ');
-    expect(getActiveTitleIcon()).toBe('✦');
+    expect(getAppName()).toBe('Strli Agent');
+    expect(getCliCommand()).toBe('strli');
+    expect(getContextFileName()).toBe('STRLI.md');
+    expect(getMessagePrefix()).toBe('◈ ');
+    expect(getActiveTitleIcon()).toBe('◈');
   });
 
   it('returns Strli branding when STRLI_AGENT_DISTRIBUTION=1', () => {

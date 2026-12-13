@@ -568,7 +568,7 @@ export const Footer: React.FC = () => {
     potentialColumns.forEach((col, idx) => {
       const allocated = selectedWidths.get(idx);
       if (allocated !== undefined) {
-        selectedColumnWidths!.set(col.id, allocated);
+        selectedColumnWidths.set(col.id, allocated);
       }
     });
   }

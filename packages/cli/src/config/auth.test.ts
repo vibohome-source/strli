@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { AuthType } from '@google/gemini-cli-core';
+import { AuthType, loadStrliProviderConfig } from '@google/gemini-cli-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { validateAuthMethod } from './auth.js';
 
@@ -13,7 +13,7 @@ vi.mock('@google/gemini-cli-core', async (importOriginal) => {
     await importOriginal<typeof import('@google/gemini-cli-core')>();
   return {
     ...actual,
-    loadApiKey: vi.fn().mockResolvedValue(null),
+    loadStrliProviderConfig: vi.fn(),
   };
 });
 
@@ -26,83 +26,40 @@ vi.mock('./settings.js', () => ({
 
 describe('validateAuthMethod', () => {
   beforeEach(() => {
-    vi.stubEnv('GEMINI_API_KEY', undefined);
-    vi.stubEnv('GOOGLE_CLOUD_PROJECT', undefined);
-    vi.stubEnv('GOOGLE_CLOUD_LOCATION', undefined);
-    vi.stubEnv('GOOGLE_API_KEY', undefined);
+    vi.clearAllMocks();
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it.each([
-    {
-      description: 'should return null for LOGIN_WITH_GOOGLE',
-      authType: AuthType.STRLI_API,
-      envs: {},
-      expected: null,
-    },
-    {
-      description: 'should return null for COMPUTE_ADC',
-      authType: AuthType.STRLI_API,
-      envs: {},
-      expected: null,
-    },
-    {
-      description: 'should return null for USE_GEMINI if GEMINI_API_KEY is set',
-      authType: AuthType.STRLI_API,
-      envs: { GEMINI_API_KEY: 'test-key' },
-      expected: null,
-    },
-    {
-      description:
-        'should return an error message for USE_GEMINI if GEMINI_API_KEY is not set',
-      authType: AuthType.STRLI_API,
-      envs: {},
-      expected:
-        'When using Gemini API, you must specify the GEMINI_API_KEY environment variable.\n' +
-        'Update your environment and try again (no reload needed if using .env)!',
-    },
-    {
-      description:
-        'should return null for USE_VERTEX_AI if GOOGLE_CLOUD_PROJECT and GOOGLE_CLOUD_LOCATION are set',
-      authType: AuthType.STRLI_API,
-      envs: {
-        GOOGLE_CLOUD_PROJECT: 'test-project',
-        GOOGLE_CLOUD_LOCATION: 'test-location',
-      },
-      expected: null,
-    },
-    {
-      description:
-        'should return null for USE_VERTEX_AI if GOOGLE_API_KEY is set',
-      authType: AuthType.STRLI_API,
-      envs: { GOOGLE_API_KEY: 'test-api-key' },
-      expected: null,
-    },
-    {
-      description:
-        'should return an error message for USE_VERTEX_AI if no required environment variables are set',
-      authType: AuthType.STRLI_API,
-      envs: {},
-      expected:
-        'When using Vertex AI, you must specify either:\n' +
-        '• GOOGLE_CLOUD_PROJECT and GOOGLE_CLOUD_LOCATION environment variables.\n' +
-        '• GOOGLE_API_KEY environment variable (if using express mode).\n' +
-        'Update your environment and try again (no reload needed if using .env)!',
-    },
-    {
-      description: 'should return an error message for an invalid auth method',
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      authType: 'invalid-method' as any,
-      envs: {},
-      expected: 'Invalid auth method selected.',
-    },
-  ])('$description', async ({ authType, envs, expected }) => {
-    for (const [key, value] of Object.entries(envs)) {
-      vi.stubEnv(key, value as string);
-    }
-    expect(await validateAuthMethod(authType)).toBe(expected);
+  it('returns null for STRLI_API when provider config loads', async () => {
+    vi.mocked(loadStrliProviderConfig).mockReturnValue({
+      version: 1,
+      baseUrl: 'http://127.0.0.1:8080/v1',
+      model: 'local-model',
+      contextWindow: 32768,
+      timeoutSeconds: 60,
+      apiKey: 'test-key',
+    });
+    await expect(validateAuthMethod(AuthType.STRLI_API)).resolves.toBeNull();
+  });
+
+  it('returns error message for STRLI_API when provider config throws', async () => {
+    vi.mocked(loadStrliProviderConfig).mockImplementation(() => {
+      throw new Error('Missing provider config');
+    });
+    await expect(validateAuthMethod(AuthType.STRLI_API)).resolves.toBe(
+      'Missing provider config',
+    );
+  });
+
+  it('rejects removed legacy Google auth methods', async () => {
+    await expect(validateAuthMethod('oauth-personal')).resolves.toBe(
+      'Google 登录已移除，请配置模型服务。',
+    );
+    await expect(validateAuthMethod('gemini-api-key')).resolves.toBe(
+      'Google 登录已移除，请配置模型服务。',
+    );
   });
 });

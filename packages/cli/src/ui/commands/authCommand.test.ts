@@ -15,7 +15,7 @@ vi.mock('@google/gemini-cli-core', async () => {
   const actual = await vi.importActual('@google/gemini-cli-core');
   return {
     ...actual,
-    clearCachedCredentialFile: vi.fn().mockResolvedValue(undefined),
+    clearStrliProviderConfig: vi.fn(),
   };
 });
 
@@ -59,9 +59,12 @@ describe('authCommand', () => {
     });
   });
 
-  it('should have the correct name and description', () => {
-    expect(authCommand.name).toBe('auth');
-    expect(authCommand.description).toBe('Manage authentication');
+  it('should have the correct name, alias, and description', () => {
+    expect(authCommand.name).toBe('provider');
+    expect(authCommand.altNames).toEqual(['auth']);
+    expect(authCommand.description).toBe(
+      '模型服务配置（地址、模型、上下文窗口和 API Key）',
+    );
   });
 
   describe('auth signin subcommand', () => {

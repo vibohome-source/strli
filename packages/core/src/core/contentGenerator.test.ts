@@ -30,14 +30,15 @@ vi.mock('./strliProvider.js', async (importOriginal) => {
 });
 
 describe('contentGenerator', () => {
-  const mockConfig = {
+  const baseMockConfig = {
     getModel: vi.fn().mockReturnValue('gpt-4o'),
     setModel: vi.fn(),
     getUsageStatisticsEnabled: vi.fn().mockReturnValue(false),
     getTelemetryLogPromptsEnabled: vi.fn().mockReturnValue(false),
     getTelemetryTracesEnabled: vi.fn().mockReturnValue(false),
     getSessionId: vi.fn().mockReturnValue('test-session-id'),
-  } as unknown as Config;
+  };
+  const mockConfig = baseMockConfig as unknown as Config;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -56,7 +57,10 @@ describe('contentGenerator', () => {
   });
 
   it('creates STRLI_API config regardless of passed authType', async () => {
-    const cfg = await createContentGeneratorConfig(mockConfig, AuthType.STRLI_API);
+    const cfg = await createContentGeneratorConfig(
+      mockConfig,
+      AuthType.STRLI_API,
+    );
     expect(cfg).toEqual({ authType: AuthType.STRLI_API });
   });
 
@@ -65,7 +69,7 @@ describe('contentGenerator', () => {
     vi.mocked(FakeContentGenerator.fromFile).mockResolvedValue(mockFake);
 
     const cfgWithFake = {
-      ...mockConfig,
+      ...baseMockConfig,
       fakeResponsesNonStrict: '/tmp/fake-responses.json',
     } as unknown as Config;
 
@@ -85,7 +89,7 @@ describe('contentGenerator', () => {
     vi.mocked(FakeContentGenerator.fromFile).mockResolvedValue(mockFake);
 
     const cfgWithRecord = {
-      ...mockConfig,
+      ...baseMockConfig,
       fakeResponses: '/tmp/fake.json',
       recordResponses: '/tmp/record.json',
     } as unknown as Config;
@@ -108,7 +112,7 @@ describe('contentGenerator', () => {
     });
 
     const cfg = {
-      ...mockConfig,
+      ...baseMockConfig,
       getModel: vi.fn().mockReturnValue('auto'),
       setModel: vi.fn(),
     } as unknown as Config;

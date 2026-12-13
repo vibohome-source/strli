@@ -8,17 +8,43 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { modelCommand } from './modelCommand.js';
 import { type CommandContext } from './types.js';
 import { createMockCommandContext } from '../../test-utils/mockCommandContext.js';
-import type { Config } from '@google/gemini-cli-core';
+import {
+  AuthType,
+  type Config,
+  loadStrliProviderConfig,
+  saveStrliProviderConfig,
+  fetchStrliModels,
+} from '@google/gemini-cli-core';
 import { MessageType } from '../types.js';
+
+vi.mock('@google/gemini-cli-core', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@google/gemini-cli-core')>();
+  return {
+    ...actual,
+    loadStrliProviderConfig: vi.fn(),
+    saveStrliProviderConfig: vi.fn(),
+    fetchStrliModels: vi.fn(),
+  };
+});
 
 describe('modelCommand', () => {
   let mockContext: CommandContext;
 
   beforeEach(() => {
+    vi.clearAllMocks();
     mockContext = createMockCommandContext();
+    vi.mocked(loadStrliProviderConfig).mockReturnValue({
+      version: 1,
+      baseUrl: 'http://127.0.0.1:8080/v1',
+      model: 'qwen-default',
+      contextWindow: 32768,
+      timeoutSeconds: 60,
+      apiKey: 'test-key',
+    });
   });
 
-  it('should return a dialog action to open the model dialog when no args', async () => {
+  it('should return a dialog action to open the auth/provider dialog when no args', async () => {
     if (!modelCommand.action) {
       throw new Error('The model command must have an action.');
     }
@@ -27,30 +53,12 @@ describe('modelCommand', () => {
 
     expect(result).toEqual({
       type: 'dialog',
-      dialog: 'model',
+      dialog: 'auth',
     });
   });
 
-  it('should call refreshUserQuota if config is available when opening dialog', async () => {
-    if (!modelCommand.action) {
-      throw new Error('The model command must have an action.');
-    }
-
-    const mockRefreshUserQuota = vi.fn();
-    mockContext.services.agentContext = {
-      refreshUserQuota: mockRefreshUserQuota,
-      get config() {
-        return this;
-      },
-    } as unknown as Config;
-
-    await modelCommand.action(mockContext, '');
-
-    expect(mockRefreshUserQuota).toHaveBeenCalled();
-  });
-
   describe('manage subcommand', () => {
-    it('should return a dialog action to open the model dialog', async () => {
+    it('should return a dialog action to open the auth/provider dialog', async () => {
       const manageCommand = modelCommand.subCommands?.find(
         (c) => c.name === 'manage',
       );
@@ -60,99 +68,39 @@ describe('modelCommand', () => {
 
       expect(result).toEqual({
         type: 'dialog',
-        dialog: 'model',
+        dialog: 'auth',
       });
-    });
-
-    it('should call refreshUserQuota if config is available', async () => {
-      const manageCommand = modelCommand.subCommands?.find(
-        (c) => c.name === 'manage',
-      );
-      const mockRefreshUserQuota = vi.fn();
-      mockContext.services.agentContext = {
-        refreshUserQuota: mockRefreshUserQuota,
-        get config() {
-          return this;
-        },
-      } as unknown as Config;
-
-      await manageCommand!.action!(mockContext, '');
-
-      expect(mockRefreshUserQuota).toHaveBeenCalled();
     });
   });
 
   describe('set subcommand', () => {
-    it('should set the model and log the command', async () => {
+    it('should save the model to provider config and refresh auth', async () => {
       const setCommand = modelCommand.subCommands?.find(
         (c) => c.name === 'set',
       );
       expect(setCommand).toBeDefined();
 
       const mockSetModel = vi.fn();
+      const mockRefreshAuth = vi.fn().mockResolvedValue(undefined);
       mockContext.services.agentContext = {
         setModel: mockSetModel,
-        getHasAccessToPreviewModel: vi.fn().mockReturnValue(true),
-        getUserId: vi.fn().mockReturnValue('test-user'),
-        getUsageStatisticsEnabled: vi.fn().mockReturnValue(true),
-        getSessionId: vi.fn().mockReturnValue('test-session'),
-        getContentGeneratorConfig: vi
-          .fn()
-          .mockReturnValue({ authType: 'test-auth' }),
-        isInteractive: vi.fn().mockReturnValue(true),
-        getExperiments: vi.fn().mockReturnValue({ experimentIds: [] }),
-        getPolicyEngine: vi.fn().mockReturnValue({
-          getApprovalMode: vi.fn().mockReturnValue('auto'),
-        }),
+        refreshAuth: mockRefreshAuth,
         get config() {
           return this;
         },
       } as unknown as Config;
 
-      await setCommand!.action!(mockContext, 'gemini-2.5-pro');
+      await setCommand!.action!(mockContext, 'qwen-custom');
 
-      expect(mockSetModel).toHaveBeenCalledWith('gemini-2.5-pro', true);
+      expect(saveStrliProviderConfig).toHaveBeenCalledWith(
+        expect.objectContaining({ model: 'qwen-custom' }),
+      );
+      expect(mockSetModel).toHaveBeenCalledWith('qwen-custom');
+      expect(mockRefreshAuth).toHaveBeenCalledWith(AuthType.STRLI_API);
       expect(mockContext.ui.addItem).toHaveBeenCalledWith(
         expect.objectContaining({
           type: MessageType.INFO,
-          text: expect.stringContaining('Model set to gemini-2.5-pro'),
-        }),
-      );
-    });
-
-    it('should set the model with persistence when --persist is used', async () => {
-      const setCommand = modelCommand.subCommands?.find(
-        (c) => c.name === 'set',
-      );
-      const mockSetModel = vi.fn();
-      mockContext.services.agentContext = {
-        setModel: mockSetModel,
-        getHasAccessToPreviewModel: vi.fn().mockReturnValue(true),
-        getUserId: vi.fn().mockReturnValue('test-user'),
-        getUsageStatisticsEnabled: vi.fn().mockReturnValue(true),
-        getSessionId: vi.fn().mockReturnValue('test-session'),
-        getContentGeneratorConfig: vi
-          .fn()
-          .mockReturnValue({ authType: 'test-auth' }),
-        isInteractive: vi.fn().mockReturnValue(true),
-        getExperiments: vi.fn().mockReturnValue({ experimentIds: [] }),
-        getPolicyEngine: vi.fn().mockReturnValue({
-          getApprovalMode: vi.fn().mockReturnValue('auto'),
-        }),
-        get config() {
-          return this;
-        },
-      } as unknown as Config;
-
-      await setCommand!.action!(mockContext, 'gemini-2.5-pro --persist');
-
-      expect(mockSetModel).toHaveBeenCalledWith('gemini-2.5-pro', false);
-      expect(mockContext.ui.addItem).toHaveBeenCalledWith(
-        expect.objectContaining({
-          type: MessageType.INFO,
-          text: expect.stringContaining(
-            'Model set to gemini-2.5-pro (persisted)',
-          ),
+          text: '模型已保存：qwen-custom',
         }),
       );
     });
@@ -175,17 +123,9 @@ describe('modelCommand', () => {
       const setCommand = modelCommand.subCommands?.find(
         (c) => c.name === 'set',
       );
-      const mockSetModel = vi.fn();
-      mockContext.services.agentContext = {
-        setModel: mockSetModel,
-        get config() {
-          return this;
-        },
-      } as unknown as Config;
-
       await setCommand?.action?.(mockContext, '--persist');
 
-      expect(mockSetModel).not.toHaveBeenCalled();
+      expect(saveStrliProviderConfig).not.toHaveBeenCalled();
       expect(mockContext.ui.addItem).toHaveBeenCalledWith(
         expect.objectContaining({
           type: MessageType.ERROR,
@@ -194,113 +134,42 @@ describe('modelCommand', () => {
       );
     });
 
-    it('should reject invalid model names and not update the configured model', async () => {
+    it('should provide completion suggestions from active provider catalog', async () => {
       const setCommand = modelCommand.subCommands?.find(
         (c) => c.name === 'set',
       );
-      const mockSetModel = vi.fn();
-      mockContext.services.agentContext = {
-        setModel: mockSetModel,
-        get config() {
-          return this;
-        },
-      } as unknown as Config;
+      vi.mocked(fetchStrliModels).mockResolvedValue({
+        models: [
+          { id: 'qwen-32b', source: 'remote' },
+          { id: 'qwen-72b', source: 'remote' },
+          { id: 'llama-8b', source: 'remote' },
+        ],
+        warning: undefined,
+      } as unknown as Awaited<ReturnType<typeof fetchStrliModels>>);
 
-      await setCommand?.action?.(mockContext, 'nonexistent-model-name');
-
-      expect(mockSetModel).not.toHaveBeenCalled();
-      expect(mockContext.ui.addItem).toHaveBeenCalledWith(
-        expect.objectContaining({
-          type: MessageType.ERROR,
-          text: expect.stringContaining(
-            'Invalid model "nonexistent-model-name"',
-          ),
-        }),
-      );
-    });
-
-    it('should accept custom model aliases configured in settings', async () => {
-      const setCommand = modelCommand.subCommands?.find(
-        (c) => c.name === 'set',
-      );
-      const mockSetModel = vi.fn();
-      mockContext.services.agentContext = {
-        setModel: mockSetModel,
-        getHasAccessToPreviewModel: vi.fn().mockReturnValue(true),
-        getUserId: vi.fn().mockReturnValue('test-user'),
-        getUsageStatisticsEnabled: vi.fn().mockReturnValue(true),
-        getSessionId: vi.fn().mockReturnValue('test-session'),
-        getContentGeneratorConfig: vi
-          .fn()
-          .mockReturnValue({ authType: 'test-auth' }),
-        isInteractive: vi.fn().mockReturnValue(true),
-        getExperiments: vi.fn().mockReturnValue({ experimentIds: [] }),
-        getPolicyEngine: vi.fn().mockReturnValue({
-          getApprovalMode: vi.fn().mockReturnValue('auto'),
-        }),
-        get config() {
-          return this;
-        },
-      } as unknown as Config;
-      mockContext.services.settings.merged.modelConfigs = {
-        ...mockContext.services.settings.merged.modelConfigs,
-        customAliases: {
-          'my-custom-alias': {
-            modelConfig: { model: 'gemini-2.5-flash' },
-          },
-        },
-      };
-
-      await setCommand?.action?.(mockContext, 'my-custom-alias');
-
-      expect(mockSetModel).toHaveBeenCalledWith('my-custom-alias', true);
-    });
-
-    it('should provide completion suggestions matching partial model names', async () => {
-      const setCommand = modelCommand.subCommands?.find(
-        (c) => c.name === 'set',
-      );
-      expect(setCommand?.completion).toBeDefined();
-
-      const suggestions = await setCommand?.completion?.(
-        mockContext,
-        'gemini-2.5',
-      );
-      expect(suggestions).toBeDefined();
-      expect(suggestions).toContain('gemini-2.5-pro');
-      expect(suggestions).toContain('gemini-2.5-flash');
-      expect(suggestions?.every((s) => s.startsWith('gemini-2.5'))).toBe(true);
+      const suggestions = await setCommand?.completion?.(mockContext, 'qwen-');
+      expect(suggestions).toEqual(['qwen-32b', 'qwen-72b']);
     });
   });
 
   it('should forward arguments directly on /model <model-name> to set subcommand', async () => {
     const mockSetModel = vi.fn();
+    const mockRefreshAuth = vi.fn().mockResolvedValue(undefined);
     mockContext.services.agentContext = {
       setModel: mockSetModel,
-      getHasAccessToPreviewModel: vi.fn().mockReturnValue(true),
-      getUserId: vi.fn().mockReturnValue('test-user'),
-      getUsageStatisticsEnabled: vi.fn().mockReturnValue(true),
-      getSessionId: vi.fn().mockReturnValue('test-session'),
-      getContentGeneratorConfig: vi
-        .fn()
-        .mockReturnValue({ authType: 'test-auth' }),
-      isInteractive: vi.fn().mockReturnValue(true),
-      getExperiments: vi.fn().mockReturnValue({ experimentIds: [] }),
-      getPolicyEngine: vi.fn().mockReturnValue({
-        getApprovalMode: vi.fn().mockReturnValue('auto'),
-      }),
+      refreshAuth: mockRefreshAuth,
       get config() {
         return this;
       },
     } as unknown as Config;
 
-    await modelCommand.action?.(mockContext, 'gemini-2.5-flash');
+    await modelCommand.action?.(mockContext, 'deepseek-r1');
 
-    expect(mockSetModel).toHaveBeenCalledWith('gemini-2.5-flash', true);
+    expect(mockSetModel).toHaveBeenCalledWith('deepseek-r1');
     expect(mockContext.ui.addItem).toHaveBeenCalledWith(
       expect.objectContaining({
         type: MessageType.INFO,
-        text: expect.stringContaining('Model set to gemini-2.5-flash'),
+        text: '模型已保存：deepseek-r1',
       }),
     );
   });

@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { z } from 'zod';
+
 /**
  * The local model endpoint is discovered at runtime instead of being pinned to
  * a single port: strliOS ships llama.cpp on 8080 while other deployments use
@@ -49,7 +51,9 @@ export function normalizeStrliLocalBaseUrl(value: string): string {
   }
   const host = url.hostname.replace(/^\[|\]$/g, '');
   if (!LOOPBACK_HOSTS.includes(host)) {
-    throw new Error('本地模型服务地址必须指向本机（localhost、127.0.0.1 或 ::1）。');
+    throw new Error(
+      '本地模型服务地址必须指向本机（localhost、127.0.0.1 或 ::1）。',
+    );
   }
   url.pathname =
     url.pathname.replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '') ||
@@ -92,14 +96,23 @@ async function probeChatModels(baseUrl: string): Promise<string[]> {
       await response.body?.cancel().catch(() => undefined);
       return [];
     }
-    const value: unknown = await response.json();
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return [];
-    const data = (value as Record<string, unknown>)['data'];
-    if (!Array.isArray(data)) return [];
+    const parsed = z
+      .object({ data: z.array(z.unknown()) })
+      .safeParse(await response.json());
+    if (!parsed.success) {
+      return [];
+    }
     const models: string[] = [];
-    for (const item of data) {
-      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
-      const id = (item as Record<string, unknown>)['id'];
+    for (const item of parsed.data.data) {
+      if (
+        !item ||
+        typeof item !== 'object' ||
+        Array.isArray(item) ||
+        !('id' in item)
+      ) {
+        continue;
+      }
+      const id = item.id;
       if (typeof id !== 'string') continue;
       const trimmed = id.trim();
       if (!trimmed || models.includes(trimmed)) continue;

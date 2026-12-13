@@ -244,9 +244,9 @@ export const StatsDisplay: React.FC<StatsDisplayProps> = ({
   title,
   footer,
   selectedAuthType,
-  userEmail,
-  tier,
-  creditBalance,
+  userEmail: _userEmail,
+  tier: _tier,
+  creditBalance: _creditBalance,
 }) => {
   const { stats } = useSessionStats();
   const { metrics } = stats;

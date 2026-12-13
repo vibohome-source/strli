@@ -47,8 +47,8 @@ interface ModelStatsDisplayProps {
 
 export const ModelStatsDisplay: React.FC<ModelStatsDisplayProps> = ({
   selectedAuthType,
-  userEmail,
-  tier,
+  userEmail: _userEmail,
+  tier: _tier,
   currentModel,
   quotaStats,
 }) => {

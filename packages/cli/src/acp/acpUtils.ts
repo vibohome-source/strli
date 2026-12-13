@@ -296,7 +296,7 @@ export function buildAvailableModes(isPlanEnabled: boolean): acp.SessionMode[] {
 
 export function buildAvailableModels(
   config: Config,
-  settings: LoadedSettings,
+  _settings: LoadedSettings,
 ): {
   availableModels: Array<{
     modelId: string;

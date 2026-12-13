@@ -4,14 +4,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { render } from '../../test-utils/render.js';
+import { renderWithProviders } from '../../test-utils/render.js';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { PrivacyNotice } from './PrivacyNotice.js';
-import type {
-  AuthType,
-  Config,
-  ContentGeneratorConfig,
-} from '@google/gemini-cli-core';
+import type { Config } from '@google/gemini-cli-core';
 
 // Mock child components
 vi.mock('./GeminiPrivacyNotice.js', async () => {
@@ -45,36 +41,15 @@ describe('PrivacyNotice', () => {
     vi.resetAllMocks();
   });
 
-  it.each([
-    {
-      authType: 'gemini-api-key' as AuthType,
-      expectedComponent: 'GeminiPrivacyNotice',
-    },
-    {
-      authType: 'vertex-ai' as AuthType,
-      expectedComponent: 'CloudPaidPrivacyNotice',
-    },
-    {
-      authType: 'oauth-personal' as AuthType,
-      expectedComponent: 'CloudFreePrivacyNotice',
-    },
-    {
-      authType: 'UNKNOWN' as AuthType,
-      expectedComponent: 'CloudFreePrivacyNotice',
-    },
-  ])(
-    'renders $expectedComponent when authType is $authType',
-    async ({ authType, expectedComponent }) => {
-      vi.mocked(mockConfig.getContentGeneratorConfig).mockReturnValue({
-        authType,
-      } as unknown as ContentGeneratorConfig);
+  it('renders Strli Agent privacy and data notice', async () => {
+    const { lastFrame, unmount } = await renderWithProviders(
+      <PrivacyNotice config={mockConfig} onExit={onExit} />,
+    );
 
-      const { lastFrame, unmount } = await render(
-        <PrivacyNotice config={mockConfig} onExit={onExit} />,
-      );
-
-      expect(lastFrame()).toContain(expectedComponent);
-      unmount();
-    },
-  );
+    const frame = lastFrame();
+    expect(frame).toContain('Strli Agent Privacy & Data Notice');
+    expect(frame).toContain('~/.config/strli/model.json');
+    expect(frame).toContain('Press Esc to exit.');
+    unmount();
+  });
 });

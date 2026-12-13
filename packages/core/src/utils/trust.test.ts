@@ -43,7 +43,7 @@ describe('Trust Utility (Core)', () => {
     vi.mocked(lock).mockResolvedValue(vi.fn().mockResolvedValue(undefined));
     vi.mocked(headless.isHeadlessMode).mockReturnValue(false);
     resetTrustedFoldersForTesting();
-    delete process.env['GEMINI_CLI_TRUST_WORKSPACE'];
+    delete process.env['STRLI_TRUST_WORKSPACE'];
   });
 
   afterEach(() => {
@@ -158,8 +158,8 @@ describe('Trust Utility (Core)', () => {
       expect(result).toEqual({ isTrusted: false, source: 'env' });
     });
 
-    it('should return trusted from environment when GEMINI_CLI_TRUST_WORKSPACE is true', () => {
-      vi.stubEnv('GEMINI_CLI_TRUST_WORKSPACE', 'true');
+    it('should return trusted from environment when STRLI_TRUST_WORKSPACE is true', () => {
+      vi.stubEnv('STRLI_TRUST_WORKSPACE', 'true');
       const result = checkPathTrust({
         path: '/any',
         isFolderTrustEnabled: false,
