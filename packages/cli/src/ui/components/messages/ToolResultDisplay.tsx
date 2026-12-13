@@ -15,7 +15,6 @@ import { theme } from '../../semantic-colors.js';
 import {
   type AnsiOutput,
   type AnsiLine,
-  isStrliDistribution,
   isSubagentProgress,
   isStructuredToolResult,
 } from '@google/gemini-cli-core';
@@ -92,7 +91,6 @@ export const ToolResultDisplay: React.FC<ToolResultDisplayProps> = ({
   const { renderMarkdown, constrainHeight } = useUIState();
   const isAlternateBuffer = useAlternateBuffer();
   const keyBindingConfig = useKeyBindingConfig();
-  const strliMode = isStrliDistribution();
   const scrollUpKey =
     formatCommand(Command.SCROLL_OUTPUT_UP, keyBindingConfig) || 'Alt+Up';
   const scrollDownKey =
@@ -253,7 +251,6 @@ export const ToolResultDisplay: React.FC<ToolResultDisplayProps> = ({
         formattedJSON ?? (typeof contentData === 'string' ? contentData : null);
       const totalLines = lineSource ? lineSource.split('\n').length : 0;
       const showFoldHint =
-        strliMode &&
         constrainHeight &&
         effectiveMaxHeight !== undefined &&
         totalLines > effectiveMaxHeight;
@@ -305,8 +302,7 @@ export const ToolResultDisplay: React.FC<ToolResultDisplayProps> = ({
     if (isAlternateBuffer) {
       const initialScrollIndex =
         overflowDirection === 'bottom' ? 0 : SCROLL_TO_ITEM_END;
-      const showFoldHint =
-        strliMode && constrainHeight && data.length > listHeight;
+      const showFoldHint = constrainHeight && data.length > listHeight;
 
       const listBox = (
         <Box width={childWidth} flexDirection="column" maxHeight={listHeight}>

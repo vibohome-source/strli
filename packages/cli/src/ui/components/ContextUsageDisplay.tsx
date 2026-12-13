@@ -5,22 +5,15 @@
  */
 
 import { Text } from 'ink';
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { theme } from '../semantic-colors.js';
-import {
-  formatStrliContextUsage,
-  getContextUsagePercentage,
-} from '../utils/contextUsage.js';
+import { formatStrliContextUsage } from '../utils/contextUsage.js';
 import { useSettings } from '../contexts/SettingsContext.js';
-import {
-  MIN_TERMINAL_WIDTH_FOR_FULL_LABEL,
-  DEFAULT_COMPRESSION_THRESHOLD,
-} from '../constants.js';
+import { DEFAULT_COMPRESSION_THRESHOLD } from '../constants.js';
 
 export const ContextUsageDisplay = ({
   promptTokenCount,
   model,
-  terminalWidth,
+  terminalWidth: _terminalWidth,
   compact = false,
 }: {
   promptTokenCount: number;
@@ -29,14 +22,8 @@ export const ContextUsageDisplay = ({
   compact?: boolean;
 }) => {
   const settings = useSettings();
-  const isStrli = isStrliDistribution();
-  const strliUsage = isStrli
-    ? formatStrliContextUsage(promptTokenCount, model, compact)
-    : undefined;
-  const percentage = strliUsage
-    ? strliUsage.percentage
-    : getContextUsagePercentage(promptTokenCount, model);
-  const percentageUsed = (percentage * 100).toFixed(0);
+  const strliUsage = formatStrliContextUsage(promptTokenCount, model, compact);
+  const percentage = strliUsage.percentage;
 
   const threshold =
     settings.merged.model?.compressionThreshold ??
@@ -49,17 +36,5 @@ export const ContextUsageDisplay = ({
     textColor = theme.status.warning;
   }
 
-  if (strliUsage) {
-    return <Text color={textColor}>{strliUsage.text}</Text>;
-  }
-
-  const label =
-    terminalWidth < MIN_TERMINAL_WIDTH_FOR_FULL_LABEL ? '%' : '% used';
-
-  return (
-    <Text color={textColor}>
-      {percentageUsed}
-      {label}
-    </Text>
-  );
+  return <Text color={textColor}>{strliUsage.text}</Text>;
 };

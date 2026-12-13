@@ -127,7 +127,7 @@ export function formatFolderTrustPrompt(
     '',
     'Do you trust the files in this folder?',
     '',
-    'Trusting a folder allows Gemini CLI to load its local configurations, including custom commands, hooks, MCP servers, agent skills, and settings. These configurations could execute code on your behalf or change the behavior of the CLI.',
+    'Trusting a folder allows Strli Agent to load its local configurations, including custom commands, hooks, MCP servers, agent skills, and settings. These configurations could execute code on your behalf or change the behavior of the CLI.',
     '',
   ];
 
@@ -175,7 +175,7 @@ export function formatFolderTrustPrompt(
     `  2. Trust parent folder (${parentFolderName})`,
     "  3. Don't trust",
     '',
-    'This choice is saved before Gemini CLI starts in the macOS Seatbelt sandbox.',
+    'This choice is saved before Strli Agent starts in the macOS Seatbelt sandbox.',
     '',
   );
   return lines.join('\n');

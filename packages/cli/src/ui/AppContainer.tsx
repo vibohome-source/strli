@@ -93,7 +93,6 @@ import {
   ApiKeyUpdatedEvent,
   LegacyAgentProtocol,
   type InjectionSource,
-  isStrliDistribution,
 } from '@google/gemini-cli-core';
 import { validateAuthMethod } from '../config/auth.js';
 import process from 'node:process';
@@ -1258,17 +1257,8 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       toggleBackgroundTasks: () => {
         toggleBackgroundTasksRef.current();
         if (!isBackgroundTaskVisibleRef.current) {
-          if (isStrliDistribution()) {
-            setEmbeddedShellFocused(false);
-            setIsBackgroundTaskListOpenRef.current(false);
-          } else {
-            setEmbeddedShellFocused(true);
-            if (backgroundTasksRef.current.size > 1) {
-              setIsBackgroundTaskListOpenRef.current(true);
-            } else {
-              setIsBackgroundTaskListOpenRef.current(false);
-            }
-          }
+          setEmbeddedShellFocused(false);
+          setIsBackgroundTaskListOpenRef.current(false);
         }
       },
       toggleShortcutsHelp: () => setShortcutsHelpVisible((visible) => !visible),
@@ -1696,7 +1686,6 @@ Logging in with Google... Restarting ${getAppName()} to continue.
       }
 
       if (
-        isStrliDistribution() &&
         !isSlash &&
         isAgentRunning &&
         isOnlyBackgroundPollingToolsExecuting(pendingHistoryItems)
@@ -2406,18 +2395,8 @@ Logging in with Google... Restarting ${getAppName()} to continue.
           // After backgrounding, we explicitly do NOT show or focus the background UI.
         } else {
           toggleBackgroundTasks();
-          if (isStrliDistribution()) {
-            setEmbeddedShellFocused(false);
-            setIsBackgroundTaskListOpen(false);
-          } else if (!isBackgroundTaskVisible && backgroundTasks.size > 0) {
-            // Toggle focus based on intent: if we were hiding, unfocus; if showing, focus.
-            setEmbeddedShellFocused(true);
-            if (backgroundTasks.size > 1) {
-              setIsBackgroundTaskListOpen(true);
-            }
-          } else {
-            setEmbeddedShellFocused(false);
-          }
+          setEmbeddedShellFocused(false);
+          setIsBackgroundTaskListOpen(false);
         }
         return true;
       } else if (keyMatchers[Command.TOGGLE_BACKGROUND_SHELL_LIST](key)) {

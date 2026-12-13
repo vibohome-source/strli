@@ -27,7 +27,6 @@ import {
   isInteractiveGeminiCommandAsync,
   isKnownInteractiveGeminiCommandSync,
   INTERACTIVE_GEMINI_SHELL_ERROR,
-  isStrliDistribution,
 } from '@google/gemini-cli-core';
 import { type PartListUnion } from '@google/genai';
 import type { UseHistoryManagerReturn } from './useHistoryManager.js';
@@ -621,7 +620,7 @@ export const useExecutionLifecycle = (
             prefix = 'Command was cancelled.';
           } else if (result.backgrounded) {
             finalStatus = CoreToolCallStatus.Success;
-            finalOutput = `Command moved to background (PID: ${result.pid}). Output hidden. Press ${isStrliDistribution() ? 'Alt+B or run /tasks' : 'Ctrl+B'} to view.`;
+            finalOutput = `Command moved to background (PID: ${result.pid}). Output hidden. Press Alt+B or run /tasks to view.`;
             mainContent = finalOutput;
           } else if (result.signal) {
             finalStatus = CoreToolCallStatus.Error;

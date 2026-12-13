@@ -9,7 +9,6 @@ import { Box, Text } from 'ink';
 import { theme } from '../semantic-colors.js';
 import { isNarrowWidth } from '../utils/isNarrowWidth.js';
 import { SectionHeader } from './shared/SectionHeader.js';
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { useUIState } from '../contexts/UIStateContext.js';
 import {
   Command,
@@ -95,11 +94,7 @@ export const ShortcutsHelp: React.FC = () => {
     <Box flexDirection="column" width="100%">
       <SectionHeader
         title=" Shortcuts"
-        subtitle={
-          isStrliDistribution()
-            ? ' See /keys to customize · /help for more'
-            : ' See /help for more'
-        }
+        subtitle=" See /keys to customize · /help for more"
       />
       <Box flexDirection="row" flexWrap="wrap" paddingLeft={1} paddingRight={2}>
         {itemsForDisplay.map((item, index) => (

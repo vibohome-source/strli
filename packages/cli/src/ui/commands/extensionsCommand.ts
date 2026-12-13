@@ -6,7 +6,6 @@
 
 import {
   debugLogger,
-  isStrliDistribution,
   listExtensions,
   getErrorMessage,
   type ExtensionInstallMetadata,
@@ -24,8 +23,6 @@ import {
   type SlashCommandActionReturn,
   CommandKind,
 } from './types.js';
-import open from 'open';
-import process from 'node:process';
 import {
   ExtensionManager,
   inferInstallMetadata,
@@ -299,44 +296,10 @@ async function exploreAction(
     }
   }
 
-  if (isStrliDistribution()) {
-    context.ui.addItem({
-      type: MessageType.INFO,
-      text: 'Use "strli extensions install <source>" to install extensions.',
-    });
-    return;
-  }
-
-  const extensionsUrl = 'https://geminicli.com/extensions/';
-
-  // Only check for NODE_ENV for explicit test mode, not for unit test framework
-  if (process.env['NODE_ENV'] === 'test') {
-    context.ui.addItem({
-      type: MessageType.INFO,
-      text: `Would open extensions page in your browser: ${extensionsUrl} (skipped in test environment)`,
-    });
-  } else if (
-    process.env['SANDBOX'] &&
-    process.env['SANDBOX'] !== 'sandbox-exec'
-  ) {
-    context.ui.addItem({
-      type: MessageType.INFO,
-      text: `View available extensions at ${extensionsUrl}`,
-    });
-  } else {
-    context.ui.addItem({
-      type: MessageType.INFO,
-      text: `Opening extensions page in your browser: ${extensionsUrl}`,
-    });
-    try {
-      await open(extensionsUrl);
-    } catch {
-      context.ui.addItem({
-        type: MessageType.ERROR,
-        text: `Failed to open browser. Check out the extensions gallery at ${extensionsUrl}`,
-      });
-    }
-  }
+  context.ui.addItem({
+    type: MessageType.INFO,
+    text: 'No extension gallery URL is configured. Use "strli extensions install <source>" to install extensions.',
+  });
 }
 
 function getEnableDisableContext(

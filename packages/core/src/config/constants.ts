@@ -38,9 +38,7 @@ export const GEMINI_IGNORE_FILE_NAME = '.geminiignore';
 export const STRLI_IGNORE_FILE_NAME = '.strliignore';
 
 export function getIgnoreFileName(): string {
-  return process.env['STRLI_AGENT_DISTRIBUTION'] === '1'
-    ? STRLI_IGNORE_FILE_NAME
-    : GEMINI_IGNORE_FILE_NAME;
+  return STRLI_IGNORE_FILE_NAME;
 }
 
 // Extension integrity constants

@@ -14,7 +14,6 @@ import {
   getDisplayString,
   checkExhaustive,
   AuthType,
-  isStrliDistribution,
   UserAccountManager,
 } from '@google/gemini-cli-core';
 import { ConsoleSummaryDisplay } from './ConsoleSummaryDisplay.js';
@@ -305,9 +304,7 @@ export const Footer: React.FC = () => {
             header,
             (maxWidth) => {
               const displayBranch =
-                isStrliDistribution() &&
-                branchName.length > maxWidth &&
-                maxWidth >= 4
+                branchName.length > maxWidth && maxWidth >= 4
                   ? branchName.slice(0, maxWidth - 1) + '…'
                   : branchName;
               return (
@@ -343,7 +340,7 @@ export const Footer: React.FC = () => {
           header,
           (maxWidth) => {
             const displayModel =
-              isStrliDistribution() && str.length > maxWidth && maxWidth >= 4
+              str.length > maxWidth && maxWidth >= 4
                 ? str.slice(0, maxWidth - 1) + '…'
                 : str;
             return (
@@ -357,38 +354,20 @@ export const Footer: React.FC = () => {
         break;
       }
       case 'context-used': {
-        if (isStrliDistribution()) {
-          const fullText = formatStrliContextUsage(
-            promptTokenCount,
-            model,
-          ).text;
-          addCol(
-            id,
-            header,
-            (maxWidth) => (
-              <ContextUsageDisplay
-                promptTokenCount={promptTokenCount}
-                model={model}
-                terminalWidth={terminalWidth}
-                compact={maxWidth < fullText.length}
-              />
-            ),
-            fullText.length,
-          );
-        } else {
-          addCol(
-            id,
-            header,
-            () => (
-              <ContextUsageDisplay
-                promptTokenCount={promptTokenCount}
-                model={model}
-                terminalWidth={terminalWidth}
-              />
-            ),
-            10, // "100% used" is 9 chars
-          );
-        }
+        const fullText = formatStrliContextUsage(promptTokenCount, model).text;
+        addCol(
+          id,
+          header,
+          (maxWidth) => (
+            <ContextUsageDisplay
+              promptTokenCount={promptTokenCount}
+              model={model}
+              terminalWidth={terminalWidth}
+              compact={maxWidth < fullText.length}
+            />
+          ),
+          fullText.length,
+        );
         break;
       }
       case 'quota': {
@@ -521,13 +500,12 @@ export const Footer: React.FC = () => {
   }
 
   // --- Width Fitting Logic ---
-  const isStrli = isStrliDistribution();
   let columnsToRender: FooterColumn[] = [];
   let droppedAny = false;
   let showTrailingEllipsis = false;
   let selectedColumnWidths: Map<string, number> | undefined;
 
-  if (isStrli) {
+  {
     const maxTotalWidth = Math.max(20, terminalWidth - 2);
     const gapSize = showLabels ? COLUMN_GAP : 3;
     const selectedWidths = new Map<number, number>();
@@ -629,25 +607,6 @@ export const Footer: React.FC = () => {
         selectedColumnWidths!.set(col.id, allocated);
       }
     });
-  } else {
-    let currentUsedWidth = 2; // Initial padding
-
-    for (const col of potentialColumns) {
-      const gap =
-        columnsToRender.length > 0 ? (showLabels ? COLUMN_GAP : 3) : 0;
-      const budgetWidth = col.id === 'workspace' ? 20 : col.width;
-
-      if (
-        col.isHighPriority ||
-        currentUsedWidth + gap + budgetWidth <= terminalWidth - 2
-      ) {
-        columnsToRender.push(col);
-        currentUsedWidth += gap + budgetWidth;
-      } else {
-        droppedAny = true;
-      }
-    }
-    showTrailingEllipsis = droppedAny;
   }
 
   const rowItems: FooterRowItem[] = columnsToRender.map((col, index) => {

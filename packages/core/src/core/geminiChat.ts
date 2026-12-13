@@ -1286,7 +1286,7 @@ export class GeminiChat {
       const finalContents = ensureTerminalUserTurn(strippedContents);
       if (finalContents !== strippedContents) {
         debugLogger.warn(
-          'Final contents do not end with a valid user turn. Normalizing contents to satisfy Gemini API invariant.',
+          'Final contents do not end with a valid user turn. Normalizing contents to satisfy model API invariant.',
         );
       }
 

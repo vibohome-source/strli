@@ -15,24 +15,19 @@ export const STRLI_DIR = '.strli';
 export const GOOGLE_ACCOUNTS_FILENAME = 'google_accounts.json';
 export const TRUSTED_FOLDERS_FILENAME = 'trustedFolders.json';
 
-function isStrliEnvDistribution(): boolean {
-  return process.env['STRLI_AGENT_DISTRIBUTION'] === '1';
-}
-
 /**
- * Returns the active config directory name (`.strli` in Strli Agent builds,
- * `.gemini` otherwise).
+ * Returns the active config directory name (`.strli`).
  */
 export function getConfigDirName(): string {
-  return isStrliEnvDistribution() ? STRLI_DIR : GEMINI_DIR;
+  return STRLI_DIR;
 }
 
 /**
  * Returns the home directory.
- * Checks STRLI_HOME (and legacy GEMINI_CLI_HOME) before falling back to os.homedir().
+ * Checks STRLI_HOME before falling back to os.homedir().
  */
 export function homedir(): string {
-  const envHome = process.env['STRLI_HOME'] || process.env['GEMINI_CLI_HOME'];
+  const envHome = process.env['STRLI_HOME'];
   if (envHome) {
     return envHome;
   }
@@ -50,16 +45,14 @@ export function tmpdir(): string {
  * Returns the per-user directory used for IDE companion discovery files.
  *
  * On POSIX systems where `process.getuid` is available, returns a per-user
- * directory directly under the temporary directory (`${baseTmpDir}/gemini-ide-${uid}`).
- * On Windows, returns `${baseTmpDir}\gemini\ide`.
+ * directory directly under the temporary directory (`${baseTmpDir}/strli-ide-${uid}`).
+ * On Windows, returns `${baseTmpDir}\strli\ide`.
  */
 export function getIdeConnectionDir(baseTmpDir: string = tmpdir()): string {
-  const isStrli = isStrliEnvDistribution();
   if (process.getuid) {
-    const prefix = isStrli ? 'strli-ide' : 'gemini-ide';
-    return path.join(baseTmpDir, `${prefix}-${process.getuid()}`);
+    return path.join(baseTmpDir, `strli-ide-${process.getuid()}`);
   }
-  return path.join(baseTmpDir, isStrli ? 'strli' : 'gemini', 'ide');
+  return path.join(baseTmpDir, 'strli', 'ide');
 }
 
 /**

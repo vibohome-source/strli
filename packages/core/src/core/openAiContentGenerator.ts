@@ -18,7 +18,6 @@ import {
 import { LlmRole } from '../telemetry/llmRole.js';
 import type { ContentGenerator } from './contentGenerator.js';
 import {
-  isStrliDistribution,
   strliProviderSource,
   type StrliProviderConfig,
 } from './strliProvider.js';
@@ -519,40 +518,38 @@ export class OpenAiContentGenerator implements ContentGenerator {
     if (extraUserNotice) {
       messages.push({ role: 'user', content: extraUserNotice });
     }
-    if (isStrliDistribution()) {
-      const systemMessage = messages.find((msg) => msg.role === 'system');
-      if (systemMessage) {
-        const notice = runtimeIdentityNotice(provider, fallbackFrom);
-        if (typeof systemMessage.content === 'string') {
-          systemMessage.content = `${systemMessage.content}\n\n${notice}`;
-        } else if (Array.isArray(systemMessage.content)) {
-          systemMessage.content = [
-            ...list(systemMessage.content),
-            { type: 'text', text: `\n\n${notice}` },
-          ];
-        }
-        if (
-          (fallbackFrom !== undefined ||
-            strliProviderSource(provider.baseUrl) === 'local') &&
-          request.config?.responseMimeType !== 'application/json'
-        ) {
-          let lastUser: Message | undefined;
-          for (let index = messages.length - 1; index >= 0; index -= 1) {
-            if (messages[index].role === 'user') {
-              lastUser = messages[index];
-              break;
-            }
+    const systemMessage = messages.find((msg) => msg.role === 'system');
+    if (systemMessage) {
+      const notice = runtimeIdentityNotice(provider, fallbackFrom);
+      if (typeof systemMessage.content === 'string') {
+        systemMessage.content = `${systemMessage.content}\n\n${notice}`;
+      } else if (Array.isArray(systemMessage.content)) {
+        systemMessage.content = [
+          ...list(systemMessage.content),
+          { type: 'text', text: `\n\n${notice}` },
+        ];
+      }
+      if (
+        (fallbackFrom !== undefined ||
+          strliProviderSource(provider.baseUrl) === 'local') &&
+        request.config?.responseMimeType !== 'application/json'
+      ) {
+        let lastUser: Message | undefined;
+        for (let index = messages.length - 1; index >= 0; index -= 1) {
+          if (messages[index].role === 'user') {
+            lastUser = messages[index];
+            break;
           }
-          if (lastUser) {
-            const tag = compactRuntimeIdentityTag(provider, fallbackFrom);
-            if (typeof lastUser.content === 'string') {
-              lastUser.content = `${lastUser.content}\n\n${tag}`;
-            } else if (Array.isArray(lastUser.content)) {
-              lastUser.content = [
-                ...list(lastUser.content),
-                { type: 'text', text: `\n\n${tag}` },
-              ];
-            }
+        }
+        if (lastUser) {
+          const tag = compactRuntimeIdentityTag(provider, fallbackFrom);
+          if (typeof lastUser.content === 'string') {
+            lastUser.content = `${lastUser.content}\n\n${tag}`;
+          } else if (Array.isArray(lastUser.content)) {
+            lastUser.content = [
+              ...list(lastUser.content),
+              { type: 'text', text: `\n\n${tag}` },
+            ];
           }
         }
       }

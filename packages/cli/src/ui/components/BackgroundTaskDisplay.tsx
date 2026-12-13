@@ -10,7 +10,6 @@ import { useUIActions } from '../contexts/UIActionsContext.js';
 import { theme } from '../semantic-colors.js';
 import {
   ShellExecutionService,
-  isStrliDistribution,
   shortenPath,
   tildeifyPath,
   type AnsiOutput,
@@ -181,10 +180,7 @@ export const BackgroundTaskDisplay = ({
         return false;
       }
 
-      if (
-        isStrliDistribution() &&
-        keyMatchers[Command.BACKGROUND_SHELL_ESCAPE](key)
-      ) {
+      if (keyMatchers[Command.BACKGROUND_SHELL_ESCAPE](key)) {
         setEmbeddedShellFocused(false);
         return true;
       }
@@ -218,13 +214,9 @@ export const BackgroundTaskDisplay = ({
     { label: 'Close', command: Command.TOGGLE_BACKGROUND_SHELL },
     { label: 'Kill', command: Command.KILL_BACKGROUND_SHELL },
     { label: 'List', command: Command.TOGGLE_BACKGROUND_SHELL_LIST },
-    ...(isStrliDistribution()
-      ? [
-          isFocused
-            ? { label: 'Chat', command: Command.BACKGROUND_SHELL_ESCAPE }
-            : { label: 'Focus', command: Command.FOCUS_SHELL_INPUT },
-        ]
-      : []),
+    ...(isFocused
+      ? [{ label: 'Chat', command: Command.BACKGROUND_SHELL_ESCAPE }]
+      : [{ label: 'Focus', command: Command.FOCUS_SHELL_INPUT }]),
   ];
 
   const helpTextStr = helpTextParts

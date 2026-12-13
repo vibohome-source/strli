@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import {
   CommandKind,
   type OpenDialogActionReturn,
@@ -14,9 +13,7 @@ import {
 export const keysCommand: SlashCommand = {
   name: 'keys',
   altNames: ['keybindings'],
-  description: isStrliDistribution()
-    ? '自定义快捷键绑定（如切换 Plan 模式）'
-    : 'Customize keyboard shortcuts',
+  description: '自定义快捷键绑定（如切换 Plan 模式）',
   kind: CommandKind.BUILT_IN,
   autoExecute: true,
   action: (): OpenDialogActionReturn => ({

@@ -6,7 +6,6 @@
 
 import type { AgentDefinition } from './types.js';
 import { GEMINI_MODEL_ALIAS_FLASH } from '../config/models.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
 import { z } from 'zod';
 import { GetInternalDocsTool } from '../tools/get-internal-docs.js';
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
@@ -31,7 +30,7 @@ type CliHelpReportSchemaType = ReturnType<typeof createCliHelpReportSchema>;
 export const CliHelpAgent = (
   context: AgentLoopContext,
 ): AgentDefinition<CliHelpReportSchemaType> => {
-  const productName = isStrliDistribution() ? 'Strli Agent' : 'Gemini CLI';
+  const productName = 'Strli Agent';
   const reportSchema = createCliHelpReportSchema(productName);
 
   return {

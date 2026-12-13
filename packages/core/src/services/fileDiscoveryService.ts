@@ -13,11 +13,7 @@ import {
   type IgnoreFileFilter,
 } from '../utils/ignoreFileParser.js';
 import { isGitRepository } from '../utils/gitUtils.js';
-import {
-  GEMINI_IGNORE_FILE_NAME,
-  STRLI_IGNORE_FILE_NAME,
-} from '../config/constants.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
+import { STRLI_IGNORE_FILE_NAME } from '../config/constants.js';
 import { isNodeError } from '../utils/errors.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { isSubpath, resolveToRealPath } from '../utils/paths.js';
@@ -89,12 +85,9 @@ export class FileDiscoveryService {
     } else {
       this.gitIgnoreFilter = null;
     }
-    const ignoreFileNames = isStrliDistribution()
-      ? [STRLI_IGNORE_FILE_NAME, GEMINI_IGNORE_FILE_NAME]
-      : GEMINI_IGNORE_FILE_NAME;
     this.geminiIgnoreFilter = new IgnoreFileParser(
       this.projectRoot,
-      ignoreFileNames,
+      STRLI_IGNORE_FILE_NAME,
     );
     if (this.defaultFilterFileOptions.customIgnoreFilePaths?.length) {
       this.customIgnoreFilter = new IgnoreFileParser(

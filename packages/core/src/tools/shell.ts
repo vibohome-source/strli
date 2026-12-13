@@ -33,7 +33,6 @@ import {
   type ShellOutputEvent,
 } from '../services/shellExecutionService.js';
 import { formatBytes } from '../utils/formatters.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
 import type { AnsiOutput } from '../utils/terminalSerializer.js';
 import {
   getCommandRoots,
@@ -1086,9 +1085,7 @@ export class ShellToolInvocation extends BaseToolInvocation<
           if (!completed) {
             const baseLlmContent = `Command is running in background. PID: ${pid}. Initial output:\n${cumulativeOutput}`;
             return {
-              llmContent: isStrliDistribution()
-                ? `${baseLlmContent}\nThe process is running independently in the background. Briefly inform the user (PID ${pid}) and end your turn so the user can keep chatting. Do NOT loop waiting on read_background_output; check later only when asked or after completion.`
-                : baseLlmContent,
+              llmContent: `${baseLlmContent}\nThe process is running independently in the background. Briefly inform the user (PID ${pid}) and end your turn so the user can keep chatting. Do NOT loop waiting on read_background_output; check later only when asked or after completion.`,
               returnDisplay: `Background process started with PID ${pid}.`,
             };
           }
@@ -1164,10 +1161,8 @@ export class ShellToolInvocation extends BaseToolInvocation<
           llmContent += ' There was no output before it was cancelled.';
         }
       } else if (this.params.is_background || result.backgrounded) {
-        const strliMode = isStrliDistribution();
-        const baseMsg = `Command moved to background (PID: ${result.pid}). Output hidden. Press ${strliMode ? 'Alt+B or run /tasks' : 'Ctrl+B'} to view.`;
+        const baseMsg = `Command moved to background (PID: ${result.pid}). Output hidden. Press Alt+B or run /tasks to view.`;
         llmContent =
-          strliMode &&
           this.context.config.getApprovalMode?.() !== ApprovalMode.YOLO_PRO
             ? `${baseMsg}\nThe process is running independently in the background. Briefly inform the user (PID ${result.pid}) and end your turn so the user can keep chatting. Do NOT loop waiting on read_background_output; check later only when asked or after completion.`
             : baseMsg;
@@ -1215,7 +1210,7 @@ export class ShellToolInvocation extends BaseToolInvocation<
         returnDisplay = llmContent;
       } else {
         if (this.params.is_background || result.backgrounded) {
-          returnDisplay = `Command moved to background (PID: ${result.pid}). Output hidden. Press ${isStrliDistribution() ? 'Alt+B or run /tasks' : 'Ctrl+B'} to view.`;
+          returnDisplay = `Command moved to background (PID: ${result.pid}). Output hidden. Press Alt+B or run /tasks to view.`;
         } else if (result.aborted) {
           const cancelMsg = timeoutMessage || 'Command cancelled by user.';
           if (result.output.trim()) {

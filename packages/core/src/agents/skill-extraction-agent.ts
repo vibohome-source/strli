@@ -16,7 +16,6 @@ import {
   WRITE_FILE_TOOL_NAME,
 } from '../tools/tool-names.js';
 import { PREVIEW_GEMINI_FLASH_MODEL } from '../config/models.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
 import { getConfigDirName } from '../utils/paths.js';
 
 const SkillExtractionSchema = z.object({
@@ -29,9 +28,8 @@ const SkillExtractionSchema = z.object({
  * Builds the system prompt for the skill extraction agent.
  */
 function buildSystemPrompt(skillsDir: string, memoryDir: string): string {
-  const isStrli = isStrliDistribution();
   const configDir = getConfigDirName();
-  const ctxFile = isStrli ? 'STRLI.md' : 'GEMINI.md';
+  const ctxFile = 'STRLI.md';
   return [
     'You are an Auto Memory Extraction Agent.',
     '',

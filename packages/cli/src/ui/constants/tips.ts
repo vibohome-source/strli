@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { isStrliDistribution } from '@google/gemini-cli-core';
-
 export const INFORMATIVE_TIPS = [
   //Settings tips start here
   'Set your preferred editor for opening files (/settings)…',
@@ -29,7 +27,7 @@ export const INFORMATIVE_TIPS = [
   'Customize loading phrases: tips, witty, all, or off (/settings)…',
   'Add custom witty phrases to the loading screen (settings.json)…',
   'Use alternate screen buffer to preserve shell history (/settings)…',
-  'Choose a specific Gemini model for conversations (/settings)…',
+  'Choose a specific model for conversations (/settings)…',
   'Limit the number of turns in your session history (/settings)…',
   'Automatically summarize large tool outputs to save tokens (settings.json)…',
   'Control when chat history gets compressed based on context compression threshold (settings.json)…',
@@ -38,7 +36,7 @@ export const INFORMATIVE_TIPS = [
   'Expand your workspace with additional directories (/directory)…',
   'Control how /memory reload loads context files (/settings)…',
   'Toggle respect for .gitignore files in context (/settings)…',
-  'Toggle respect for .geminiignore files in context (/settings)…',
+  'Toggle respect for .strliignore files in context (/settings)…',
   'Enable recursive file search for @-file completions (/settings)…',
   'Disable fuzzy search when searching for files (/settings)…',
   'Run tools in a secure sandbox environment (settings.json)…',
@@ -62,13 +60,13 @@ export const INFORMATIVE_TIPS = [
   'Exclude env vars from the context (settings.json)…',
   'Configure a custom command for filing bug reports (settings.json)…',
   'Enable or disable telemetry collection (/settings)…',
-  'Send telemetry data to a local file or GCP (settings.json)…',
+  'Send telemetry data to a local file (settings.json)…',
   'Configure the OTLP endpoint for telemetry (settings.json)…',
   'Choose whether to log prompt content (settings.json)…',
   'Enable AI-powered prompt completion while typing (/settings)…',
   'Enable debug logging of keystrokes to the console (/settings)…',
   'Enable automatic session cleanup of old conversations (/settings)…',
-  'Show Gemini CLI status in the terminal window title (/settings)…',
+  'Show Strli Agent status in the terminal window title (/settings)…',
   'Use the entire width of the terminal for output (/settings)…',
   'Enable screen reader mode for better accessibility (/settings)…',
   'Skip the next speaker check for faster responses (/settings)…',
@@ -117,13 +115,12 @@ export const INFORMATIVE_TIPS = [
   'In menus, move up/down with k/j or the arrow keys',
   'In menus, select an item by typing its number',
   "If you're using an IDE, see the context with F4",
-  'Toggle background shells with Ctrl+B or /shells',
+  'Toggle background shells with Alt+B or /tasks',
   'Toggle the background shell process list with Ctrl+L',
   // Keyboard shortcut tips end here
   // Command tips start here
   'Show version info with /about',
-  'Change your authentication method with /auth',
-  'File a bug report directly with /bug',
+  'Change your model provider with /provider',
   'List your saved chat checkpoints with /resume list',
   'Save your current conversation with /resume save <tag>',
   'Resume a saved conversation with /resume resume <tag>',
@@ -132,7 +129,6 @@ export const INFORMATIVE_TIPS = [
   'Clear the screen and history with /clear',
   'Save tokens by summarizing the context with /compress',
   'Copy the last response to your clipboard with /copy',
-  'Open the full documentation in your browser with /docs',
   'Add directories to your workspace with /directory add <path>',
   'Show all directories in your workspace with /directory show',
   'Use /dir as a shortcut for /directory',
@@ -141,14 +137,14 @@ export const INFORMATIVE_TIPS = [
   'Update all or specific extensions with /extensions update',
   'Get help on commands with /help',
   'Manage IDE integration with /ide',
-  'Create a project-specific GEMINI.md file with /init',
+  'Create a project-specific STRLI.md file with /init',
   'List configured MCP servers and tools with /mcp list',
   'Authenticate with an OAuth-enabled MCP server with /mcp auth',
   'Reload MCP servers with /mcp reload',
   'See the current instructional context with /memory show',
-  'Reload instructional context from GEMINI.md files with /memory reload',
-  'List the paths of the GEMINI.md files in use with /memory list',
-  'Choose your Gemini model with /model',
+  'Reload instructional context from STRLI.md files with /memory reload',
+  'List the paths of the STRLI.md files in use with /memory list',
+  'Choose your model with /model',
   'Display the privacy notice with /privacy',
   'Restore project files to a previous state with /restore',
   'Exit the CLI with /quit or /exit',
@@ -158,7 +154,6 @@ export const INFORMATIVE_TIPS = [
   'List all available tools with /tools',
   'View and edit settings with the /settings editor',
   'Toggle Vim keybindings on and off with /vim',
-  'Set up GitHub Actions with /setup-github',
   'Configure terminal keybindings for multiline input with /terminal-setup',
   'Find relevant documentation with /find-docs',
   'Execute any shell command with !<command>',
@@ -166,21 +161,5 @@ export const INFORMATIVE_TIPS = [
 ];
 
 export function getInformativeTips(): readonly string[] {
-  if (!isStrliDistribution()) {
-    return INFORMATIVE_TIPS;
-  }
-  return INFORMATIVE_TIPS.filter(
-    (tip) => !tip.includes('/bug') && !tip.includes('/docs'),
-  ).map((tip) =>
-    tip
-      .replace(/Gemini CLI/g, 'Strli Agent')
-      .replace(/Gemini model/g, 'model')
-      .replace(/\/auth\b/g, '/provider')
-      .replace(/GEMINI\.md/g, 'STRLI.md')
-      .replace(/\.geminiignore/g, '.strliignore')
-      .replace(
-        'Toggle background shells with Ctrl+B or /shells',
-        'Toggle background shells with Alt+B or /tasks',
-      ),
-  );
+  return INFORMATIVE_TIPS;
 }

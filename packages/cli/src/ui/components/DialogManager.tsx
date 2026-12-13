@@ -5,7 +5,6 @@
  */
 
 import { Box, Text } from 'ink';
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { IdeIntegrationNudge } from '../IdeIntegrationNudge.js';
 import { LoopDetectionConfirmation } from './LoopDetectionConfirmation.js';
 import { FolderTrustDialog } from './FolderTrustDialog.js';
@@ -16,7 +15,6 @@ import { KeybindingsDialog } from './KeybindingsDialog.js';
 import { AuthInProgress } from '../auth/AuthInProgress.js';
 import { AuthDialog } from '../auth/AuthDialog.js';
 import { BannedAccountDialog } from '../auth/BannedAccountDialog.js';
-import { ApiAuthDialog } from '../auth/ApiAuthDialog.js';
 import { EditorSettingsDialog } from './EditorSettingsDialog.js';
 import { PrivacyNotice } from '../privacy/PrivacyNotice.js';
 import { ProQuotaDialog } from './ProQuotaDialog.js';
@@ -41,7 +39,6 @@ import { IdeTrustChangeDialog } from './IdeTrustChangeDialog.js';
 import { NewAgentsNotification } from './NewAgentsNotification.js';
 import { AgentConfigDialog } from './AgentConfigDialog.js';
 import { PolicyUpdateDialog } from './PolicyUpdateDialog.js';
-import { LoginRestartDialog } from '../auth/LoginRestartDialog.js';
 
 interface DialogManagerProps {
   addItem: UseHistoryManagerReturn['addItem'];
@@ -300,35 +297,7 @@ export const DialogManager = ({
       />
     );
   }
-  if (uiState.isAwaitingApiKeyInput && !isStrliDistribution()) {
-    return (
-      <Box flexDirection="column">
-        <ApiAuthDialog
-          key={uiState.apiKeyDefaultValue}
-          onSubmit={uiActions.handleApiKeySubmit}
-          onCancel={uiActions.handleApiKeyCancel}
-          error={uiState.authError}
-          defaultValue={uiState.apiKeyDefaultValue}
-        />
-      </Box>
-    );
-  }
-
-  if (uiState.isAwaitingLoginRestart) {
-    return (
-      <Box flexDirection="column">
-        <LoginRestartDialog
-          onDismiss={uiActions.dismissLoginRestart}
-          config={config}
-          message={uiState.loginRestartMessage}
-        />
-      </Box>
-    );
-  }
-  if (
-    uiState.isAuthDialogOpen ||
-    (isStrliDistribution() && uiState.isAwaitingApiKeyInput)
-  ) {
+  if (uiState.isAuthDialogOpen || uiState.isAwaitingApiKeyInput) {
     return (
       <Box flexDirection="column">
         <AuthDialog

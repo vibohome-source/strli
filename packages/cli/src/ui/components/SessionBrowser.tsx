@@ -12,7 +12,7 @@ import { Colors } from '../colors.js';
 import { useTerminalSize } from '../hooks/useTerminalSize.js';
 import { useKeypress } from '../hooks/useKeypress.js';
 import path from 'node:path';
-import { isStrliDistribution, type Config } from '@google/gemini-cli-core';
+import type { Config } from '@google/gemini-cli-core';
 import type { SessionInfo } from '../../utils/sessionUtils.js';
 import {
   formatRelativeTime,
@@ -174,11 +174,7 @@ const MatchSnippetDisplay = ({
 
   const firstMatch = session.matchSnippets[0];
   const rolePrefix =
-    firstMatch.role === 'user'
-      ? 'You:   '
-      : isStrliDistribution()
-        ? 'Strli: '
-        : 'Gemini:';
+    firstMatch.role === 'user' ? 'You:   ' : 'Strli: ';
   const roleColor = textColor(
     firstMatch.role === 'user' ? Colors.AccentGreen : Colors.AccentBlue,
   );

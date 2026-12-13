@@ -18,7 +18,6 @@ import {
   coreEvents,
   homedir,
   AuthType,
-  isStrliDistribution,
   type AdminControlsSettings,
   createCache,
   isFileAndDirectorySecureSync,
@@ -110,9 +109,7 @@ export function getSystemSettingsPath(): string {
 }
 
 export function getSystemDefaultsPath(): string {
-  const envPath =
-    process.env['STRLI_SYSTEM_DEFAULTS_PATH'] ||
-    process.env['GEMINI_CLI_SYSTEM_DEFAULTS_PATH'];
+  const envPath = process.env['STRLI_SYSTEM_DEFAULTS_PATH'];
   if (envPath) {
     return envPath;
   }
@@ -268,7 +265,6 @@ export function mergeSettings(
   // SSH clients may have limited native scrollback. Let the chat view handle
   // paging and wheel events, while keeping explicit buffer preferences effective.
   if (
-    isStrliDistribution() &&
     process.stdin.isTTY &&
     process.stdout.isTTY &&
     process.env['TERM'] !== 'dumb' &&
@@ -297,11 +293,9 @@ export function mergeSettings(
   ) as MergedSettings;
   // Apply at the shared settings boundary so every startup path, including
   // pre-render OAuth and deferred commands, ignores legacy Google auth.
-  if (isStrliDistribution()) {
-    merged.security.auth.selectedType = AuthType.STRLI_API;
-    merged.security.auth.enforcedType = AuthType.STRLI_API;
-    merged.security.auth.useExternal = false;
-  }
+  merged.security.auth.selectedType = AuthType.STRLI_API;
+  merged.security.auth.enforcedType = AuthType.STRLI_API;
+  merged.security.auth.useExternal = false;
   return merged;
 }
 
@@ -338,7 +332,7 @@ export interface LoadedSettingsSnapshot {
 }
 
 export const UNTRUSTED_WORKSPACE_SETTINGS_ERROR =
-  'Cannot modify settings in an untrusted workspace. To enable this, verify the source of the repository and set GEMINI_CLI_TRUST_WORKSPACE=true or move your configuration to the global settings file.';
+  'Cannot modify settings in an untrusted workspace. To enable this, verify the source of the repository and set STRLI_TRUST_WORKSPACE=true or move your configuration to the global settings file.';
 
 export class LoadedSettings {
   constructor(

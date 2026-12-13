@@ -8,7 +8,6 @@ import type { Part, Content } from '@google/genai';
 import type { Config } from '../config/config.js';
 import { getFolderStructure } from './getFolderStructure.js';
 import type { HistoryTurn } from '../core/agentChatHistory.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
 import { deriveStableId } from './cryptoUtils.js';
 
 export const INITIAL_HISTORY_LENGTH = 1;
@@ -66,7 +65,7 @@ export async function getEnvironmentContext(config: Config): Promise<Part[]> {
   // - Tier 3 (subdirectory): tool output (JIT)
   const environmentMemory = config.getSessionMemory();
 
-  const productName = isStrliDistribution() ? 'Strli Agent' : 'the Gemini CLI';
+  const productName = 'Strli Agent';
 
   const context = `
 <session_context>

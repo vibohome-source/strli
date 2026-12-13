@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { StreamingState } from '../ui/types.js';
 
 export interface TerminalTitleOptions {
@@ -45,7 +44,7 @@ export function computeTerminalTitle({
   let displayContext = process.env['CLI_TITLE'] || folderName;
 
   if (!useDynamicTitle) {
-    const base = isStrliDistribution() ? 'Strli Agent ' : 'Gemini CLI ';
+    const base = 'Strli Agent ';
     // Max context length is 80 - base.length - 2 (for brackets)
     const maxContextLen = MAX_LEN - base.length - 2;
     displayContext = truncate(displayContext, maxContextLen);
@@ -103,7 +102,7 @@ export function computeTerminalTitle({
       ? truncate(cleanSubject, maxStatusLen)
       : 'Working…';
 
-    const activeIcon = isStrliDistribution() ? '◈' : '✦';
+    const activeIcon = '◈';
     title = `${activeIcon}  ${displayStatus}${activeSuffix}`;
   }
 

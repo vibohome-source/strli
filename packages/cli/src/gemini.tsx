@@ -20,7 +20,6 @@ import {
   UserPromptEvent,
   coreEvents,
   CoreEvent,
-  getOauthClient,
   patchStdio,
   writeToStdout,
   writeToStderr,
@@ -34,7 +33,6 @@ import {
   type AdminControlsSettings,
   debugLogger,
   isHeadlessMode,
-  isStrliDistribution,
   Storage,
   getProjectHash,
   loadConversationRecord,
@@ -555,9 +553,7 @@ export async function main() {
   ) {
     coreEvents.emitFeedback(
       'warning',
-      isStrliDistribution()
-        ? 'Warning: --allowed-tools cli argument and tools.allowed in settings.json are deprecated and will be removed in 1.0: Migrate to Policy Engine.'
-        : 'Warning: --allowed-tools cli argument and tools.allowed in settings.json are deprecated and will be removed in 1.0: Migrate to Policy Engine: https://geminicli.com/docs/core/policy-engine/',
+      'Warning: --allowed-tools cli argument and tools.allowed in settings.json are deprecated and will be removed in 1.0: Migrate to Policy Engine.',
     );
   }
 
@@ -567,9 +563,7 @@ export async function main() {
   ) {
     coreEvents.emitFeedback(
       'warning',
-      isStrliDistribution()
-        ? 'Warning: tools.exclude in settings.json is deprecated and will be removed in 1.0. Migrate to Policy Engine.'
-        : 'Warning: tools.exclude in settings.json is deprecated and will be removed in 1.0. Migrate to Policy Engine: https://geminicli.com/docs/core/policy-engine/',
+      'Warning: tools.exclude in settings.json is deprecated and will be removed in 1.0. Migrate to Policy Engine.',
     );
   }
 
@@ -603,23 +597,6 @@ export async function main() {
     validateDnsResolutionOrder(settings.merged.advanced.dnsResolutionOrder),
   );
 
-  // Set a default auth type if one isn't set or is set to a legacy type
-  if (
-    !settings.merged.security.auth.selectedType ||
-    settings.merged.security.auth.selectedType === AuthType.LEGACY_CLOUD_SHELL
-  ) {
-    if (
-      process.env['CLOUD_SHELL'] === 'true' ||
-      process.env['GEMINI_CLI_USE_COMPUTE_ADC'] === 'true'
-    ) {
-      settings.setValue(
-        SettingScope.User,
-        'security.auth.selectedType',
-        AuthType.COMPUTE_ADC,
-      );
-    }
-  }
-
   const partialConfig = await loadCliConfig(settings.merged, sessionId, argv, {
     projectHooks: settings.workspace.settings.hooks,
     skipExtensions: true,
@@ -628,17 +605,11 @@ export async function main() {
 
   adminControlsListner.setConfig(partialConfig);
 
-  // Refresh auth to fetch remote admin settings from CCPA and before entering
-  // the sandbox because the sandbox will interfere with the Oauth2 web
-  // redirect.
   let initialAuthFailed = false;
   let initialAuthError: unknown = undefined;
   if (!settings.merged.security.auth.useExternal && !argv.isCommand) {
     try {
-      const selectedAuthType =
-        process.env['STRLI_AGENT_DISTRIBUTION'] === '1'
-          ? AuthType.STRLI_API
-          : settings.merged.security.auth.selectedType;
+      const selectedAuthType = AuthType.STRLI_API;
       if (partialConfig.isInteractive() && selectedAuthType) {
         const err = await validateAuthMethod(selectedAuthType);
         if (err) {
@@ -901,16 +872,6 @@ export async function main() {
         });
       })
       .catch((e) => debugLogger.warn('LiteRT auto-start import failed:', e));
-
-    if (
-      process.env['STRLI_AGENT_DISTRIBUTION'] !== '1' &&
-      settings.merged.security.auth.selectedType ===
-        AuthType.LOGIN_WITH_GOOGLE &&
-      config.isBrowserLaunchSuppressed()
-    ) {
-      // Do oauth before app renders to make copying the link possible.
-      await getOauthClient(settings.merged.security.auth.selectedType, config);
-    }
 
     if (config.getAcpMode()) {
       return runAcpClient(config, settings, argv);

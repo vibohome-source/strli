@@ -5,16 +5,13 @@
  */
 
 import type { CommandModule } from 'yargs';
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { migrateCommand } from './hooks/migrate.js';
 import { initializeOutputListenersAndFlush } from '../gemini.js';
 
 export const hooksCommand: CommandModule = {
   command: 'hooks <command>',
   aliases: ['hook'],
-  describe: isStrliDistribution()
-    ? 'Manage Strli Agent hooks.'
-    : 'Manage Gemini CLI hooks.',
+  describe: 'Manage Strli Agent hooks.',
   builder: (yargs) =>
     yargs
       .middleware((argv) => {

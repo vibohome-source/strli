@@ -9,10 +9,9 @@ import {
   type SlashCommand,
   CommandKind,
 } from './types.js';
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { MessageType, type HistoryItemToolsList } from '../types.js';
 
-const appName = isStrliDistribution() ? 'Strli Agent' : 'Gemini CLI';
+const appName = 'Strli Agent';
 
 async function listTools(
   context: CommandContext,

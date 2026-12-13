@@ -68,7 +68,7 @@ async function getDocsRoot(): Promise<string> {
     searchDir = parent;
   }
 
-  throw new Error('Could not find Gemini CLI documentation directory.');
+  throw new Error('Could not find Strli Agent documentation directory.');
 }
 
 class GetInternalDocsInvocation extends BaseToolInvocation<
@@ -111,7 +111,7 @@ class GetInternalDocsInvocation extends BaseToolInvocation<
         files.sort();
 
         const fileList = files.map((f) => `- ${f}`).join('\n');
-        const resultContent = `Available Gemini CLI documentation files:\n\n${fileList}`;
+        const resultContent = `Available Strli Agent documentation files:\n\n${fileList}`;
 
         return {
           llmContent: resultContent,

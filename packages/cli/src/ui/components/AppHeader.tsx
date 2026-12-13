@@ -18,9 +18,7 @@ import Gradient from 'ink-gradient';
 import { ThemedGradient } from './ThemedGradient.js';
 import { CliSpinner } from './CliSpinner.js';
 
-import { isAppleTerminal, isStrliDistribution } from '@google/gemini-cli-core';
-
-import { longAsciiLogoCompactText, strliCompactWordmark } from './AsciiArt.js';
+import { strliCompactWordmark } from './AsciiArt.js';
 import { getAsciiArtWidth } from '../utils/textUtils.js';
 import {
   getAppName,
@@ -32,23 +30,6 @@ interface AppHeaderProps {
   version: string;
   showDetails?: boolean;
 }
-
-const DEFAULT_ICON = `▝▜▄  
-  ▝▜▄
- ▗▟▀ 
-▝▀    `;
-
-/**
- * The default Apple Terminal.app adds significant line-height padding between
- * rows. This breaks Unicode block-drawing characters that rely on vertical
- * adjacency (like half-blocks). This version is perfectly symmetric vertically,
- * which makes the padding gaps look like an intentional "scanline" design
- * rather than a broken image.
- */
-const MAC_TERMINAL_ICON = `▝▜▄  
-  ▝▜▄
-  ▗▟▀
-▗▟▀  `;
 
 /**
  * The horizontal padding (in columns) required for metadata (version, identity, etc.)
@@ -84,16 +65,11 @@ export const AppHeader = ({ version, showDetails = true }: AppHeaderProps) => {
     settings.merged.ui.hideBanner || config.getScreenReader()
   );
 
-  const isStrli = isStrliDistribution();
-  const ICON = isStrli
-    ? STRLI_ICON
-    : isAppleTerminal()
-      ? MAC_TERMINAL_ICON
-      : DEFAULT_ICON;
+  const ICON = STRLI_ICON;
 
   let logoTextArt = '';
   if (loggedOut) {
-    const wordmark = isStrli ? strliCompactWordmark : longAsciiLogoCompactText;
+    const wordmark = strliCompactWordmark;
     const widthOfLongLogo = getAsciiArtWidth(wordmark) + LOGO_METADATA_PADDING;
 
     if (terminalWidth >= widthOfLongLogo) {
@@ -105,7 +81,7 @@ export const AppHeader = ({ version, showDetails = true }: AppHeaderProps) => {
   // side-by-side, we switch to column mode to prevent wrapping.
   const isNarrow = terminalWidth < NARROW_TERMINAL_BREAKPOINT;
 
-  const useStrliGradient = isStrli && theme.ui.gradient?.length !== 0;
+  const useStrliGradient = theme.ui.gradient?.length !== 0;
 
   const renderLogo = () => (
     <Box flexDirection="row">

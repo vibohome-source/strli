@@ -7,7 +7,6 @@
 import type React from 'react';
 import { useState, useMemo } from 'react';
 import { Box, Text } from 'ink';
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { theme } from '../semantic-colors.js';
 import { useKeypress } from '../hooks/useKeypress.js';
 import { Command } from '../key/keyMatchers.js';
@@ -150,18 +149,9 @@ export const HooksDialog: React.FC<HooksDialogProps> = ({
 
           {/* Learn more link */}
           <Box marginBottom={1}>
-            {isStrliDistribution() ? (
-              <Text wrap="wrap">
-                Run /help or strli hooks --help for hook usage.
-              </Text>
-            ) : (
-              <Text wrap="wrap">
-                Learn more:{' '}
-                <Text color={theme.text.link}>
-                  https://geminicli.com/docs/hooks
-                </Text>
-              </Text>
-            )}
+            <Text wrap="wrap">
+              Run /help or strli hooks --help for hook usage.
+            </Text>
           </Box>
 
           {/* Configured Hooks heading */}

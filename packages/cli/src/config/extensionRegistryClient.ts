@@ -34,8 +34,7 @@ export interface RegistryExtension {
 }
 
 export class ExtensionRegistryClient {
-  static readonly DEFAULT_REGISTRY_URL =
-    'https://geminicli.com/extensions.json';
+  static readonly DEFAULT_REGISTRY_URL = '';
   private static readonly FETCH_TIMEOUT_MS = 10000; // 10 seconds
 
   private static fetchPromise: Promise<RegistryExtension[]> | null = null;
@@ -108,7 +107,10 @@ export class ExtensionRegistryClient {
       return ExtensionRegistryClient.fetchPromise;
     }
 
-    const uri = this.registryURI;
+    const uri = this.registryURI.trim();
+    if (!uri) {
+      return [];
+    }
     ExtensionRegistryClient.fetchPromise = (async () => {
       try {
         if (uri.startsWith('http')) {

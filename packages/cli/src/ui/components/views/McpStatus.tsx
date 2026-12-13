@@ -5,7 +5,6 @@
  */
 
 import {
-  isStrliDistribution,
   MCPServerStatus,
   type MCPServerConfig,
 } from '@google/gemini-cli-core';
@@ -62,17 +61,7 @@ export const McpStatus: React.FC<McpStatusProps> = ({
     return (
       <Box flexDirection="column">
         <Text>No MCP servers configured.</Text>
-        {isStrliDistribution() ? (
-          <Text>Run strli mcp --help to configure MCP servers.</Text>
-        ) : (
-          <Text>
-            Please view MCP documentation in your browser:{' '}
-            <Text color={theme.text.link}>
-              https://goo.gle/gemini-cli-docs-mcp
-            </Text>{' '}
-            or use the cli /docs command
-          </Text>
-        )}
+        <Text>Run strli mcp --help to configure MCP servers.</Text>
       </Box>
     );
   }

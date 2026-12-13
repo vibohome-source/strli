@@ -12,9 +12,9 @@ import type {
   SlashCommandActionReturn,
 } from './types.js';
 import { CommandKind } from './types.js';
-import { isStrliDistribution, performInit } from '@google/gemini-cli-core';
+import { performInit } from '@google/gemini-cli-core';
 
-const defaultContextFile = isStrliDistribution() ? 'STRLI.md' : 'GEMINI.md';
+const defaultContextFile = 'STRLI.md';
 
 export const initCommand: SlashCommand = {
   name: 'init',
@@ -33,7 +33,7 @@ export const initCommand: SlashCommand = {
       };
     }
     const targetDir = context.services.agentContext.config.getTargetDir();
-    const contextFile = isStrliDistribution() ? 'STRLI.md' : 'GEMINI.md';
+    const contextFile = defaultContextFile;
     const contextFilePath = path.join(targetDir, contextFile);
 
     const result = performInit(fs.existsSync(contextFilePath));

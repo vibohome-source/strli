@@ -31,7 +31,6 @@ import {
   validateParsedSkillPatchHeaders,
 } from '../services/memoryPatchUtils.js';
 import { readExtractionState } from '../services/memoryService.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
 import { getConfigDirName } from '../utils/paths.js';
 import type { MessageActionReturn } from './types.js';
 
@@ -82,7 +81,7 @@ export async function refreshMemory(
 export function listMemoryFiles(config: Config): MessageActionReturn {
   const filePaths = config.getGeminiMdFilePaths() || [];
   const fileCount = filePaths.length;
-  const ctxFile = isStrliDistribution() ? 'STRLI.md' : 'GEMINI.md';
+  const ctxFile = 'STRLI.md';
   let content: string;
 
   if (fileCount > 0) {

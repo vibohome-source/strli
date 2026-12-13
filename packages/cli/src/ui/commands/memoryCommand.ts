@@ -7,7 +7,6 @@
 import React from 'react';
 import {
   type Config,
-  isStrliDistribution,
   listMemoryFiles,
   refreshMemory,
   showMemory,
@@ -84,9 +83,7 @@ const reloadSubCommand: SlashCommand = {
 
 const listSubCommand: SlashCommand = {
   name: 'list',
-  description: isStrliDistribution()
-    ? 'Lists the paths of the STRLI.md files in use'
-    : 'Lists the paths of the GEMINI.md files in use',
+  description: 'Lists the paths of the STRLI.md files in use',
   kind: CommandKind.BUILT_IN,
   autoExecute: true,
   action: async (context) => {

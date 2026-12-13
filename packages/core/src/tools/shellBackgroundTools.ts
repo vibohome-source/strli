@@ -19,7 +19,6 @@ import { ToolErrorType } from './tool-error.js';
 import type { MessageBus } from '../confirmation-bus/message-bus.js';
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
 import { isNodeError } from '../utils/errors.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
 
 const MAX_BUFFER_LOAD_CAP_BYTES = 64 * 1024; // Safe 64KB buffer load Cap
 const DEFAULT_TAIL_LINES_COUNT = 100;
@@ -135,12 +134,12 @@ class ReadBackgroundOutputInvocation extends BaseToolInvocation<
 
   async execute({ abortSignal: signal }: ExecuteOptions): Promise<ToolResult> {
     const pid = this.params.pid;
-    const strliMode = isStrliDistribution();
 
     if (this.params.delay_ms && this.params.delay_ms > 0) {
-      const effectiveDelayMs = strliMode
-        ? Math.min(this.params.delay_ms, STRLI_MAX_DELAY_MS)
-        : this.params.delay_ms;
+      const effectiveDelayMs = Math.min(
+        this.params.delay_ms,
+        STRLI_MAX_DELAY_MS,
+      );
 
       const aborted = await new Promise<boolean>((resolve) => {
         if (signal.aborted) {
@@ -188,7 +187,6 @@ class ReadBackgroundOutputInvocation extends BaseToolInvocation<
         : ''
     }${processRecord.signal ? ` (Signal: ${processRecord.signal})` : ''}.`;
     const runningGuidance =
-      strliMode &&
       this.context.config.getApprovalMode?.() !== ApprovalMode.YOLO_PRO &&
       processRecord.status === 'running'
         ? `\n\n[Note: Process ${pid} is still running in the background. Summarize current progress and return control to the user so they can continue chatting; do NOT loop polling with long delays.]`
@@ -230,15 +228,9 @@ class ReadBackgroundOutputInvocation extends BaseToolInvocation<
       }
 
       if (!content) {
-        if (strliMode) {
-          return {
-            llmContent: `${statusLine} Log is empty.${runningGuidance}`,
-            returnDisplay: `${statusLine} Log is empty.`,
-          };
-        }
         return {
-          llmContent: 'Log is empty.',
-          returnDisplay: 'Log is empty.',
+          llmContent: `${statusLine} Log is empty.${runningGuidance}`,
+          returnDisplay: `${statusLine} Log is empty.`,
         };
       }
 
@@ -261,9 +253,7 @@ class ReadBackgroundOutputInvocation extends BaseToolInvocation<
           ? `Showing last ${requestedLinesCount} of ${logLines.length} lines:\n`
           : 'Full Log Output:\n';
 
-      const responseContent = strliMode
-        ? `${statusLine}\n${header}${output}`
-        : header + output;
+      const responseContent = `${statusLine}\n${header}${output}`;
 
       return {
         llmContent: responseContent + runningGuidance,

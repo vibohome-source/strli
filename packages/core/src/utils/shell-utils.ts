@@ -77,10 +77,10 @@ export const GEMINI_CLI_IN_SHELL_ENV_VAR_VALUE = '1';
 export const GEMINI_CLI_NESTED_SESSION_ENV_VAR = 'GEMINI_CLI_NESTED_SESSION';
 
 export const NESTED_INTERACTIVE_SESSION_ERROR =
-  'Error: Starting a nested interactive Gemini CLI session inside Gemini CLI Shell Mode is not supported. To switch models or update settings, exit Shell Mode (!) and use /model or /settings.';
+  'Error: Starting a nested interactive Strli Agent session inside Strli Agent Shell Mode is not supported. To switch models or update settings, exit Shell Mode (!) and use /model or /settings.';
 
 export const INTERACTIVE_GEMINI_SHELL_ERROR =
-  "Tool Error: Do not invoke interactive 'gemini' or 'gemini config' via the Shell tool. Use built-in slash commands (/model, /settings) or inform the user how to change their setting.";
+  "Tool Error: Do not invoke interactive 'strli' or 'strli config' via the Shell tool. Use built-in slash commands (/model, /settings) or inform the user how to change their setting.";
 
 /**
  * An identifier for the shell type.
@@ -4663,7 +4663,7 @@ function isInteractiveGeminiSegment(segment: string): boolean {
     /\.(cmd|bat|ps1)$/,
     '',
   );
-  if (normalizedExe !== 'gemini') {
+  if (normalizedExe !== 'strli' && normalizedExe !== 'gemini') {
     return false;
   }
 
@@ -4768,17 +4768,10 @@ function unwrapCommandForGeminiCheck(command: string): string {
   return unwrapped;
 }
 
-const GEMINI_SUBSEQUENCE = 'gemini';
-
-/**
- * Checks in O(n) time whether `input` contains the characters `g`, `e`, `m`,
- * `i`, `n`, `i` in order (case-insensitively, including across newlines)
- * without regex backtracking.
- */
-function containsGeminiSubsequence(input: string): boolean {
+function hasSubsequence(input: string, subsequence: string): boolean {
   const lower = input.toLowerCase();
   let pos = 0;
-  for (const ch of GEMINI_SUBSEQUENCE) {
+  for (const ch of subsequence) {
     const found = lower.indexOf(ch, pos);
     if (found === -1) {
       return false;
@@ -4786,6 +4779,10 @@ function containsGeminiSubsequence(input: string): boolean {
     pos = found + 1;
   }
   return true;
+}
+
+function containsGeminiSubsequence(input: string): boolean {
+  return hasSubsequence(input, 'strli') || hasSubsequence(input, 'gemini');
 }
 
 /**

@@ -32,10 +32,7 @@ if (process.argv.slice(2).includes('--source-info')) {
     'system-defaults.json',
   );
 
-  const strliEntry = join(root, 'bundle', 'strli.js');
-  const entry = existsSync(strliEntry)
-    ? strliEntry
-    : join(root, 'bundle', 'gemini.js');
+  const entry = join(root, 'bundle', 'strli.js');
   if (!existsSync(entry)) {
     console.error('Build Strli Agent first: make agent');
     process.exitCode = 1;

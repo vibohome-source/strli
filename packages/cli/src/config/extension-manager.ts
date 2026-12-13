@@ -1426,7 +1426,8 @@ async function acquireExtensionInstallLock(
 
 function getContextFileNames(config: ExtensionConfig): string[] {
   if (!config.contextFileName) {
-    return ['GEMINI.md'];
+    // TODO(strli-followup): Keep legacy GEMINI.md fallback until third-party extensions migrate to STRLI.md.
+    return ['STRLI.md', 'GEMINI.md'];
   } else if (!Array.isArray(config.contextFileName)) {
     return [config.contextFileName];
   }

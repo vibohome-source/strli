@@ -6,7 +6,6 @@
 
 import type React from 'react';
 import { createContext, useContext, useMemo } from 'react';
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import {
   getEffectiveDefaultKeyBindingConfig,
   type KeyBindingConfig,
@@ -70,9 +69,7 @@ export function useKeyMatchers(): KeyMatchers {
   if (legacyMatchers !== defaultKeyMatchers) {
     return legacyMatchers;
   }
-  return isStrliDistribution()
-    ? createKeyMatchers(getEffectiveDefaultKeyBindingConfig())
-    : defaultKeyMatchers;
+  return createKeyMatchers(getEffectiveDefaultKeyBindingConfig());
 }
 
 /**

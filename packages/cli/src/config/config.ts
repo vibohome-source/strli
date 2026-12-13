@@ -14,8 +14,6 @@ import { mcpCommand } from '../commands/mcp.js';
 import { extensionsCommand } from '../commands/extensions.js';
 import { skillsCommand } from '../commands/skills.js';
 import { hooksCommand } from '../commands/hooks.js';
-import { gemmaCommand } from '../commands/gemma.js';
-import { modelsCommand } from '../commands/models.js';
 import {
   strliConfigCommand,
   strliModelsCommand,
@@ -43,7 +41,6 @@ import {
   getEnvTrustDecision,
   isHeadlessMode,
   Config,
-  isStrliDistribution,
   loadStrliProviderConfig,
   SimpleExtensionLoader,
   resolveToRealPath,
@@ -181,9 +178,9 @@ export async function parseArguments(
   const startupMessages: string[] = [];
   const yargsInstance = yargs(rawArgv)
     .locale('en')
-    .scriptName(process.env['STRLI_AGENT_COMMAND'] || 'gemini')
+    .scriptName(process.env['STRLI_AGENT_COMMAND'] || 'strli')
     .usage(
-      `Usage: ${process.env['STRLI_AGENT_COMMAND'] || 'gemini'} [options] [command]\n\n${process.env['STRLI_AGENT_APP_NAME'] || 'Gemini CLI'} - Defaults to interactive mode. Use -p/--prompt for non-interactive (headless) mode.`,
+      `Usage: ${process.env['STRLI_AGENT_COMMAND'] || 'strli'} [options] [command]\n\n${process.env['STRLI_AGENT_APP_NAME'] || 'Strli Agent'} - Defaults to interactive mode. Use -p/--prompt for non-interactive (headless) mode.`,
     )
     .option('isCommand', {
       type: 'boolean',
@@ -202,9 +199,9 @@ export async function parseArguments(
         extensionsCommand,
         skillsCommand,
         hooksCommand,
-        ...(isStrliDistribution()
-          ? [strliConfigCommand, strliModelsCommand, strliSearchCommand]
-          : [gemmaCommand, modelsCommand]),
+        strliConfigCommand,
+        strliModelsCommand,
+        strliSearchCommand,
       ];
 
       const subcommands = commandModules.flatMap((mod) => {
@@ -303,19 +300,14 @@ export async function parseArguments(
   yargsInstance.command(extensionsCommand);
   yargsInstance.command(skillsCommand);
   yargsInstance.command(hooksCommand);
-  if (isStrliDistribution()) {
-    yargsInstance.command(defer(strliConfigCommand, 'config'));
-    yargsInstance.command(defer(strliModelsCommand, 'models'));
-    yargsInstance.command(defer(strliSearchCommand, 'search'));
-  } else {
-    yargsInstance.command(gemmaCommand);
-    yargsInstance.command(modelsCommand);
-  }
+  yargsInstance.command(defer(strliConfigCommand, 'config'));
+  yargsInstance.command(defer(strliModelsCommand, 'models'));
+  yargsInstance.command(defer(strliSearchCommand, 'search'));
 
   yargsInstance
     .command(
       '$0 [query..]',
-      isStrliDistribution() ? 'Launch Strli Agent' : 'Launch Gemini CLI',
+      'Launch Strli Agent',
       (yargsInstance) =>
         yargsInstance
           .positional('query', {
@@ -351,9 +343,8 @@ export async function parseArguments(
             alias: 'w',
             type: 'string',
             skipValidation: true,
-            description: isStrliDistribution()
-              ? 'Start Strli Agent in a new git worktree. If no name is provided, one is generated automatically.'
-              : 'Start Gemini in a new git worktree. If no name is provided, one is generated automatically.',
+            description:
+              'Start Strli Agent in a new git worktree. If no name is provided, one is generated automatically.',
             coerce: (value: unknown): string => {
               const trimmed = typeof value === 'string' ? value.trim() : '';
               if (trimmed === '') {
@@ -422,9 +413,8 @@ export async function parseArguments(
             type: 'array',
             string: true,
             nargs: 1,
-            description: isStrliDistribution()
-              ? '[DEPRECATED: Use Policy Engine instead] Tools that are allowed to run without confirmation'
-              : '[DEPRECATED: Use Policy Engine instead See https://geminicli.com/docs/core/policy-engine] Tools that are allowed to run without confirmation',
+            description:
+              '[DEPRECATED: Use Policy Engine instead] Tools that are allowed to run without confirmation',
             coerce: coerceCommaSeparated,
           })
           .option('extensions', {
@@ -443,9 +433,7 @@ export async function parseArguments(
           })
           .option('list-models', {
             type: 'boolean',
-            description: isStrliDistribution()
-              ? 'List available models and exit.'
-              : 'List available Gemini models and exit.',
+            description: 'List available models and exit.',
           })
           .option('resume', {
             alias: 'r',
@@ -566,7 +554,7 @@ export async function parseArguments(
     }
     result = parsed;
     if (result['skip-trust']) {
-      process.env['GEMINI_CLI_TRUST_WORKSPACE'] = 'true';
+      process.env['STRLI_TRUST_WORKSPACE'] = 'true';
     }
   } catch (e) {
     const msg = getErrorMessage(e);
@@ -798,7 +786,7 @@ export async function loadCliConfig(
     ?.find((ext) => ext.isActive && ext.plan?.directory)?.plan;
 
   let extensionRegistryURI =
-    process.env['GEMINI_CLI_EXTENSION_REGISTRY_URI'] ??
+    process.env['STRLI_EXTENSION_REGISTRY_URI'] ??
     (trustedFolder ? settings.experimental?.extensionRegistryURI : undefined);
 
   if (extensionRegistryURI && !extensionRegistryURI.startsWith('http')) {
@@ -998,18 +986,12 @@ export async function loadCliConfig(
 
   const defaultModel = GEMINI_MODEL_ALIAS_AUTO;
   let providerModel: string | undefined;
-  if (isStrliDistribution()) {
-    try {
-      providerModel = loadStrliProviderConfig(false)?.model;
-    } catch {
-      /* The setup dialog reports invalid configuration. */
-    }
+  try {
+    providerModel = loadStrliProviderConfig(false)?.model;
+  } catch {
+    /* The setup dialog reports invalid configuration. */
   }
-  const rawModel =
-    argv.model ||
-    (isStrliDistribution()
-      ? providerModel
-      : process.env['GEMINI_MODEL'] || settings.model?.name);
+  const rawModel = argv.model || providerModel;
 
   // Ensure specifiedModel is a string (e.g. if yargs parsed multiple --model as an array)
   const specifiedModel = Array.isArray(rawModel)

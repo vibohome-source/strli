@@ -5,7 +5,6 @@
  */
 
 import type { HierarchicalMemory } from '../config/memory.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
 import {
   ACTIVATE_SKILL_TOOL_NAME,
   ASK_USER_TOOL_NAME,
@@ -168,8 +167,8 @@ ${renderUserMemory(userMemory)}
 
 export function renderPreamble(options?: PreambleOptions): string {
   if (!options) return '';
-  const prefix = isStrliDistribution() ? 'Strli Agent, an' : 'an';
-  const nonInteractivePrefix = isStrliDistribution() ? 'Strli Agent, a' : 'a';
+  const prefix = 'Strli Agent, an';
+  const nonInteractivePrefix = 'Strli Agent, a';
   return options.interactive
     ? `You are ${prefix} interactive CLI agent specializing in software engineering tasks. Your primary goal is to help users safely and efficiently, adhering strictly to the following instructions and utilizing your available tools.`
     : `You are ${nonInteractivePrefix} non-interactive CLI agent specializing in software engineering tasks. Your primary goal is to help users safely and efficiently, adhering strictly to the following instructions and utilizing your available tools.`;
@@ -391,8 +390,8 @@ export function renderUserMemory(memory?: string | HierarchicalMemory): string {
   if (typeof memory === 'string') {
     const trimmed = memory.trim();
     if (trimmed.length === 0) return '';
-    const ctxFile = isStrliDistribution() ? 'STRLI.md' : 'GEMINI.md';
-    const globalDirLabel = isStrliDistribution() ? '~/.strli/' : '~/.gemini/';
+    const ctxFile = 'STRLI.md';
+    const globalDirLabel = '~/.strli/';
     return `
 # Contextual Instructions (${ctxFile})
 The following content is loaded from local and global configuration files.
@@ -712,7 +711,7 @@ function toolUsageRememberingFacts(
     ? `
   - **Private Project Memory** (\`${options.userProjectMemoryPath}\`): Personal-to-the-user, project-specific notes that must **NOT** be committed to the repo. Keep this file concise: it is the private index for this workspace. Store richer detail in sibling \`*.md\` files in the same folder and use \`MEMORY.md\` to point to them.`
     : '';
-  const ctxFile = isStrliDistribution() ? 'STRLI.md' : 'GEMINI.md';
+  const ctxFile = 'STRLI.md';
   return `
 - **Instruction and Memory Files:** You persist long-lived project context by editing markdown files directly with '${EDIT_TOOL_NAME}' or '${WRITE_FILE_TOOL_NAME}'. There is no \`save_memory\` tool. The current contents of all loaded \`${ctxFile}\` files and the private project \`MEMORY.md\` index are already in your context — do not re-read them before editing.
   - **Project Instructions** (\`./${ctxFile}\`): Team-shared architecture, conventions, workflows, and other repo guidance. **Committed to the repo and shared with the team.**

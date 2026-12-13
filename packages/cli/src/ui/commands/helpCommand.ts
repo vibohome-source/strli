@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { CommandKind, type SlashCommand } from './types.js';
 import { MessageType, type HistoryItemHelp } from '../types.js';
 import { getAntigravityInstallInfo } from '../utils/antigravityUtils.js';
@@ -12,9 +11,7 @@ import { getAntigravityInstallInfo } from '../utils/antigravityUtils.js';
 export const helpCommand: SlashCommand = {
   name: 'help',
   kind: CommandKind.BUILT_IN,
-  description: isStrliDistribution()
-    ? 'For help on Strli Agent'
-    : 'For help on gemini-cli',
+  description: 'For help on Strli Agent',
   autoExecute: true,
   action: async (context, args) => {
     const lowerArgs = args?.toLowerCase() || '';

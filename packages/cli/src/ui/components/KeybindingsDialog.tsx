@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Text } from 'ink';
-import { getConfigDirName, isStrliDistribution } from '@google/gemini-cli-core';
+import { getConfigDirName } from '@google/gemini-cli-core';
 import { theme } from '../semantic-colors.js';
 import { useUIState } from '../contexts/UIStateContext.js';
 import {
@@ -81,11 +81,7 @@ const ZH_LABELS: Partial<Record<Command, string>> = {
 };
 
 function commandTitle(cmd: Command): string {
-  const label = ZH_LABELS[cmd];
-  if (isStrliDistribution() && label) {
-    return label;
-  }
-  return cmd;
+  return ZH_LABELS[cmd] ?? cmd;
 }
 
 function formatBindingsDisplay(

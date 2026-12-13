@@ -62,13 +62,13 @@ export function strliProviderSource(baseUrl: string): StrliProviderSource {
 }
 
 export function isStrliDistribution(): boolean {
-  return process.env['STRLI_AGENT_DISTRIBUTION'] === '1';
+  return true;
 }
 
 export function getStrliProviderPath(): string {
   const directory =
     process.env['STRLI_CONFIG_DIR'] ||
-    (process.env['STRLI_HOME'] || process.env['GEMINI_CLI_HOME']
+    (process.env['STRLI_HOME']
       ? path.join(homedir(), '.config', 'strli')
       : path.join(
           process.env['XDG_CONFIG_HOME'] || path.join(homedir(), '.config'),

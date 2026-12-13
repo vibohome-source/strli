@@ -18,7 +18,6 @@ import {
   resolveToRealPath,
   normalizePath,
 } from '../utils/paths.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
 import { ProjectRegistry } from './projectRegistry.js';
 import { StorageMigration } from './storageMigration.js';
 
@@ -50,9 +49,6 @@ const LEGACY_AGENT_WHITELIST = [
  * deletes or modifies anything inside `~/.gemini`.
  */
 export function migrateLegacyGeminiDirIfNeeded(homeDir?: string): boolean {
-  if (!isStrliDistribution()) {
-    return false;
-  }
   const baseHome = homeDir ?? homedir();
   if (!baseHome) {
     return false;
@@ -125,9 +121,7 @@ export class Storage {
     if (!homeDir) {
       return path.join(os.tmpdir(), configDirName);
     }
-    if (isStrliDistribution()) {
-      migrateLegacyGeminiDirIfNeeded(homeDir);
-    }
+    migrateLegacyGeminiDirIfNeeded(homeDir);
     return path.join(homeDir, configDirName);
   }
 
@@ -201,9 +195,7 @@ export class Storage {
   }
 
   static getTrustedFoldersPath(): string {
-    const envPath =
-      process.env['STRLI_TRUSTED_FOLDERS_PATH'] ||
-      process.env['GEMINI_CLI_TRUSTED_FOLDERS_PATH'];
+    const envPath = process.env['STRLI_TRUSTED_FOLDERS_PATH'];
     if (envPath) {
       return envPath;
     }
@@ -247,24 +239,17 @@ export class Storage {
   }
 
   private static getSystemConfigDir(): string {
-    const isStrli = isStrliDistribution();
     if (os.platform() === 'darwin') {
-      return isStrli
-        ? '/Library/Application Support/StrliAgent'
-        : '/Library/Application Support/GeminiCli';
+      return '/Library/Application Support/StrliAgent';
     } else if (os.platform() === 'win32') {
-      return isStrli
-        ? 'C:\\ProgramData\\strli-agent'
-        : 'C:\\ProgramData\\gemini-cli';
+      return 'C:\\ProgramData\\strli-agent';
     } else {
-      return isStrli ? '/etc/strli-agent' : '/etc/gemini-cli';
+      return '/etc/strli-agent';
     }
   }
 
   static getSystemSettingsPath(): string {
-    const envPath =
-      process.env['STRLI_SYSTEM_SETTINGS_PATH'] ||
-      process.env['GEMINI_CLI_SYSTEM_SETTINGS_PATH'];
+    const envPath = process.env['STRLI_SYSTEM_SETTINGS_PATH'];
     if (envPath) {
       return envPath;
     }
@@ -558,15 +543,13 @@ export class Storage {
 
   getExtensionsConfigPath(): string {
     const extensionsDir = this.getExtensionsDir();
-    if (isStrliDistribution()) {
-      const strliExtPath = path.join(extensionsDir, 'strli-extension.json');
-      const legacyExtPath = path.join(extensionsDir, 'gemini-extension.json');
-      if (!fs.existsSync(strliExtPath) && fs.existsSync(legacyExtPath)) {
-        return legacyExtPath;
-      }
-      return strliExtPath;
+    const strliExtPath = path.join(extensionsDir, 'strli-extension.json');
+    // TODO(strli-followup): Keep legacy gemini-extension.json fallback until third-party extensions migrate.
+    const legacyExtPath = path.join(extensionsDir, 'gemini-extension.json');
+    if (!fs.existsSync(strliExtPath) && fs.existsSync(legacyExtPath)) {
+      return legacyExtPath;
     }
-    return path.join(extensionsDir, 'gemini-extension.json');
+    return strliExtPath;
   }
 
   getHistoryFilePath(): string {

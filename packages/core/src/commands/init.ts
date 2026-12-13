@@ -5,11 +5,9 @@
  */
 
 import type { CommandActionReturn } from './types.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
 
 export function performInit(doesGeminiMdExist: boolean): CommandActionReturn {
-  const isStrli = isStrliDistribution();
-  const contextFile = isStrli ? 'STRLI.md' : 'GEMINI.md';
+  const contextFile = 'STRLI.md';
 
   if (doesGeminiMdExist) {
     return {
@@ -19,9 +17,8 @@ export function performInit(doesGeminiMdExist: boolean): CommandActionReturn {
     };
   }
 
-  const intro = isStrli
-    ? 'You are Strli Agent, an interactive CLI coding assistant. Your task is to analyze the current directory and generate a comprehensive STRLI.md file to be used as instructional context for future interactions.'
-    : 'You are an AI agent that brings the power of Gemini directly into the terminal. Your task is to analyze the current directory and generate a comprehensive GEMINI.md file to be used as instructional context for future interactions.';
+  const intro =
+    'You are Strli Agent, an interactive CLI coding assistant. Your task is to analyze the current directory and generate a comprehensive STRLI.md file to be used as instructional context for future interactions.';
 
   return {
     type: 'submit_prompt',

@@ -20,7 +20,6 @@ import { disableSkill, enableSkill } from '../../utils/skillSettings.js';
 import {
   getAdminErrorMessage,
   getErrorMessage,
-  isStrliDistribution,
 } from '@google/gemini-cli-core';
 import {
   linkSkill,
@@ -368,9 +367,8 @@ import { parseSlashCommand } from '../../utils/commands.js';
 
 export const skillsCommand: SlashCommand = {
   name: 'skills',
-  description: isStrliDistribution()
-    ? 'List, enable, disable, or reload Strli Agent skills. Usage: /skills [list | disable <name> | enable <name> | reload]'
-    : 'List, enable, disable, or reload Gemini CLI agent skills. Usage: /skills [list | disable <name> | enable <name> | reload]',
+  description:
+    'List, enable, disable, or reload Strli Agent skills. Usage: /skills [list | disable <name> | enable <name> | reload]',
   kind: CommandKind.BUILT_IN,
   autoExecute: false,
   subCommands: [

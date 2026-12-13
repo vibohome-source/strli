@@ -5,7 +5,6 @@
  */
 
 import type { CommandModule } from 'yargs';
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { installCommand } from './extensions/install.js';
 import { uninstallCommand } from './extensions/uninstall.js';
 import { listCommand } from './extensions/list.js';
@@ -22,9 +21,7 @@ import { defer } from '../deferred.js';
 export const extensionsCommand: CommandModule = {
   command: 'extensions <command>',
   aliases: ['extension'],
-  describe: isStrliDistribution()
-    ? 'Manage Strli Agent extensions.'
-    : 'Manage Gemini CLI extensions.',
+  describe: 'Manage Strli Agent extensions.',
   builder: (yargs) =>
     yargs
       .middleware((argv) => {

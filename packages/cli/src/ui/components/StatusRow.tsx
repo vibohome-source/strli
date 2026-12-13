@@ -7,7 +7,6 @@
 import React, { useCallback, useRef, useState, useEffect } from 'react';
 import { Box, Text, ResizeObserver, type DOMElement } from 'ink';
 import {
-  isStrliDistribution,
   isUserVisibleHook,
   type ThoughtSummary,
 } from '@google/gemini-cli-core';
@@ -243,9 +242,7 @@ export const StatusRow: React.FC<StatusRowProps> = React.memo(
         !hasPendingActionRequired &&
         inputState.buffer.text.length === 0
       ) {
-        return showUiDetails || isStrliDistribution()
-          ? '? for shortcuts'
-          : 'press tab twice for more';
+        return '? for shortcuts';
       }
 
       return undefined;

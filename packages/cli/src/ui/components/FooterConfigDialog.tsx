@@ -7,7 +7,6 @@
 import type React from 'react';
 import { useCallback, useMemo, useReducer, useState } from 'react';
 import { Box, Text } from 'ink';
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { theme } from '../semantic-colors.js';
 import { useSettingsStore } from '../contexts/SettingsContext.js';
 import { useUIState } from '../contexts/UIStateContext.js';
@@ -238,11 +237,11 @@ export const FooterConfigDialog: React.FC<FooterConfigDialogProps> = ({
       'git-branch': <Text color={getColor('git-branch', itemColor)}>main</Text>,
       sandbox: <Text color={getColor('sandbox', 'green')}>docker</Text>,
       'model-name': (
-        <Text color={getColor('model-name', itemColor)}>gemini-2.5-pro</Text>
+        <Text color={getColor('model-name', itemColor)}>nemotron-3-ultra</Text>
       ),
       'context-used': (
         <Text color={getColor('context-used', itemColor)}>
-          {isStrliDistribution() ? '27.8k/131k (21%)' : '85% used'}
+          27.8k/131k (21%)
         </Text>
       ),
       quota: <Text color={getColor('quota', itemColor)}>42% used</Text>,

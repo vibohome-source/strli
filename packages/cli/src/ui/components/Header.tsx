@@ -7,13 +7,9 @@
 import type React from 'react';
 import { Box, Text } from 'ink';
 import Gradient from 'ink-gradient';
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { ThemedGradient } from './ThemedGradient.js';
 import { theme } from '../semantic-colors.js';
 import {
-  shortAsciiLogo,
-  longAsciiLogo,
-  tinyAsciiLogo,
   strliShortAsciiLogo,
   strliLongAsciiLogo,
   strliTinyAsciiLogo,
@@ -35,10 +31,9 @@ export const Header: React.FC<HeaderProps> = ({
   nightly,
 }) => {
   const { columns: terminalWidth } = useTerminalSize();
-  const isStrli = isStrliDistribution();
-  const longLogo = isStrli ? strliLongAsciiLogo : longAsciiLogo;
-  const shortLogo = isStrli ? strliShortAsciiLogo : shortAsciiLogo;
-  const tinyLogo = isStrli ? strliTinyAsciiLogo : tinyAsciiLogo;
+  const longLogo = strliLongAsciiLogo;
+  const shortLogo = strliShortAsciiLogo;
+  const tinyLogo = strliTinyAsciiLogo;
 
   let displayTitle;
   const widthOfLongLogo = getAsciiArtWidth(longLogo);
@@ -56,7 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   const artWidth = getAsciiArtWidth(displayTitle);
   const title = useSnowfall(displayTitle);
-  const useStrliGradient = isStrli && theme.ui.gradient?.length !== 0;
+  const useStrliGradient = theme.ui.gradient?.length !== 0;
 
   return (
     <Box

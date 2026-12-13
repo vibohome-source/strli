@@ -6,10 +6,8 @@
 
 import type React from 'react';
 import { Box, Text } from 'ink';
-import { isStrliDistribution } from '@google/gemini-cli-core';
 import { theme } from '../semantic-colors.js';
 import { type SlashCommand, CommandKind } from '../commands/types.js';
-import { KEYBOARD_SHORTCUTS_URL } from '../constants.js';
 import { sanitizeForDisplay } from '../utils/textUtils.js';
 import { formatCommand } from '../key/keybindingUtils.js';
 import { Command } from '../key/keyBindings.js';
@@ -196,30 +194,21 @@ export const Help: React.FC<Help> = ({ commands }) => {
       - Cycle through your prompt history
     </Text>
     <Box height={1} />
-    {isStrliDistribution() ? (
-      <Text color={theme.text.primary}>
-        按{' '}
-        <Text bold color={theme.text.accent}>
-          ?
-        </Text>{' '}
-        或执行{' '}
-        <Text bold color={theme.text.accent}>
-          /shortcuts
-        </Text>{' '}
-        查看完整快捷键，执行{' '}
-        <Text bold color={theme.text.accent}>
-          /keys
-        </Text>{' '}
-        自定义快捷键
-      </Text>
-    ) : (
-      <Text color={theme.text.primary}>
-        For a full list of shortcuts, see{' '}
-        <Text bold color={theme.text.accent}>
-          {KEYBOARD_SHORTCUTS_URL}
-        </Text>
-      </Text>
-    )}
+    <Text color={theme.text.primary}>
+      按{' '}
+      <Text bold color={theme.text.accent}>
+        ?
+      </Text>{' '}
+      或执行{' '}
+      <Text bold color={theme.text.accent}>
+        /shortcuts
+      </Text>{' '}
+      查看完整快捷键，执行{' '}
+      <Text bold color={theme.text.accent}>
+        /keys
+      </Text>{' '}
+      自定义快捷键
+    </Text>
   </Box>
   );
 };

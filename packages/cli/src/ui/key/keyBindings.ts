@@ -9,11 +9,7 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { z } from 'zod';
 import { parse as parseIgnoringComments } from 'comment-json';
-import {
-  isNodeError,
-  isStrliDistribution,
-  Storage,
-} from '@google/gemini-cli-core';
+import { isNodeError, Storage } from '@google/gemini-cli-core';
 
 /**
  * Command enum for all available keyboard shortcuts
@@ -672,8 +668,8 @@ export const commandDescriptions: Readonly<Record<Command, string>> = {
     'Expand and collapse blocks of content when not in alternate buffer mode.',
   [Command.EXPAND_PASTE]:
     'Expand or collapse a paste placeholder when cursor is over placeholder.',
-  [Command.FOCUS_SHELL_INPUT]: 'Move focus from Gemini to the active shell.',
-  [Command.UNFOCUS_SHELL_INPUT]: 'Move focus from the shell back to Gemini.',
+  [Command.FOCUS_SHELL_INPUT]: 'Move focus from Strli Agent to the active shell.',
+  [Command.UNFOCUS_SHELL_INPUT]: 'Move focus from the shell back to Strli Agent.',
   [Command.CLEAR_SCREEN]: 'Clear the terminal screen and redraw the UI.',
   [Command.RESTART_APP]: 'Restart the application.',
   [Command.SUSPEND_APP]: 'Suspend the CLI and move it to the background.',
@@ -690,9 +686,9 @@ export const commandDescriptions: Readonly<Record<Command, string>> = {
   [Command.TOGGLE_BACKGROUND_SHELL_LIST]: 'Toggle background shell list.',
   [Command.KILL_BACKGROUND_SHELL]: 'Kill the active background shell.',
   [Command.UNFOCUS_BACKGROUND_SHELL]:
-    'Move focus from background shell to Gemini.',
+    'Move focus from background shell to Strli Agent.',
   [Command.UNFOCUS_BACKGROUND_SHELL_LIST]:
-    'Move focus from background shell list to Gemini.',
+    'Move focus from background shell list to Strli Agent.',
   [Command.SHOW_BACKGROUND_SHELL_UNFOCUS_WARNING]:
     'Show warning when trying to move focus away from background shell.',
 
@@ -757,25 +753,23 @@ const keybindingsSchema = z
  */
 export function getEffectiveDefaultKeyBindingConfig(): KeyBindingConfig {
   const config = new Map(defaultKeyBindingConfig);
-  if (isStrliDistribution()) {
-    config.set(Command.CYCLE_APPROVAL_MODE, [
-      new KeyBinding('tab'),
-      new KeyBinding('shift+tab'),
-    ]);
-    config.set(Command.FOCUS_SHELL_INPUT, [
-      new KeyBinding('f3'),
-      new KeyBinding('alt+t'),
-    ]);
-    config.set(Command.UNFOCUS_BACKGROUND_SHELL_LIST, [
-      new KeyBinding('f3'),
-      new KeyBinding('alt+t'),
-    ]);
-    config.set(Command.TOGGLE_BACKGROUND_SHELL, [new KeyBinding('alt+b')]);
-    config.set(Command.MOVE_WORD_LEFT, [
-      new KeyBinding('ctrl+left'),
-      new KeyBinding('alt+left'),
-    ]);
-  }
+  config.set(Command.CYCLE_APPROVAL_MODE, [
+    new KeyBinding('tab'),
+    new KeyBinding('shift+tab'),
+  ]);
+  config.set(Command.FOCUS_SHELL_INPUT, [
+    new KeyBinding('f3'),
+    new KeyBinding('alt+t'),
+  ]);
+  config.set(Command.UNFOCUS_BACKGROUND_SHELL_LIST, [
+    new KeyBinding('f3'),
+    new KeyBinding('alt+t'),
+  ]);
+  config.set(Command.TOGGLE_BACKGROUND_SHELL, [new KeyBinding('alt+b')]);
+  config.set(Command.MOVE_WORD_LEFT, [
+    new KeyBinding('ctrl+left'),
+    new KeyBinding('alt+left'),
+  ]);
   return config;
 }
 

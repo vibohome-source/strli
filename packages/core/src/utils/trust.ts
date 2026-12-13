@@ -48,15 +48,11 @@ export function getEnvTrustDecision(): boolean | undefined {
   const strliTrust = process.env['STRLI_TRUST_WORKSPACE'];
   if (
     strliTrust === 'false' ||
-    process.env['GEMINI_RESTRICTED_MODE'] === 'true' ||
-    process.env['GEMINI_CLI_TRUST_WORKSPACE'] === 'false'
+    process.env['GEMINI_RESTRICTED_MODE'] === 'true'
   ) {
     return false;
   }
-  if (
-    strliTrust === 'true' ||
-    process.env['GEMINI_CLI_TRUST_WORKSPACE'] === 'true'
-  ) {
+  if (strliTrust === 'true') {
     return true;
   }
   return undefined;

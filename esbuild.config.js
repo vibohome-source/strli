@@ -86,7 +86,7 @@ const commonAliases = {
   ),
 };
 
-const cliEntryName = process.env.STRLI_AGENT_VERSION ? 'strli' : 'gemini';
+const cliEntryName = 'strli';
 
 const cliConfig = {
   ...baseConfig,
@@ -176,7 +176,7 @@ Promise.allSettled([
 ]).then((results) => {
   const [cliResult, workerResult, a2aResult] = results;
   if (cliResult.status === 'rejected') {
-    console.error('gemini.js build failed:', cliResult.reason);
+    console.error('strli.js build failed:', cliResult.reason);
     process.exit(1);
   }
   if (workerResult.status === 'rejected') {

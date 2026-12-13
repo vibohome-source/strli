@@ -36,7 +36,6 @@ import {
 } from '../tools/tool-names.js';
 import type { HierarchicalMemory } from '../config/memory.js';
 import { DEFAULT_CONTEXT_FILENAME } from '../tools/memoryTool.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
 import type { ApprovalMode } from '../policy/types.js';
 
 // --- Options Structs ---
@@ -190,7 +189,7 @@ export function renderPreamble(options?: PreambleOptions): string {
   if (options.approvalMode === 'yoloPro') modeStr = 'YOLO Pro';
   if (options.approvalMode === 'autoEdit') modeStr = 'Auto-Edit';
 
-  const agentName = isStrliDistribution() ? 'Strli Agent' : 'Gemini CLI';
+  const agentName = 'Strli Agent';
   const base = options.interactive
     ? `You are ${agentName}, an interactive CLI agent specializing in software engineering tasks.`
     : `You are ${agentName}, an autonomous CLI agent specializing in software engineering tasks.`;
@@ -534,7 +533,7 @@ export function renderUserMemory(
     if (trimmed.length === 0) return '';
     const filenames = contextFilenames ?? [DEFAULT_CONTEXT_FILENAME];
     const formattedHeader = filenames.join(', ');
-    const globalDirLabel = isStrliDistribution() ? '~/.strli/' : '~/.gemini/';
+    const globalDirLabel = '~/.strli/';
     return `
 # Contextual Instructions (${formattedHeader})
 The following content is loaded from local and global configuration files.
@@ -868,7 +867,7 @@ function toolUsageRememberingFacts(
     ? `
   - **Global Personal Memory** (\`${options.globalMemoryPath}\`): Cross-project personal preferences and facts about the user that should follow them into every workspace (e.g. preferred testing framework across all projects, language preferences, coding-style defaults). Loaded automatically in every session. Keep entries concise and durable — never workspace-specific.`
     : '';
-  const ctxFile = isStrliDistribution() ? 'STRLI.md' : 'GEMINI.md';
+  const ctxFile = 'STRLI.md';
   const globalRoutingRule = options.globalMemoryPath
     ? `
   - When the user states a **cross-project personal preference** that should follow them into every workspace ("I always prefer X", "across all my projects", "my personal coding style is Y", "in general I like Z"), update the global personal memory file. Do **not** also write it into a \`${ctxFile}\` file or the private memory folder.`

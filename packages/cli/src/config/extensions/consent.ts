@@ -41,7 +41,7 @@ import { isUnresolvedLink } from './extensionContentSummary.js';
 import { ExtensionConsentDeclinedError } from './extensionConsentErrors.js';
 
 export const INSTALL_WARNING_MESSAGE = chalk.yellow(
-  'The extension you are about to install may have been created by a third-party developer and sourced from a public repository. Google does not vet, endorse, or guarantee the functionality or security of extensions. Please carefully inspect any extension and its source code before installing to understand the permissions it requires and the actions it may perform.',
+  'The extension you are about to install may have been created by a third-party developer and sourced from a public repository. Extensions are not vetted, endorsed, or guaranteed by Strli Agent. Please carefully inspect any extension and its source code before installing to understand the permissions it requires and the actions it may perform.',
 );
 
 export const LINK_WARNING_MESSAGE = chalk.yellow(
@@ -1014,11 +1014,11 @@ async function extensionConsentString(
   }
   if (sanitizedConfig.contextFileName) {
     output.push(
-      `This extension will append info to your gemini.md context using ${escapeListForDisplay(sanitizedConfig.contextFileName)}`,
+      `This extension will append info to your context using ${escapeListForDisplay(sanitizedConfig.contextFileName)}`,
     );
   } else if (contentSummary?.contextFiles) {
     output.push(
-      'This extension will append info to your gemini.md context using GEMINI.md',
+      'This extension will append info to your context using STRLI.md',
     );
   }
   if (contentSummary?.contextFiles) {
