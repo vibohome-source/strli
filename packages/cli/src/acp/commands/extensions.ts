@@ -68,10 +68,9 @@ export class ExploreExtensionsCommand implements Command {
     _context: CommandContext,
     _: string[],
   ): Promise<CommandExecutionResponse> {
-    const extensionsUrl = 'https://geminicli.com/extensions/';
     return {
       name: this.name,
-      data: `View or install available extensions at ${extensionsUrl}`,
+      data: 'No extension marketplace URL is configured.',
     };
   }
 }

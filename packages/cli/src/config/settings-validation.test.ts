@@ -501,7 +501,7 @@ describe('settings-validation', () => {
         expect(formatted).toContain('Expected: string, but received: object');
         expect(formatted).toContain('Please fix the configuration.');
         expect(formatted).toContain(
-          'https://geminicli.com/docs/reference/configuration/',
+          'Run /help or inspect docs/reference/configuration.md for valid settings.',
         );
       }
     });
@@ -541,7 +541,7 @@ describe('settings-validation', () => {
         const formatted = formatValidationError(result.error, 'test.json');
 
         expect(formatted).toContain(
-          'https://geminicli.com/docs/reference/configuration/',
+          'Run /help or inspect docs/reference/configuration.md for valid settings.',
         );
       }
     });
