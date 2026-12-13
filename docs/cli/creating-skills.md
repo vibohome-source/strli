@@ -15,7 +15,7 @@ Simply ask Strli Agent to create a skill for you:
 > "Create a new skill called 'code-reviewer' that analyzes local files for
 > common errors and style violations."
 
-Gemini will then:
+Strli Agent will then:
 
 1.  Generate a new directory for your skill (for example, `my-new-skill/`).
 2.  Create a `SKILL.md` file with the necessary YAML frontmatter (`name` and
@@ -100,9 +100,9 @@ Strli Agent automatically discovers skills in the `.strli/skills` directory.
 
 1.  Start a new session and ask a question that triggers the skill's
     description: "Can you review index.js"
-2.  Gemini identifies the request matches the `code-reviewer` description and
-    asks for permission to activate it.
-3.  Once you approve, Gemini executes the bundled script:
+2.  Strli Agent identifies the request matches the `code-reviewer` description
+    and asks for permission to activate it.
+3.  Once you approve, Strli Agent executes the bundled script:
     `node .strli/skills/code-reviewer/scripts/review.js index.js`
 
 To determine whether your skill has been correctly loaded, run the command:
@@ -152,8 +152,8 @@ The `SKILL.md` file uses YAML frontmatter for metadata.
 
 - **`name`**: A unique identifier for the skill. This should match the directory
   name.
-- **`description`**: **CRITICAL.** This is how Gemini decides when to use the
-  skill. Be specific about the tasks it handles and the keywords that should
+- **`description`**: **CRITICAL.** This is how Strli Agent decides when to use
+  the skill. Be specific about the tasks it handles and the keywords that should
   trigger it.
 
 ### Discovery tiers
@@ -168,8 +168,8 @@ of precedence (lowest to highest):
 
 ### Discovery aliases
 
-You can use `.agents/skills` as an alternative to `.strli/skills`. This alias
-is compatible with other AI agent tools following the
+You can use `.agents/skills` as an alternative to `.strli/skills`. This alias is
+compatible with other AI agent tools following the
 [Agent Skills](https://agentskills.io) standard.
 
 ## Advanced development

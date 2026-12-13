@@ -54,13 +54,13 @@ To start Plan Mode while using Strli Agent:
 Plan Mode lets you collaborate with Strli Agent to design a solution before
 Strli Agent takes action.
 
-1.  **Provide a goal:** Start by describing what you want to achieve. Strli Agent
-    will then enter Plan Mode (if it's not already) to research the task.
+1.  **Provide a goal:** Start by describing what you want to achieve. Strli
+    Agent will then enter Plan Mode (if it's not already) to research the task.
 2.  **Discuss and agree on strategy:** As Strli Agent analyzes your codebase, it
     will discuss its findings and proposed strategy with you to ensure
     alignment. It may ask you questions or present different implementation
-    options using [`ask_user`](../tools/ask-user.md). **Strli Agent will stop and
-    wait for your confirmation** before drafting the formal plan. You should
+    options using [`ask_user`](../tools/ask-user.md). **Strli Agent will stop
+    and wait for your confirmation** before drafting the formal plan. You should
     reach an informal agreement on the approach before proceeding.
 3.  **Review the plan:** Once you've agreed on the strategy, Strli Agent creates
     a detailed implementation plan as a Markdown file in your plans directory.
@@ -76,8 +76,8 @@ Strli Agent takes action.
       implementation immediately: **Yes, automatically accept edits** or **Yes,
       manually accept edits**.
     - **Iterate:** If the plan needs adjustments, provide feedback in the input
-      box or [edit the plan file directly](#collaborative-plan-editing). Gemini
-      CLI will refine the strategy and update the plan.
+      box or [edit the plan file directly](#collaborative-plan-editing). Strli
+      Agent will refine the strategy and update the plan.
     - **Cancel:** You can cancel your plan with `Esc`.
 
 For more complex or specialized planning tasks, you can
@@ -85,8 +85,8 @@ For more complex or specialized planning tasks, you can
 
 ### Collaborative plan editing
 
-You can collaborate with Strli Agent by making direct changes or leaving comments
-in the implementation plan. This is often faster and more precise than
+You can collaborate with Strli Agent by making direct changes or leaving
+comments in the implementation plan. This is often faster and more precise than
 describing complex changes in natural language.
 
 1.  **Open the plan:** Press `Ctrl+X` when Strli Agent presents a plan for
@@ -98,9 +98,9 @@ describing complex changes in natural language.
     - **Leave comments:** Add inline questions or feedback (for example, "Wait,
       shouldn't we use the existing `Logger` class here?").
 3.  **Save and close:** Save your changes and close the editor.
-4.  **Review and refine:** Strli Agent automatically detects the changes, reviews
-    your comments, and adjusts the implementation strategy. It then presents the
-    refined plan for your final approval.
+4.  **Review and refine:** Strli Agent automatically detects the changes,
+    reviews your comments, and adjusts the implementation strategy. It then
+    presents the refined plan for your final approval.
 
 ## How to exit Plan Mode
 
@@ -123,8 +123,8 @@ These are the only allowed tools:
   [`list_directory`](../tools/file-system.md#1-list_directory-readfolder),
   [`glob`](../tools/file-system.md#4-glob-findfiles)
 - **Search:** [`grep_search`](../tools/file-system.md#5-grep_search-searchtext),
-  [`google_web_search`](../tools/web-search.md),
-  [`web_fetch`](../tools/web-fetch.md) (requires explicit confirmation),
+  [`web_search`](../tools/web-search.md), [`web_fetch`](../tools/web-fetch.md)
+  (requires explicit confirmation),
   [`get_internal_docs`](../tools/internal-docs.md)
 - **Research Subagents:**
   [`codebase_investigator`](../core/subagents.md#codebase-investigator),
@@ -319,11 +319,11 @@ Hooks such as `BeforeTool` or `AfterTool` can be configured to intercept the
 > ensure the transition is initiated by the agent (for example, by asking "start
 > a plan for...").
 
-#### Example: Archive approved plans to GCS (`AfterTool`)
+#### Example: Archive approved plans (`AfterTool`)
 
 If your organizational policy requires a record of all execution plans, you can
-use an `AfterTool` hook to securely copy the plan artifact to Strli Cloud
-Storage whenever Strli Agent exits Plan Mode to start the implementation.
+use an `AfterTool` hook to copy the plan artifact to an audit directory whenever
+Strli Agent exits Plan Mode to start the implementation.
 
 **`.strli/hooks/archive-plan.sh`:**
 
@@ -339,8 +339,7 @@ if [ -f "$plan_path" ]; then
   # Generate a unique filename using a timestamp
   filename="$(date +%s)_$(basename "$plan_path")"
 
-  # Upload the plan to GCS in the background so it doesn't block the CLI
-  gcloud storage cp "$plan_path" "gs://my-audit-bucket/strli-plans/$filename" > /dev/null 2>&1 &
+  cp "$plan_path" "/var/log/strli-plans/$filename"
 fi
 
 # AfterTool hooks should generally allow the flow to continue
@@ -446,9 +445,9 @@ on the current phase of your task:
     switches to a high-speed **Flash** model. This provides a faster, more
     responsive experience during the implementation of the plan.
 
-If the high-reasoning model is unavailable or you don't have access to it,
-Strli Agent automatically and silently falls back to a faster model to ensure
-your workflow isn't interrupted.
+If the high-reasoning model is unavailable or you don't have access to it, Strli
+Agent automatically and silently falls back to a faster model to ensure your
+workflow isn't interrupted.
 
 This behavior is enabled by default to provide the best balance of quality and
 performance. You can disable this automatic switching in your settings:
@@ -503,7 +502,4 @@ scripts or CI/CD pipelines), Plan Mode optimizes for automated workflows:
 strli --approval-mode plan -p "Analyze telemetry and suggest improvements"
 ```
 
-[`plan.toml`]:
-  https://github.com/google-strli/strli-cli/blob/main/packages/core/src/policy/policies/plan.toml
-[Conductor]: https://github.com/strli-cli-extensions/conductor
-[open an issue]: https://github.com/google-strli/strli-cli/issues
+[`plan.toml`]: ../../packages/core/src/policy/policies/plan.toml

@@ -1,5 +1,5 @@
 {
-  "/docs/architecture": "/docs/cli/index",
+  "/docs/architecture": "/docs",
   "/docs/cli/commands": "/docs/reference/commands",
   "/docs/cli": "/docs",
   "/docs/cli/index": "/docs",
@@ -15,7 +15,6 @@
   "/docs/get-started/configuration-v1": "/docs/reference/configuration",
   "/docs/get-started/examples": "/docs/get-started/index",
   "/docs/index": "/docs",
-  "/docs/quota-and-pricing": "/docs/resources/quota-and-pricing",
   "/docs/tos-privacy": "/docs/resources/tos-privacy",
   "/docs/troubleshooting": "/docs/resources/troubleshooting"
 }

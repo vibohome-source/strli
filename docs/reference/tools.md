@@ -7,14 +7,14 @@ and search the web.
 
 ## How to use Strli Agent's tools
 
-Tools are generally invoked automatically by Strli Agent when it needs to perform
-an action. However, you can also trigger specific tools manually using shorthand
-syntax.
+Tools are generally invoked automatically by Strli Agent when it needs to
+perform an action. However, you can also trigger specific tools manually using
+shorthand syntax.
 
 ### Automatic execution and security
 
-When the model wants to use a tool, Strli Agent evaluates the request against its
-security policies.
+When the model wants to use a tool, Strli Agent evaluates the request against
+its security policies.
 
 - **User confirmation:** You must manually approve tools that modify files or
   execute shell commands (mutators). The CLI shows you a diff or the exact
@@ -116,9 +116,9 @@ each tool.
 
 ### Memory
 
-| Tool                                             | Kind    | Description                                                                          |
-| :----------------------------------------------- | :------ | :----------------------------------------------------------------------------------- |
-| [`activate_skill`](../tools/activate-skill.md)   | `Other` | Loads specialized procedural expertise from the `.strli/skills` directory.          |
+| Tool                                             | Kind    | Description                                                                           |
+| :----------------------------------------------- | :------ | :------------------------------------------------------------------------------------ |
+| [`activate_skill`](../tools/activate-skill.md)   | `Other` | Loads specialized procedural expertise from the `.strli/skills` directory.            |
 | [`get_internal_docs`](../tools/internal-docs.md) | `Think` | Accesses Strli Agent's own documentation for accurate answers about its capabilities. |
 
 ### Planning
@@ -148,10 +148,10 @@ each tool.
 
 ### Web
 
-| Tool                                          | Kind     | Description                                                                                                                                                                              |
-| :-------------------------------------------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`google_web_search`](../tools/web-search.md) | `Search` | Performs a Google Search to find up-to-date information.                                                                                                                                 |
-| [`web_fetch`](../tools/web-fetch.md)          | `Fetch`  | Retrieves and processes content from specific URLs. Outbound requests are validated against private and reserved IP ranges. In Plan Mode, this tool requires explicit user confirmation. |
+| Tool                                   | Kind     | Description                                                                                                                                                                              |
+| :------------------------------------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`web_search`](../tools/web-search.md) | `Search` | Searches the web using your configured backend to find up-to-date information.                                                                                                           |
+| [`web_fetch`](../tools/web-fetch.md)   | `Fetch`  | Retrieves and processes content from specific URLs. Outbound requests are validated against private and reserved IP ranges. In Plan Mode, this tool requires explicit user confirmation. |
 
 ### Tool argument keys
 
@@ -163,7 +163,7 @@ representation of each tool's arguments.
 | Tool                     | JSON argument keys                                                                                                                                                                                   |
 | :----------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `run_shell_command`      | `command`, `description`, `dir_path`, `is_background`                                                                                                                                                |
-| `glob`                   | `pattern`, `dir_path`, `case_sensitive`, `respect_git_ignore`, `respect_strli_ignore`                                                                                                               |
+| `glob`                   | `pattern`, `dir_path`, `case_sensitive`, `respect_git_ignore`, `respect_strli_ignore`                                                                                                                |
 | `grep_search`            | `pattern`, `dir_path`, `include_pattern`, `exclude_pattern`, `names_only`, `case_sensitive`, `fixed_strings`, `context`, `after`, `before`, `no_ignore`, `max_matches_per_file`, `total_max_matches` |
 | `list_directory`         | `dir_path`, `ignore`, `file_filtering_options`                                                                                                                                                       |
 | `read_file`              | `file_path`, `start_line`, `end_line`                                                                                                                                                                |
@@ -183,7 +183,7 @@ representation of each tool's arguments.
 | `tracker_add_dependency` | `taskId`, `dependencyId`                                                                                                                                                                             |
 | `tracker_visualize`      | _(none)_                                                                                                                                                                                             |
 | `update_topic`           | `title`, `summary`, `strategic_intent`                                                                                                                                                               |
-| `google_web_search`      | `query`                                                                                                                                                                                              |
+| `web_search`             | `query`                                                                                                                                                                                              |
 | `web_fetch`              | `prompt`                                                                                                                                                                                             |
 
 For example, to write a policy rule that blocks any `write_file` call targeting

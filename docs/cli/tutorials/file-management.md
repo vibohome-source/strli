@@ -57,7 +57,7 @@ You know there's a `UserProfile` component, but you don't know where it lives.
 `Find the file that defines the UserProfile component.`
 ```
 
-Gemini uses the `glob` or `list_directory` tools to search your project
+Strli Agent uses the `glob` or `list_directory` tools to search your project
 structure. It will return the specific path (for example,
 `src/components/UserProfile.tsx`), which you can then use with `@` in your next
 turn.
@@ -69,8 +69,8 @@ turn.
 
 ## How to modify code
 
-Once Strli Agent has context, you can direct it to make specific edits. The agent
-is capable of complex refactoring, not just simple text replacement.
+Once Strli Agent has context, you can direct it to make specific edits. The
+agent is capable of complex refactoring, not just simple text replacement.
 
 ```none
 `Update @src/components/UserProfile.tsx to show a loading spinner if the user data is null.`
@@ -117,7 +117,7 @@ Strli Agent uses the `run_shell_command` tool to execute your test runner (for
 example, `npm test` or `jest`). This ensures the changes didn't break existing
 functionality.
 
-## Advanced: Controlling what Gemini sees
+## Advanced: Controlling what Strli Agent sees
 
 By default, Strli Agent respects your `.gitignore` file. It won't read or search
 through `node_modules`, build artifacts, or other ignored paths.

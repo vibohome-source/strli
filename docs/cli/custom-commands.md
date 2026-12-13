@@ -43,8 +43,8 @@ Your command definition files must be written in the TOML format and use the
 
 ### Required fields
 
-- `prompt` (String): The prompt that will be sent to the Gemini model when the
-  command is executed. This can be a single-line or multi-line string.
+- `prompt` (String): The prompt that will be sent to the model when the command
+  is executed. This can be a single-line or multi-line string.
 
 ### Optional fields
 
@@ -298,9 +298,8 @@ New-Item -ItemType File -Force -Path "$env:USERPROFILE\.strli\commands\refactor\
 
 **2. Add the content to the file:**
 
-Open `~/.strli/commands/refactor/pure.toml` in your editor and add the
-following content. We are including the optional `description` for best
-practice.
+Open `~/.strli/commands/refactor/pure.toml` in your editor and add the following
+content. We are including the optional `description` for best practice.
 
 ```toml
 # In: ~/.strli/commands/refactor/pure.toml

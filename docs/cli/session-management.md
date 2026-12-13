@@ -99,8 +99,9 @@ Compatibility aliases:
 ## Parallel sessions with Git worktrees
 
 When working on multiple tasks at once, you can use
-[Git worktrees](./git-worktrees.md) to give each Gemini session its own copy of
-the codebase. This prevents changes in one session from colliding with another.
+[Git worktrees](./git-worktrees.md) to give each Strli Agent session its own
+copy of the codebase. This prevents changes in one session from colliding with
+another.
 
 ## Managing sessions
 

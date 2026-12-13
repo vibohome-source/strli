@@ -22,22 +22,18 @@ overridden by higher numbers):
 
 ## Settings files
 
-Strli Agent uses JSON settings files for persistent configuration. There are four
-locations for these files:
+Strli Agent uses JSON settings files for persistent configuration. There are
+four locations for these files:
 
 <!-- prettier-ignore -->
 > [!TIP]
 > JSON-aware editors can use autocomplete and validation by pointing to
 > the generated schema at `schemas/settings.schema.json` in this repository.
-> When working outside the repo, reference the hosted schema at
-> `https://raw.githubusercontent.com/google-strli/strli-cli/main/schemas/settings.schema.json`.
 
 - **System defaults file:**
-  - **Location:** `/etc/strli-cli/system-defaults.json` (Linux),
-    `C:\ProgramData\strli-cli\system-defaults.json` (Windows) or
-    `/Library/Application Support/GeminiCli/system-defaults.json` (macOS). The
-    path can be overridden using the `GEMINI_CLI_SYSTEM_DEFAULTS_PATH`
-    environment variable.
+  - **Location:** `/etc/strli-agent/system-defaults.json` (Linux),
+    `C:\ProgramData\strli-agent\system-defaults.json` (Windows) or
+    `/Library/Application Support/StrliAgent/system-defaults.json` (macOS).
   - **Scope:** Provides a base layer of system-wide default settings. These
     settings have the lowest precedence and are intended to be overridden by
     user, project, or system override settings.
@@ -50,10 +46,10 @@ locations for these files:
   - **Scope:** Applies only when running Strli Agent from that specific project.
     Project settings override user settings and system defaults.
 - **System settings file:**
-  - **Location:** `/etc/strli-cli/settings.json` (Linux),
-    `C:\ProgramData\strli-cli\settings.json` (Windows) or
-    `/Library/Application Support/GeminiCli/settings.json` (macOS). The path can
-    be overridden using the `GEMINI_CLI_SYSTEM_SETTINGS_PATH` environment
+  - **Location:** `/etc/strli-agent/settings.json` (Linux),
+    `C:\ProgramData\strli-agent\settings.json` (Windows) or
+    `/Library/Application Support/StrliAgent/settings.json` (macOS). The path
+    can be overridden using the `STRLI_SYSTEM_SETTINGS_PATH` environment
     variable.
   - **Scope:** Applies to all Strli Agent sessions on the system, for all users.
     System settings act as overrides, taking precedence over all other settings
@@ -75,14 +71,15 @@ evaluated before any `.env` file is loaded, so they can only reference variables
 from your shell environment. Additionally, each extension can have its own
 `.env` file in its directory, which will be loaded automatically.
 
-**Note for Enterprise Users:** For guidance on deploying and managing Strli Agent
-in a corporate environment, see the
+**Note for Enterprise Users:** For guidance on deploying and managing Strli
+Agent in a corporate environment, see the
 [Enterprise Configuration](../cli/enterprise.md) documentation.
 
 ### The `.strli` directory in your project
 
 In addition to a project settings file, a project's `.strli` directory can
-contain other project-specific files related to Strli Agent's operation, such as:
+contain other project-specific files related to Strli Agent's operation, such
+as:
 
 - [Custom sandbox profiles](#sandboxing) (for example,
   `.strli/sandbox-macos-custom.sb`, `.strli/sandbox.Dockerfile`).
@@ -135,8 +132,8 @@ their corresponding top-level category object in your `settings.json` file.
 
   - **Description:** The default approval mode for tool execution. 'default'
     prompts for approval, 'auto_edit' auto-approves edit tools, and 'plan' is
-    read-only mode. YOLO mode (auto-approve all actions) can only be enabled via
-    command line (--yolo or --approval-mode=yolo).
+    read-only mode. YOLO and YOLO Pro modes can only be enabled via command line
+    (--yolo, --yolopro, or --approval-mode).
   - **Default:** `"default"`
   - **Values:** `"default"`, `"auto_edit"`, `"plan"`
 
@@ -296,8 +293,8 @@ their corresponding top-level category object in your `settings.json` file.
 
 - **`ui.showStatusInTitle`** (boolean):
 
-  - **Description:** Show Strli Agent model thoughts in the terminal window title
-    during the working phase
+  - **Description:** Show Strli Agent model thoughts in the terminal window
+    title during the working phase
   - **Default:** `false`
 
 - **`ui.dynamicWindowTitle`** (boolean):
@@ -490,18 +487,6 @@ their corresponding top-level category object in your `settings.json` file.
   - **Default:** `false`
   - **Requires restart:** Yes
 
-#### `ide`
-
-- **`ide.enabled`** (boolean):
-
-  - **Description:** Enable IDE integration mode.
-  - **Default:** `false`
-  - **Requires restart:** Yes
-
-- **`ide.hasSeenNudge`** (boolean):
-  - **Description:** Whether the user has seen the IDE integration nudge.
-  - **Default:** `false`
-
 #### `privacy`
 
 - **`privacy.usageStatisticsEnabled`** (boolean):
@@ -509,36 +494,11 @@ their corresponding top-level category object in your `settings.json` file.
   - **Default:** `true`
   - **Requires restart:** Yes
 
-#### `billing`
-
-- **`billing.overageStrategy`** (enum):
-
-  - **Description:** How to handle quota exhaustion when AI credits are
-    available. 'ask' prompts each time, 'always' automatically uses credits,
-    'never' disables credit usage.
-  - **Default:** `"ask"`
-  - **Values:** `"ask"`, `"always"`, `"never"`
-
-- **`billing.vertexAi.requestType`** (enum):
-
-  - **Description:** Sets the X-Vertex-AI-LLM-Request-Type header for Strli Cloud
-    requests.
-  - **Default:** `undefined`
-  - **Values:** `"dedicated"`, `"shared"`
-  - **Requires restart:** Yes
-
-- **`billing.vertexAi.sharedRequestType`** (enum):
-  - **Description:** Sets the X-Vertex-AI-LLM-Shared-Request-Type header for
-    Strli Cloud requests.
-  - **Default:** `undefined`
-  - **Values:** `"priority"`, `"flex"`
-  - **Requires restart:** Yes
-
 #### `model`
 
 - **`model.name`** (string):
 
-  - **Description:** The Gemini model to use for conversations.
+  - **Description:** The model to use for conversations.
   - **Default:** `undefined`
 
 - **`model.maxSessionTurns`** (number):
@@ -631,106 +591,106 @@ their corresponding top-level category object in your `settings.json` file.
           }
         }
       },
-      "strli-3-pro-preview": {
+      "gemini-3-pro-preview": {
         "extends": "chat-base-3",
         "modelConfig": {
-          "model": "strli-3-pro-preview"
+          "model": "gemini-3-pro-preview"
         }
       },
-      "strli-3-flash-preview": {
+      "gemini-3-flash-preview": {
         "extends": "chat-base-3",
         "modelConfig": {
-          "model": "strli-3-flash-preview"
+          "model": "gemini-3-flash-preview"
         }
       },
-      "strli-3.1-pro-preview": {
+      "gemini-3.1-pro-preview": {
         "extends": "chat-base-3",
         "modelConfig": {
-          "model": "strli-3.1-pro-preview"
+          "model": "gemini-3.1-pro-preview"
         }
       },
-      "strli-3.1-pro-preview-customtools": {
+      "gemini-3.1-pro-preview-customtools": {
         "extends": "chat-base-3",
         "modelConfig": {
-          "model": "strli-3.1-pro-preview-customtools"
+          "model": "gemini-3.1-pro-preview-customtools"
         }
       },
-      "strli-3.1-flash-lite-preview": {
+      "gemini-3.1-flash-lite-preview": {
         "extends": "chat-base-3",
         "modelConfig": {
-          "model": "strli-3.1-flash-lite-preview"
+          "model": "gemini-3.1-flash-lite-preview"
         }
       },
-      "strli-2.5-pro": {
+      "gemini-2.5-pro": {
         "extends": "chat-base-2.5",
         "modelConfig": {
-          "model": "strli-2.5-pro"
+          "model": "gemini-2.5-pro"
         }
       },
-      "strli-2.5-flash": {
+      "gemini-2.5-flash": {
         "extends": "chat-base-2.5",
         "modelConfig": {
-          "model": "strli-2.5-flash"
+          "model": "gemini-2.5-flash"
         }
       },
-      "strli-2.5-flash-lite": {
+      "gemini-2.5-flash-lite": {
         "extends": "chat-base-2.5",
         "modelConfig": {
-          "model": "strli-2.5-flash-lite"
+          "model": "gemini-2.5-flash-lite"
         }
       },
-      "strli-3.1-flash-lite": {
+      "gemini-3.1-flash-lite": {
         "extends": "chat-base-3",
         "modelConfig": {
-          "model": "strli-3.1-flash-lite"
+          "model": "gemini-3.1-flash-lite"
         }
       },
-      "strli-3.5-flash-lite": {
+      "gemini-3.5-flash-lite": {
         "extends": "chat-base-3",
         "modelConfig": {
-          "model": "strli-3.5-flash-lite"
+          "model": "gemini-3.5-flash-lite"
         }
       },
-      "strli-3.5-flash": {
+      "gemini-3.5-flash": {
         "extends": "chat-base-3",
         "modelConfig": {
-          "model": "strli-3.5-flash"
+          "model": "gemini-3.5-flash"
         }
       },
-      "strli-3.8-flash": {
+      "gemini-3.8-flash": {
         "extends": "chat-base-3",
         "modelConfig": {
-          "model": "strli-3.8-flash"
+          "model": "gemini-3.8-flash"
         }
       },
-      "strli-local-4-31b-it": {
+      "gemma-4-31b-it": {
         "extends": "chat-base-3",
         "modelConfig": {
-          "model": "strli-local-4-31b-it"
+          "model": "gemma-4-31b-it"
         }
       },
-      "strli-local-4-26b-a4b-it": {
+      "gemma-4-26b-a4b-it": {
         "extends": "chat-base-3",
         "modelConfig": {
-          "model": "strli-local-4-26b-a4b-it"
+          "model": "gemma-4-26b-a4b-it"
         }
       },
-      "strli-2.5-flash-base": {
+      "gemini-2.5-flash-base": {
         "extends": "base",
         "modelConfig": {
-          "model": "strli-2.5-flash"
+          "model": "gemini-2.5-flash"
         }
       },
-      "strli-3-flash-base": {
+      "gemini-3-flash-base": {
         "extends": "base",
         "modelConfig": {
-          "model": "strli-3-flash-preview"
+          "model": "gemini-3-flash-preview"
         }
       },
-      "strli-3.5-flash-base": {
+      "gemini-3.5-flash-base": {
         "extends": "base",
         "modelConfig": {
-          "model": "strli-3.5-flash"
+          "model": "gemini-3.5-flash"
         }
       },
       "classifier": {
@@ -801,7 +761,7 @@ their corresponding top-level category object in your `settings.json` file.
         }
       },
       "web-search": {
-        "extends": "strli-3-flash-base",
+        "extends": "gemini-3-flash-base",
         "modelConfig": {
           "generateContentConfig": {
             "tools": [
@@ -813,7 +773,7 @@ their corresponding top-level category object in your `settings.json` file.
         }
       },
       "web-fetch": {
-        "extends": "strli-3-flash-base",
+        "extends": "gemini-3-flash-base",
         "modelConfig": {
           "generateContentConfig": {
             "tools": [
@@ -825,29 +785,29 @@ their corresponding top-level category object in your `settings.json` file.
         }
       },
       "web-fetch-fallback": {
-        "extends": "strli-3-flash-base",
+        "extends": "gemini-3-flash-base",
         "modelConfig": {}
       },
       "loop-detection": {
-        "extends": "strli-3-flash-base",
+        "extends": "gemini-3-flash-base",
         "modelConfig": {}
       },
       "loop-detection-double-check": {
         "extends": "base",
         "modelConfig": {
-          "model": "strli-3-pro-preview"
+          "model": "gemini-3-pro-preview"
         }
       },
       "llm-edit-fixer": {
-        "extends": "strli-3-flash-base",
+        "extends": "gemini-3-flash-base",
         "modelConfig": {}
       },
       "next-speaker-checker": {
-        "extends": "strli-3-flash-base",
+        "extends": "gemini-3-flash-base",
         "modelConfig": {}
       },
       "context-snapshotter": {
-        "extends": "strli-3-flash-base",
+        "extends": "gemini-3-flash-base",
         "modelConfig": {
           "generateContentConfig": {
             "thinkingConfig": {
@@ -861,42 +821,42 @@ their corresponding top-level category object in your `settings.json` file.
       },
       "chat-compression-3-pro": {
         "modelConfig": {
-          "model": "strli-3-pro-preview"
+          "model": "gemini-3-pro-preview"
         }
       },
       "chat-compression-3-flash": {
         "modelConfig": {
-          "model": "strli-3-flash-preview"
+          "model": "gemini-3-flash-preview"
         }
       },
       "chat-compression-3.1-flash-lite": {
         "modelConfig": {
-          "model": "strli-3.1-flash-lite"
+          "model": "gemini-3.1-flash-lite"
         }
       },
       "chat-compression-2.5-pro": {
         "modelConfig": {
-          "model": "strli-2.5-pro"
+          "model": "gemini-2.5-pro"
         }
       },
       "chat-compression-2.5-flash": {
         "modelConfig": {
-          "model": "strli-2.5-flash"
+          "model": "gemini-2.5-flash"
         }
       },
       "chat-compression-2.5-flash-lite": {
         "modelConfig": {
-          "model": "strli-2.5-flash-lite"
+          "model": "gemini-2.5-flash-lite"
         }
       },
       "chat-compression-default": {
         "modelConfig": {
-          "model": "strli-3-pro-preview"
+          "model": "gemini-3-pro-preview"
         }
       },
       "agent-history-provider-summarizer": {
         "modelConfig": {
-          "model": "strli-3-flash-preview"
+          "model": "gemini-3-flash-preview"
         }
       }
     }
@@ -929,9 +889,9 @@ their corresponding top-level category object in your `settings.json` file.
 
     ```json
     {
-      "strli-3.1-flash-lite": {
+      "gemini-3.1-flash-lite": {
         "tier": "flash-lite",
-        "family": "strli-3",
+        "family": "gemini-3",
         "isPreview": false,
         "isVisible": true,
         "features": {
@@ -939,9 +899,9 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": true
         }
       },
-      "strli-3.5-flash-lite": {
+      "gemini-3.5-flash-lite": {
         "tier": "flash-lite",
-        "family": "strli-3",
+        "family": "gemini-3",
         "isPreview": false,
         "isVisible": true,
         "features": {
@@ -949,9 +909,9 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": true
         }
       },
-      "strli-3.1-pro-preview": {
+      "gemini-3.1-pro-preview": {
         "tier": "pro",
-        "family": "strli-3",
+        "family": "gemini-3",
         "isPreview": true,
         "isVisible": true,
         "features": {
@@ -959,9 +919,9 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": true
         }
       },
-      "strli-3.1-pro-preview-customtools": {
+      "gemini-3.1-pro-preview-customtools": {
         "tier": "pro",
-        "family": "strli-3",
+        "family": "gemini-3",
         "isPreview": true,
         "isVisible": false,
         "features": {
@@ -969,9 +929,9 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": true
         }
       },
-      "strli-3-pro-preview": {
+      "gemini-3-pro-preview": {
         "tier": "pro",
-        "family": "strli-3",
+        "family": "gemini-3",
         "isPreview": true,
         "isVisible": true,
         "features": {
@@ -979,9 +939,9 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": true
         }
       },
-      "strli-3-flash-preview": {
+      "gemini-3-flash-preview": {
         "tier": "flash",
-        "family": "strli-3",
+        "family": "gemini-3",
         "isPreview": true,
         "isVisible": true,
         "features": {
@@ -989,9 +949,9 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": true
         }
       },
-      "strli-3.5-flash": {
+      "gemini-3.5-flash": {
         "tier": "flash",
-        "family": "strli-3",
+        "family": "gemini-3",
         "isPreview": false,
         "isVisible": true,
         "features": {
@@ -999,9 +959,9 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": true
         }
       },
-      "strli-3.8-flash": {
+      "gemini-3.8-flash": {
         "tier": "flash",
-        "family": "strli-3",
+        "family": "gemini-3",
         "isPreview": false,
         "isVisible": true,
         "features": {
@@ -1009,9 +969,9 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": true
         }
       },
-      "strli-2.5-pro": {
+      "gemini-2.5-pro": {
         "tier": "pro",
-        "family": "strli-2.5",
+        "family": "gemini-2.5",
         "isPreview": false,
         "isVisible": true,
         "features": {
@@ -1019,9 +979,9 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": false
         }
       },
-      "strli-2.5-flash": {
+      "gemini-2.5-flash": {
         "tier": "flash",
-        "family": "strli-2.5",
+        "family": "gemini-2.5",
         "isPreview": false,
         "isVisible": true,
         "features": {
@@ -1029,9 +989,9 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": false
         }
       },
-      "strli-2.5-flash-lite": {
+      "gemini-2.5-flash-lite": {
         "tier": "flash-lite",
-        "family": "strli-2.5",
+        "family": "gemini-2.5",
         "isPreview": false,
         "isVisible": true,
         "features": {
@@ -1039,10 +999,10 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": false
         }
       },
-      "strli-local-4-31b-it": {
-        "displayName": "strli-local-4-31b-it",
+      "gemma-4-31b-it": {
+        "displayName": "gemma-4-31b-it",
         "tier": "custom",
-        "family": "strli-local-4",
+        "family": "gemma-4",
         "isPreview": false,
         "isVisible": true,
         "features": {
@@ -1050,10 +1010,10 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": false
         }
       },
-      "strli-local-4-26b-a4b-it": {
-        "displayName": "strli-local-4-26b-a4b-it",
+      "gemma-4-26b-a4b-it": {
+        "displayName": "gemma-4-26b-a4b-it",
         "tier": "custom",
-        "family": "strli-local-4",
+        "family": "gemma-4",
         "isPreview": false,
         "isVisible": true,
         "features": {
@@ -1098,15 +1058,15 @@ their corresponding top-level category object in your `settings.json` file.
           "multimodalToolUse": false
         }
       },
-      "auto-strli-3": {
+      "auto-gemini-3": {
         "tier": "auto",
-        "family": "strli-3",
+        "family": "gemini-3",
         "isPreview": true,
         "isVisible": false
       },
-      "auto-strli-2.5": {
+      "auto-gemini-2.5": {
         "tier": "auto",
-        "family": "strli-2.5",
+        "family": "gemini-2.5",
         "isPreview": false,
         "isVisible": false
       }
@@ -1123,232 +1083,232 @@ their corresponding top-level category object in your `settings.json` file.
 
     ```json
     {
-      "strli-local-4-31b-it": {
-        "default": "strli-local-4-31b-it"
+      "gemma-4-31b-it": {
+        "default": "gemma-4-31b-it"
       },
-      "strli-local-4-26b-a4b-it": {
-        "default": "strli-local-4-26b-a4b-it"
+      "gemma-4-26b-a4b-it": {
+        "default": "gemma-4-26b-a4b-it"
       },
-      "strli-3.1-pro-preview": {
-        "default": "strli-3.1-pro-preview",
+      "gemini-3.1-pro-preview": {
+        "default": "gemini-3.1-pro-preview",
         "contexts": [
           {
             "condition": {
               "hasAccessToPreview": false
             },
-            "target": "strli-2.5-pro"
+            "target": "gemini-2.5-pro"
           },
           {
             "condition": {
               "useCustomTools": true
             },
-            "target": "strli-3.1-pro-preview-customtools"
+            "target": "gemini-3.1-pro-preview-customtools"
           }
         ]
       },
-      "strli-3.1-pro-preview-customtools": {
-        "default": "strli-3.1-pro-preview-customtools",
+      "gemini-3.1-pro-preview-customtools": {
+        "default": "gemini-3.1-pro-preview-customtools",
         "contexts": [
           {
             "condition": {
               "hasAccessToPreview": false
             },
-            "target": "strli-2.5-pro"
+            "target": "gemini-2.5-pro"
           }
         ]
       },
-      "strli-3-flash-preview": {
-        "default": "strli-3-flash-preview",
+      "gemini-3-flash-preview": {
+        "default": "gemini-3-flash-preview",
         "contexts": [
           {
             "condition": {
               "hasAccessToPreview": false,
               "useLatestFlash": true
             },
-            "target": "strli-3.8-flash"
+            "target": "gemini-3.8-flash"
           },
           {
             "condition": {
               "hasAccessToPreview": false,
               "useLatestFlash": false
             },
-            "target": "strli-3.5-flash"
+            "target": "gemini-3.5-flash"
           }
         ]
       },
-      "strli-3.5-flash": {
-        "default": "strli-3.5-flash",
+      "gemini-3.5-flash": {
+        "default": "gemini-3.5-flash",
         "contexts": [
           {
             "condition": {
               "useLatestFlash": true
             },
-            "target": "strli-3.8-flash"
+            "target": "gemini-3.8-flash"
           }
         ]
       },
-      "strli-3.8-flash": {
-        "default": "strli-3.8-flash",
+      "gemini-3.8-flash": {
+        "default": "gemini-3.8-flash",
         "contexts": [
           {
             "condition": {
               "useLatestFlash": false
             },
-            "target": "strli-3.5-flash"
+            "target": "gemini-3.5-flash"
           }
         ]
       },
-      "strli-2.5-flash": {
-        "default": "strli-2.5-flash"
+      "gemini-2.5-flash": {
+        "default": "gemini-2.5-flash"
       },
-      "strli-3-pro-preview": {
-        "default": "strli-3-pro-preview",
+      "gemini-3-pro-preview": {
+        "default": "gemini-3-pro-preview",
         "contexts": [
           {
             "condition": {
               "hasAccessToPreview": false
             },
-            "target": "strli-2.5-pro"
+            "target": "gemini-2.5-pro"
           },
           {
             "condition": {
               "useGemini3_1": true,
               "useCustomTools": true
             },
-            "target": "strli-3.1-pro-preview-customtools"
+            "target": "gemini-3.1-pro-preview-customtools"
           },
           {
             "condition": {
               "useGemini3_1": true
             },
-            "target": "strli-3.1-pro-preview"
+            "target": "gemini-3.1-pro-preview"
           }
         ]
       },
       "auto": {
-        "default": "strli-3-pro-preview",
+        "default": "gemini-3-pro-preview",
         "contexts": [
           {
             "condition": {
               "hasAccessToPreview": false
             },
-            "target": "strli-2.5-pro"
+            "target": "gemini-2.5-pro"
           },
           {
             "condition": {
               "useGemini3_1": true,
               "useCustomTools": true
             },
-            "target": "strli-3.1-pro-preview-customtools"
+            "target": "gemini-3.1-pro-preview-customtools"
           },
           {
             "condition": {
               "useGemini3_1": true
             },
-            "target": "strli-3.1-pro-preview"
+            "target": "gemini-3.1-pro-preview"
           }
         ]
       },
       "pro": {
-        "default": "strli-3-pro-preview",
+        "default": "gemini-3-pro-preview",
         "contexts": [
           {
             "condition": {
               "hasAccessToPreview": false
             },
-            "target": "strli-2.5-pro"
+            "target": "gemini-2.5-pro"
           },
           {
             "condition": {
               "useGemini3_1": true,
               "useCustomTools": true
             },
-            "target": "strli-3.1-pro-preview-customtools"
+            "target": "gemini-3.1-pro-preview-customtools"
           },
           {
             "condition": {
               "useGemini3_1": true
             },
-            "target": "strli-3.1-pro-preview"
+            "target": "gemini-3.1-pro-preview"
           }
         ]
       },
-      "strli-3.1-flash-lite": {
-        "default": "strli-3.1-flash-lite",
+      "gemini-3.1-flash-lite": {
+        "default": "gemini-3.1-flash-lite",
         "contexts": [
           {
             "condition": {
               "useLatestFlashLite": true
             },
-            "target": "strli-3.5-flash-lite"
+            "target": "gemini-3.5-flash-lite"
           }
         ]
       },
-      "strli-3.5-flash-lite": {
-        "default": "strli-3.5-flash-lite",
+      "gemini-3.5-flash-lite": {
+        "default": "gemini-3.5-flash-lite",
         "contexts": [
           {
             "condition": {
               "useLatestFlashLite": false
             },
-            "target": "strli-3.1-flash-lite"
+            "target": "gemini-3.1-flash-lite"
           }
         ]
       },
       "flash": {
-        "default": "strli-3-flash-preview",
+        "default": "gemini-3-flash-preview",
         "contexts": [
           {
             "condition": {
               "useLatestFlash": true
             },
-            "target": "strli-3.8-flash"
+            "target": "gemini-3.8-flash"
           },
           {
             "condition": {
               "hasAccessToPreview": false
             },
-            "target": "strli-3.5-flash"
+            "target": "gemini-3.5-flash"
           }
         ]
       },
       "flash-lite": {
-        "default": "strli-3.1-flash-lite",
+        "default": "gemini-3.1-flash-lite",
         "contexts": [
           {
             "condition": {
               "useLatestFlashLite": true
             },
-            "target": "strli-3.5-flash-lite"
+            "target": "gemini-3.5-flash-lite"
           }
         ]
       },
-      "auto-strli-3": {
-        "default": "strli-3-pro-preview",
+      "auto-gemini-3": {
+        "default": "gemini-3-pro-preview",
         "contexts": [
           {
             "condition": {
               "hasAccessToPreview": false
             },
-            "target": "strli-2.5-pro"
+            "target": "gemini-2.5-pro"
           },
           {
             "condition": {
               "useGemini3_1": true,
               "useCustomTools": true
             },
-            "target": "strli-3.1-pro-preview-customtools"
+            "target": "gemini-3.1-pro-preview-customtools"
           },
           {
             "condition": {
               "useGemini3_1": true
             },
-            "target": "strli-3.1-pro-preview"
+            "target": "gemini-3.1-pro-preview"
           }
         ]
       },
-      "auto-strli-2.5": {
-        "default": "strli-2.5-pro"
+      "auto-gemini-2.5": {
+        "default": "gemini-2.5-pro"
       }
     }
     ```
@@ -1364,55 +1324,55 @@ their corresponding top-level category object in your `settings.json` file.
     ```json
     {
       "flash": {
-        "default": "strli-3-flash-preview",
+        "default": "gemini-3-flash-preview",
         "contexts": [
           {
             "condition": {
               "useLatestFlash": true
             },
-            "target": "strli-3.8-flash"
+            "target": "gemini-3.8-flash"
           },
           {
             "condition": {
               "hasAccessToPreview": false
             },
-            "target": "strli-3.5-flash"
+            "target": "gemini-3.5-flash"
           },
           {
             "condition": {
-              "requestedModels": ["strli-2.5-pro", "auto-strli-2.5"]
+              "requestedModels": ["gemini-2.5-pro", "auto-gemini-2.5"]
             },
-            "target": "strli-3.5-flash"
+            "target": "gemini-3.5-flash"
           }
         ]
       },
       "pro": {
-        "default": "strli-3-pro-preview",
+        "default": "gemini-3-pro-preview",
         "contexts": [
           {
             "condition": {
               "hasAccessToPreview": false
             },
-            "target": "strli-2.5-pro"
+            "target": "gemini-2.5-pro"
           },
           {
             "condition": {
-              "requestedModels": ["strli-2.5-pro", "auto-strli-2.5"]
+              "requestedModels": ["gemini-2.5-pro", "auto-gemini-2.5"]
             },
-            "target": "strli-2.5-pro"
+            "target": "gemini-2.5-pro"
           },
           {
             "condition": {
               "useGemini3_1": true,
               "useCustomTools": true
             },
-            "target": "strli-3.1-pro-preview-customtools"
+            "target": "gemini-3.1-pro-preview-customtools"
           },
           {
             "condition": {
               "useGemini3_1": true
             },
-            "target": "strli-3.1-pro-preview"
+            "target": "gemini-3.1-pro-preview"
           }
         ]
       }
@@ -1431,7 +1391,7 @@ their corresponding top-level category object in your `settings.json` file.
     {
       "preview": [
         {
-          "model": "strli-3-pro-preview",
+          "model": "gemini-3-pro-preview",
           "actions": {
             "terminal": "prompt",
             "transient": "prompt",
@@ -1446,7 +1406,7 @@ their corresponding top-level category object in your `settings.json` file.
           }
         },
         {
-          "model": "strli-3-flash-preview",
+          "model": "gemini-3-flash-preview",
           "isLastResort": true,
           "maxAttempts": 10,
           "actions": {
@@ -1465,7 +1425,7 @@ their corresponding top-level category object in your `settings.json` file.
       ],
       "auto-preview": [
         {
-          "model": "strli-3-pro-preview",
+          "model": "gemini-3-pro-preview",
           "maxAttempts": 3,
           "actions": {
             "terminal": "prompt",
@@ -1481,7 +1441,7 @@ their corresponding top-level category object in your `settings.json` file.
           }
         },
         {
-          "model": "strli-3-flash-preview",
+          "model": "gemini-3-flash-preview",
           "isLastResort": true,
           "maxAttempts": 10,
           "actions": {
@@ -1500,7 +1460,7 @@ their corresponding top-level category object in your `settings.json` file.
       ],
       "default": [
         {
-          "model": "strli-2.5-pro",
+          "model": "gemini-2.5-pro",
           "actions": {
             "terminal": "prompt",
             "transient": "prompt",
@@ -1515,7 +1475,7 @@ their corresponding top-level category object in your `settings.json` file.
           }
         },
         {
-          "model": "strli-3.5-flash",
+          "model": "gemini-3.5-flash",
           "isLastResort": true,
           "maxAttempts": 10,
           "actions": {
@@ -1534,7 +1494,7 @@ their corresponding top-level category object in your `settings.json` file.
       ],
       "auto-default": [
         {
-          "model": "strli-2.5-pro",
+          "model": "gemini-2.5-pro",
           "maxAttempts": 3,
           "actions": {
             "terminal": "prompt",
@@ -1550,7 +1510,7 @@ their corresponding top-level category object in your `settings.json` file.
           }
         },
         {
-          "model": "strli-3.5-flash",
+          "model": "gemini-3.5-flash",
           "isLastResort": true,
           "maxAttempts": 10,
           "actions": {
@@ -1569,7 +1529,7 @@ their corresponding top-level category object in your `settings.json` file.
       ],
       "lite": [
         {
-          "model": "strli-3.1-flash-lite",
+          "model": "gemini-3.1-flash-lite",
           "actions": {
             "terminal": "silent",
             "transient": "silent",
@@ -1584,7 +1544,7 @@ their corresponding top-level category object in your `settings.json` file.
           }
         },
         {
-          "model": "strli-3.5-flash",
+          "model": "gemini-3.5-flash",
           "actions": {
             "terminal": "silent",
             "transient": "silent",
@@ -1599,7 +1559,7 @@ their corresponding top-level category object in your `settings.json` file.
           }
         },
         {
-          "model": "strli-2.5-pro",
+          "model": "gemini-2.5-pro",
           "isLastResort": true,
           "actions": {
             "terminal": "silent",
@@ -1716,9 +1676,9 @@ their corresponding top-level category object in your `settings.json` file.
 
 - **`context.memoryBoundaryMarkers`** (array):
 
-  - **Description:** File or directory names that mark the boundary for
-    STRLI.md discovery. The upward traversal stops at the first directory
-    containing any of these markers. An empty array disables parent traversal.
+  - **Description:** File or directory names that mark the boundary for STRLI.md
+    discovery. The upward traversal stops at the first directory containing any
+    of these markers. An empty array disables parent traversal.
   - **Default:**
 
     ```json
@@ -1748,7 +1708,7 @@ their corresponding top-level category object in your `settings.json` file.
 
 - **`context.fileFiltering.respectGeminiIgnore`** (boolean):
 
-  - **Description:** Respect .strliignore files when searching.
+  - **Description:** Respect .geminiignore files when searching.
   - **Default:** `true`
   - **Requires restart:** Yes
 
@@ -1774,7 +1734,7 @@ their corresponding top-level category object in your `settings.json` file.
 
 - **`context.fileFiltering.customIgnoreFilePaths`** (array):
   - **Description:** Additional ignore file paths to respect. These files take
-    precedence over .strliignore and .gitignore. Files earlier in the array
+    precedence over .geminiignore and .gitignore. Files earlier in the array
     take precedence over files later in the array, e.g. the first file takes
     precedence over the second one.
   - **Default:** `[]`
@@ -2071,12 +2031,6 @@ their corresponding top-level category object in your `settings.json` file.
 
 #### `experimental`
 
-- **`experimental.strli-local`** (boolean):
-
-  - **Description:** Enable access to Strli Local Model 4 models via Gemini API.
-  - **Default:** `true`
-  - **Requires restart:** Yes
-
 - **`experimental.voiceMode`** (boolean):
 
   - **Description:** Enable experimental voice dictation and commands (/voice,
@@ -2091,11 +2045,10 @@ their corresponding top-level category object in your `settings.json` file.
 
 - **`experimental.voice.backend`** (enum):
 
-  - **Description:** The backend to use for voice transcription. Note: When
-    using the Gemini Live backend, voice recordings are sent to Strli Cloud for
-    transcription.
-  - **Default:** `"strli-live"`
-  - **Values:** `"strli-live"`, `"whisper"`
+  - **Description:** The backend to use for local voice transcription
+    (whisper.cpp).
+  - **Default:** `"whisper"`
+  - **Values:** `"whisper"`
 
 - **`experimental.voice.whisperModel`** (enum):
 
@@ -2164,7 +2117,7 @@ their corresponding top-level category object in your `settings.json` file.
 
   - **Description:** The URI (web URL or local file path) of the extension
     registry.
-  - **Default:** `"https://strlicli.com/extensions.json"`
+  - **Default:** `""`
   - **Requires restart:** Yes
 
 - **`experimental.extensionReloading`** (boolean):
@@ -2210,40 +2163,6 @@ their corresponding top-level category object in your `settings.json` file.
   - **Description:** Enable dynamic model configuration (definitions,
     resolutions, and chains) via settings.
   - **Default:** `false`
-  - **Requires restart:** Yes
-
-- **`experimental.strli-localModelRouter.enabled`** (boolean):
-
-  - **Description:** Enable the Strli Local Model Model Router (experimental). Requires a
-    local endpoint serving Strli Local Model via the Gemini API using LiteRT-LM shim.
-  - **Default:** `false`
-  - **Requires restart:** Yes
-
-- **`experimental.strli-localModelRouter.autoStartServer`** (boolean):
-
-  - **Description:** Automatically start the LiteRT-LM server when Strli Agent
-    starts and the Strli Local Model router is enabled.
-  - **Default:** `false`
-  - **Requires restart:** Yes
-
-- **`experimental.strli-localModelRouter.binaryPath`** (string):
-
-  - **Description:** Custom path to the LiteRT-LM binary. Leave empty to use the
-    default location (~/.strli/bin/litert/).
-  - **Default:** `""`
-  - **Requires restart:** Yes
-
-- **`experimental.strli-localModelRouter.classifier.host`** (string):
-
-  - **Description:** The host of the classifier.
-  - **Default:** `"http://localhost:9379"`
-  - **Requires restart:** Yes
-
-- **`experimental.strli-localModelRouter.classifier.model`** (string):
-
-  - **Description:** The model to use for the classifier. Only tested on
-    `strli-local3-1b-gpu-custom`.
-  - **Default:** `"strli-local3-1b-gpu-custom"`
   - **Requires restart:** Yes
 
 - **`experimental.stressTestProfile`** (boolean):
@@ -2665,97 +2584,38 @@ loading order is:
 
 **Environment variable exclusion:** Some environment variables (like `DEBUG` and
 `DEBUG_MODE`) are automatically excluded from being loaded from project `.env`
-files to prevent interference with strli-cli behavior. Variables from
+files to prevent interference with strli-agent behavior. Variables from
 `.strli/.env` files are never excluded. You can customize this behavior using
 the `advanced.excludedEnvVars` setting in your `settings.json` file.
 
 - **`STRLI_API_KEY`**:
-  - Your API key for the Gemini API.
-  - One of several available
-    [authentication methods](../get-started/authentication.mdx).
+  - API key for your configured Strli / OpenAI-compatible provider.
   - Set this in your shell profile (for example, `~/.bashrc`, `~/.zshrc`) or an
     `.env` file.
 - **`STRLI_MODEL`**:
-  - Specifies the default Gemini model to use.
-  - Overrides the hardcoded default
-  - Example: `export STRLI_MODEL="strli-3-flash-preview"` (Windows PowerShell:
-    `$env:STRLI_MODEL="strli-3-flash-preview"`)
-- **`GEMINI_CLI_TRUST_WORKSPACE`**:
+  - Specifies the default model to use.
+  - Overrides the configured provider default.
+- **`STRLI_TRUST_WORKSPACE`**:
   - If set to `"true"`, trusts the current workspace for the duration of the
     session, bypassing the folder trust check.
   - Useful for headless environments (for example, CI/CD pipelines).
-- **`GEMINI_CLI_TRUSTED_FOLDERS_PATH`**:
+- **`STRLI_TRUSTED_FOLDERS_PATH`**:
   - Overrides the default location for the `trustedFolders.json` file.
   - Useful if you want to store this configuration in a custom location instead
     of the default `~/.strli/`.
-- **`GEMINI_CLI_IDE_PID`**:
-  - Manually specifies the PID of the IDE process to use for integration. This
-    is useful when running Strli Agent in a standalone terminal while still
-    wanting to associate it with a specific IDE instance.
-  - Overrides the automatic IDE detection logic.
-- **`GEMINI_CLI_HOME`**:
+- **`STRLI_HOME`**:
   - Specifies the root directory for Strli Agent's user-level configuration and
     storage.
   - By default, this is the user's system home directory. The CLI will create a
     `.strli` folder inside this directory.
   - Useful for shared compute environments or keeping CLI state isolated.
-  - Example: `export GEMINI_CLI_HOME="/path/to/user/config"` (Windows
-    PowerShell: `$env:GEMINI_CLI_HOME="C:\path\to\user\config"`)
-- **`GEMINI_CLI_SURFACE`**:
+  - Example: `export STRLI_HOME="/path/to/user/config"` (Windows PowerShell:
+    `$env:STRLI_HOME="C:\path\to\user\config"`)
+- **`STRLI_SURFACE`**:
   - Specifies a custom label to include in the `User-Agent` header for API
     traffic reporting.
-  - This is useful for tracking specific internal tools or distribution
-    channels.
-  - Example: `export GEMINI_CLI_SURFACE="my-custom-tool"` (Windows PowerShell:
-    `$env:GEMINI_CLI_SURFACE="my-custom-tool"`)
-- **`STRLI_API_KEY`**:
-  - Your Strli Cloud API key.
-  - Required for using Strli Cloud in express mode.
-  - Ensure you have the necessary permissions.
-  - Example: `export STRLI_API_KEY="YOUR_STRLI_API_KEY"` (Windows PowerShell:
-    `$env:STRLI_API_KEY="YOUR_STRLI_API_KEY"`).
-- **`STRLI_CLOUD_PROJECT`**:
-  - Your Strli Cloud Project ID.
-  - Required for using Code Assist or Strli Cloud.
-  - If using Strli Cloud, ensure you have the necessary permissions in this
-    project.
-  - **Cloud Shell note:** When running in a Cloud Shell environment, this
-    variable defaults to a special project allocated for Cloud Shell users. If
-    you have `STRLI_CLOUD_PROJECT` set in your global environment in Cloud
-    Shell, it will be overridden by this default. To use a different project in
-    Cloud Shell, you must define `STRLI_CLOUD_PROJECT` in a `.env` file.
-  - Example: `export STRLI_CLOUD_PROJECT="YOUR_PROJECT_ID"` (Windows
-    PowerShell: `$env:STRLI_CLOUD_PROJECT="YOUR_PROJECT_ID"`).
-- **`STRLI_APPLICATION_CREDENTIALS`** (string):
-  - **Description:** The path to your Google Application Credentials JSON file.
-  - **Example:**
-    `export STRLI_APPLICATION_CREDENTIALS="/path/to/your/credentials.json"`
-    (Windows PowerShell:
-    `$env:STRLI_APPLICATION_CREDENTIALS="C:\path\to\your\credentials.json"`)
-- **`GOOGLE_GENAI_API_VERSION`**:
-  - Specifies the API version to use for Gemini API requests.
-  - When set, overrides the default API version used by the SDK.
-  - Example: `export GOOGLE_GENAI_API_VERSION="v1"` (Windows PowerShell:
-    `$env:GOOGLE_GENAI_API_VERSION="v1"`)
-- **`GOOGLE_GEMINI_BASE_URL`**:
-  - Overrides the default base URL for Gemini API requests (when using
-    `strli-api-key` authentication).
-  - Must be a valid URL. For security, it must use HTTPS unless pointing to
-    `localhost` (or `127.0.0.1` / `[::1]`).
-  - Example: `export GOOGLE_GEMINI_BASE_URL="https://my-proxy.com"` (Windows
-    PowerShell: `$env:GOOGLE_GEMINI_BASE_URL="https://my-proxy.com"`)
-- **`GOOGLE_VERTEX_BASE_URL`**:
-  - Overrides the default base URL for Strli Cloud API requests (when using
-    `vertex-ai` authentication).
-  - Must be a valid URL. For security, it must use HTTPS unless pointing to
-    `localhost` (or `127.0.0.1` / `[::1]`).
-  - Example: `export GOOGLE_VERTEX_BASE_URL="https://my-vertex-proxy.com"`
-    (Windows PowerShell:
-    `$env:GOOGLE_VERTEX_BASE_URL="https://my-vertex-proxy.com"`)
-- **`OTLP_STRLI_CLOUD_PROJECT`**:
-  - Your Strli Cloud Project ID for Telemetry in Strli Cloud
-  - Example: `export OTLP_STRLI_CLOUD_PROJECT="YOUR_PROJECT_ID"` (Windows
-    PowerShell: `$env:OTLP_STRLI_CLOUD_PROJECT="YOUR_PROJECT_ID"`).
+  - Example: `export STRLI_SURFACE="my-custom-tool"` (Windows PowerShell:
+    `$env:STRLI_SURFACE="my-custom-tool"`)
 - **`GEMINI_TELEMETRY_ENABLED`**:
   - Set to `true` or `1` to enable telemetry. Any other value is treated as
     disabling it.
@@ -2789,11 +2649,6 @@ the `advanced.excludedEnvVars` setting in your `settings.json` file.
   - Set to `true` or `1` to enable or disable using an external OTLP collector.
     Any other value is treated as disabling it.
   - Overrides the `telemetry.useCollector` setting.
-- **`STRLI_CLOUD_LOCATION`**:
-  - Your Strli Cloud Project Location (for example, us-central1).
-  - Required for using Strli Cloud in non-express mode.
-  - Example: `export STRLI_CLOUD_LOCATION="YOUR_PROJECT_LOCATION"` (Windows
-    PowerShell: `$env:STRLI_CLOUD_LOCATION="YOUR_PROJECT_LOCATION"`).
 - **`GEMINI_SANDBOX`**:
   - Alternative to the `sandbox` setting in `settings.json`.
   - Accepts `true`, `false`, `docker`, `podman`, or a custom command string.
@@ -2827,22 +2682,19 @@ the `advanced.excludedEnvVars` setting in your `settings.json` file.
   - Set to `true` or `1` to enable verbose debug logging, which can be helpful
     for troubleshooting.
   - **Note:** These variables are automatically excluded from project `.env`
-    files by default to prevent interference with strli-cli behavior. Use
-    `.strli/.env` files if you need to set these for strli-cli specifically.
+    files by default to prevent interference with strli-agent behavior. Use
+    `.strli/.env` files if you need to set these for strli-agent specifically.
 - **`NO_COLOR`**:
   - Set to any value to disable all color output in the CLI.
 - **`CLI_TITLE`**:
   - Set to a string to customize the title of the CLI.
-- **`CODE_ASSIST_ENDPOINT`**:
-  - Specifies the endpoint for the code assist server.
-  - This is useful for development and testing.
 
 ### Environment variable redaction
 
-To prevent accidental leakage of sensitive information, Strli Agent automatically
-redacts potential secrets from environment variables when executing tools (such
-as shell commands). This "best effort" redaction applies to variables inherited
-from the system or loaded from `.env` files.
+To prevent accidental leakage of sensitive information, Strli Agent
+automatically redacts potential secrets from environment variables when
+executing tools (such as shell commands). This "best effort" redaction applies
+to variables inherited from the system or loaded from `.env` files.
 
 **Default Redaction Rules:**
 
@@ -2942,7 +2794,7 @@ for that specific session.
     message.
   - Example: `strli --list-sessions`
 - **`--model <model_name>`** (**`-m <model_name>`**):
-  - Specifies the Gemini model to use for this session.
+  - Specifies the model to use for this session.
   - Example: `npm start -- --model strli-3-pro-preview`
 - **`--output-format <format>`**:
   - **Description:** Specifies the format of the CLI output for non-interactive
@@ -2985,7 +2837,7 @@ for that specific session.
 While not strictly configuration for the CLI's _behavior_, context files
 (defaulting to `STRLI.md` but configurable via the `context.fileName` setting)
 are crucial for configuring the _instructional context_ (also referred to as
-"memory") provided to the Gemini model. This powerful feature lets you give
+"memory") provided to the model. This powerful feature lets you give
 project-specific instructions, coding style guides, or any relevant background
 information to the AI, making its responses more tailored and accurate to your
 needs. The CLI includes UI elements, such as an indicator in the footer showing
@@ -2993,8 +2845,8 @@ the number of loaded context files, to keep you informed about the active
 context.
 
 - **Purpose:** These Markdown files contain instructions, guidelines, or context
-  that you want the Gemini model to be aware of during your interactions. The
-  system is designed to manage this instructional context hierarchically.
+  that you want the model to be aware of during your interactions. The system is
+  designed to manage this instructional context hierarchically.
 
 ### Example context file content (for example, `STRLI.md`)
 
@@ -3064,9 +2916,9 @@ conventions and context.
         component, module, or subsection of your project.
 - **Concatenation and UI indication:** The contents of all found context files
   are concatenated (with separators indicating their origin and path) and
-  provided as part of the system prompt to the Gemini model. The CLI footer
-  displays the count of loaded context files, giving you a quick visual cue
-  about the active instructional context.
+  provided as part of the system prompt to the model. The CLI footer displays
+  the count of loaded context files, giving you a quick visual cue about the
+  active instructional context.
 - **Importing content:** You can modularize your context files by importing
   other Markdown files using the `@path/to/file.md` syntax. For more details,
   see the [Memory Import Processor documentation](./memport.md).
@@ -3094,14 +2946,14 @@ Sandboxing is disabled by default, but you can enable it in a few ways:
 - Setting `GEMINI_SANDBOX` environment variable.
 - Sandbox is enabled when using `--yolo` or `--approval-mode=yolo` by default.
 
-By default, it uses a pre-built `strli-cli-sandbox` Docker image.
+By default, it uses a pre-built `strli-agent-sandbox` Docker image.
 
 For project-specific sandboxing needs, you can create a custom Dockerfile at
 `.strli/sandbox.Dockerfile` in your project's root directory. This Dockerfile
 can be based on the base sandbox image:
 
 ```dockerfile
-FROM strli-cli-sandbox
+FROM strli-agent-sandbox
 
 # Add your custom dependencies or configurations here.
 # Note: The base image runs as the non-root 'node' user.
@@ -3113,9 +2965,9 @@ FROM strli-cli-sandbox
 # COPY ./my-config /app/my-config
 ```
 
-When `.strli/sandbox.Dockerfile` exists, you can use `BUILD_SANDBOX`
-environment variable when running Strli Agent to automatically build the custom
-sandbox image:
+When `.strli/sandbox.Dockerfile` exists, you can use `BUILD_SANDBOX` environment
+variable when running Strli Agent to automatically build the custom sandbox
+image:
 
 ```bash
 BUILD_SANDBOX=1 strli -s
@@ -3127,18 +2979,18 @@ image separately and reference that image in your sandbox configuration.
 
 ## Usage statistics
 
-To help us improve Strli Agent, we collect anonymized usage statistics. This data
-helps us understand how the CLI is used, identify common issues, and prioritize
-new features.
+To help us improve Strli Agent, we collect anonymized usage statistics. This
+data helps us understand how the CLI is used, identify common issues, and
+prioritize new features.
 
 **What we collect:**
 
 - **Tool calls:** We log the names of the tools that are called, whether they
   succeed or fail, and how long they take to execute. We do not collect the
   arguments passed to the tools or any data returned by them.
-- **API requests:** We log the Gemini model used for each request, the duration
-  of the request, and whether it was successful. We do not collect the content
-  of the prompts or responses.
+- **API requests:** We log the model used for each request, the duration of the
+  request, and whether it was successful. We do not collect the content of the
+  prompts or responses.
 - **Session information:** We collect information about the configuration of the
   CLI, such as the enabled tools and the approval mode.
 
@@ -3147,7 +2999,7 @@ new features.
 - **Personally identifiable information (PII):** We do not collect any personal
   information, such as your name, email address, or API keys.
 - **Prompt and response content:** We do not log the content of your prompts or
-  the responses from the Gemini model.
+  the responses from the model.
 - **File content:** We do not log the content of any files that are read or
   written by the CLI.
 

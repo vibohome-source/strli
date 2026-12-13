@@ -98,10 +98,10 @@ character, while nested objects and array items aren't. To match only a
 top-level argument, start the pattern with `\x00`, for example
 `'\x00"command":"git '`.
 
-Patterns use [RE2 syntax](https://github.com/google/re2/wiki/Syntax). Strli Agent
-matches them in time proportional to the length of the arguments, so evaluation
-time stays predictable for large arguments. RE2 differs from JavaScript regular
-expressions in the following ways:
+Patterns use [RE2 syntax](https://github.com/google/re2/wiki/Syntax). Strli
+Agent matches them in time proportional to the length of the arguments, so
+evaluation time stays predictable for large arguments. RE2 differs from
+JavaScript regular expressions in the following ways:
 
 - Lookahead (`(?=...)`, `(?!...)`), lookbehind (`(?<=...)`, `(?<!...)`), and
   backreferences (`\1`) aren't supported.
@@ -160,10 +160,8 @@ There are three possible decisions a rule can enforce:
 ### Priority system and tiers
 
 > [!WARNING] The **Workspace** tier (project-level policies) is currently
-> non-functional. Defining policies in a workspace's `.strli/policies`
-> directory will not have any effect. See
-> [issue #18186](https://github.com/google-strli/strli-cli/issues/18186). Use
-> User or Admin policies instead.
+> non-functional. Defining policies in a workspace's `.strli/policies` directory
+> will not have any effect. Use User or Admin policies instead.
 
 The policy engine uses a sophisticated priority system to resolve conflicts when
 multiple rules match a single tool call. The core principle is simple: **the
@@ -174,7 +172,7 @@ has a designated number that forms the base of the final priority calculation.
 
 | Tier      | Base | Description                                                                                   |
 | :-------- | :--- | :-------------------------------------------------------------------------------------------- |
-| Default   | 1    | Built-in policies that ship with Strli Agent.                                                  |
+| Default   | 1    | Built-in policies that ship with Strli Agent.                                                 |
 | Extension | 2    | Policies defined in extensions.                                                               |
 | Workspace | 3    | **(Currently disabled)** Policies defined in the current workspace's configuration directory. |
 | User      | 4    | Custom policies defined by the user.                                                          |
@@ -259,11 +257,11 @@ User, and (if configured) Admin directories.
 
 ### Policy locations
 
-| Tier          | Type   | Location                                                 |
-| :------------ | :----- | :------------------------------------------------------- |
+| Tier          | Type   | Location                                                |
+| :------------ | :----- | :------------------------------------------------------ |
 | **User**      | Custom | `~/.strli/policies/*.toml`                              |
 | **Workspace** | Custom | **(Disabled)** `$WORKSPACE_ROOT/.strli/policies/*.toml` |
-| **Admin**     | System | _See below (OS specific)_                                |
+| **Admin**     | System | _See below (OS specific)_                               |
 
 #### System-wide policies (Admin)
 
@@ -275,11 +273,11 @@ locations or supplemental paths.
 
 These are the default paths the CLI searches for admin policies:
 
-| OS          | Policy Directory Path                             |
-| :---------- | :------------------------------------------------ |
-| **Linux**   | `/etc/strli-cli/policies`                        |
-| **macOS**   | `/Library/Application Support/GeminiCli/policies` |
-| **Windows** | `C:\ProgramData\strli-cli\policies`              |
+| OS          | Policy Directory Path                              |
+| :---------- | :------------------------------------------------- |
+| **Linux**   | `/etc/strli-agent/policies`                        |
+| **macOS**   | `/Library/Application Support/StrliAgent/policies` |
+| **Windows** | `C:\ProgramData\strli-agent\policies`              |
 
 ##### Supplemental Admin Policies
 
@@ -530,8 +528,8 @@ deny_message = "Deep codebase analysis is restricted for this session."
 
 ## Default policies
 
-Strli Agent ships with a set of default policies to provide a safe out-of-the-box
-experience.
+Strli Agent ships with a set of default policies to provide a safe
+out-of-the-box experience.
 
 - **Read-only tools** (like `read_file`, `glob`) are generally **allowed**.
 - **Agent delegation** defaults to **`ask_user`** to ensure remote agents can

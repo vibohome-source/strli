@@ -14,7 +14,7 @@ issues. They are captured automatically when you enable telemetry.
 
 ### View traces
 
-You can view traces using Genkit Developer UI, Jaeger, or Strli Cloud.
+You can view traces using Genkit Developer UI or Jaeger.
 
 #### Use Genkit
 
@@ -75,57 +75,6 @@ You can view traces in the Jaeger UI for local development.
     After running your command, open the Jaeger UI link in your browser to view
     the traces.
 
-#### Use Strli Cloud
-
-You can use an OpenTelemetry collector to forward telemetry data to Strli Cloud
-Trace for custom processing or routing.
-
-<!-- prettier-ignore -->
-> [!WARNING]
-> Ensure you complete the
-> [Strli Cloud telemetry prerequisites](./cli/telemetry.md#prerequisites)
-> (Project ID, authentication, IAM roles, and APIs) before using this method.
-
-1.  **Configure `.strli/settings.json`:**
-
-    ```json
-    {
-      "telemetry": {
-        "enabled": true,
-        "target": "gcp",
-        "useCollector": true
-      }
-    }
-    ```
-
-2.  **Start the telemetry collector:**
-
-    Run the following command to start a local OTel collector that forwards to
-    Strli Cloud:
-
-    ```bash
-    npm run telemetry -- --target=gcp
-    ```
-
-    The script outputs links to view traces, metrics, and logs in the Google
-    Cloud Console.
-
-    - **Collector logs:** `~/.strli/tmp/<projectHash>/otel/collector-gcp.log`
-
-3.  **Run Strli Agent:**
-
-    In a separate terminal, run your Strli Agent command:
-
-    ```bash
-    strli
-    ```
-
-4.  **View logs, metrics, and traces:**
-
-    After sending prompts, view your data in the Strli Cloud Console. See the
-    [telemetry documentation](./cli/telemetry.md#view-google-cloud-telemetry)
-    for links to Logs, Metrics, and Trace explorers.
-
 For more detailed information on telemetry, see the
 [telemetry documentation](./cli/telemetry.md).
 
@@ -146,7 +95,7 @@ await runInDevTraceSpan(
   {
     operation: StrliCliOperation.ToolCall,
     attributes: {
-      [GEN_AI_AGENT_NAME]: 'strli-cli',
+      [GEN_AI_AGENT_NAME]: 'strli-agent',
     },
   },
   async ({ metadata }) => {

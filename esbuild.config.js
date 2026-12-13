@@ -102,9 +102,13 @@ const cliConfig = {
     'process.env.CLI_VERSION': JSON.stringify(
       process.env.STRLI_AGENT_VERSION || pkg.version,
     ),
-    'process.env.GEMINI_SANDBOX_IMAGE_DEFAULT': JSON.stringify(
-      pkg.config?.sandboxImageUri,
-    ),
+    ...(pkg.config?.sandboxImageUri
+      ? {
+          'process.env.GEMINI_SANDBOX_IMAGE_DEFAULT': JSON.stringify(
+            pkg.config.sandboxImageUri,
+          ),
+        }
+      : {}),
     'process.env.NODE_ENV': JSON.stringify(
       process.env.NODE_ENV || 'production',
     ),

@@ -8,7 +8,7 @@ prerequisites, quickstart, and configuration.
 Before using sandboxing, you need to install and set up Strli Agent:
 
 ```bash
-npm install -g @google/strli-cli
+npm install -g strli-agent-cli
 ```
 
 To verify the installation:
@@ -103,7 +103,7 @@ Built-in profiles (set via `SEATBELT_PROFILE` env var):
 ### 2. Container-based (Docker/Podman)
 
 Cross-platform sandboxing with complete process isolation using container
-technology. By default, it uses the `ghcr.io/google/strli-cli:latest` image.
+technology. By default, it uses the `ghcr.io/google/strli-agent:latest` image.
 
 **Prerequisites:**
 
@@ -117,14 +117,6 @@ run the CLI from `/Users/you/project` on your host machine, the sandbox will
 mount your local project folder and operate within `/Users/you/project` inside
 the container. This allows the AI to seamlessly read and modify your project
 files while remaining isolated from the rest of your system.
-
-**How it works (IDE integration):**
-
-When you start Strli Agent from your IDE's integrated terminal, the host process
-bridges the IDE companion connection into the container over `docker exec` (or
-`podman exec`). The companion's port and authentication token stay on the host;
-only the IDE calls that Strli Agent needs are relayed. For details, see
-[Using with sandboxing](../ide-integration/index.md#using-with-sandboxing).
 
 **Quick setup:**
 
@@ -179,7 +171,7 @@ and Strli Agent will build the image automatically.
 
 1.  Create a `.strli/sandbox.Dockerfile` in your project root.
 2.  Ensure you have the `gh` CLI installed and authenticated (if you are using
-    the default `ghcr.io/google/strli-cli` image as a base).
+    the default `ghcr.io/google/strli-agent` image as a base).
 3.  Run your command with the `BUILD_SANDBOX` environment variable set:
 
 ```bash
@@ -230,11 +222,9 @@ To set up runsc:
 
 gVisor gives the container its own user-space network stack, so services bound
 to your host's loopback interface aren't reachable from inside the sandbox, even
-with `--network host`. Strli Agent's IDE integration doesn't rely on container
-networking: the host process bridges the connection over `docker exec` (see
-[Using with sandboxing](../ide-integration/index.md#using-with-sandboxing)). If
-you configure the `runsc` runtime with `--network=none`, the sandboxed CLI has
-no external network access at all and can't reach the Gemini API.
+with `--network host`. If you configure the `runsc` runtime with
+`--network=none`, the sandboxed CLI has no external network access at all and
+can't reach remote model endpoints.
 
 ### 5. LXC/LXD (Linux only, experimental)
 
@@ -283,8 +273,8 @@ strli -p "build the snap"
 ## Tool sandboxing
 
 Tool-level sandboxing provides granular isolation for individual tool executions
-(like `shell_exec` and `write_file`) instead of sandboxing the entire Strli Agent
-process.
+(like `shell_exec` and `write_file`) instead of sandboxing the entire Strli
+Agent process.
 
 This approach offers better integration with your local environment for non-tool
 tasks (like UI rendering and configuration loading) while still providing
@@ -321,8 +311,8 @@ with a "Sandbox Expansion Request."
 
 ### How sandbox expansion works
 
-1.  **Detection**: Strli Agent detects a sandbox denial or proactively identifies
-    a command that requires extra permissions.
+1.  **Detection**: Strli Agent detects a sandbox denial or proactively
+    identifies a command that requires extra permissions.
 2.  **Request**: A modal dialog is shown, explaining which additional
     permissions (e.g., specific directories or network access) are required.
 3.  **Approval**: If you approve the expansion, the command is executed with the
@@ -371,7 +361,7 @@ docker run -it \
   -v /absolute/path/on/host/project:/absolute/path/on/host/project \
   -w /absolute/path/on/host/project \
   -e GEMINI_SANDBOX=docker \
-  ghcr.io/google/strli-cli:latest
+  ghcr.io/google/strli-agent:latest
 ```
 
 ## Advanced settings
@@ -459,14 +449,6 @@ $env:SANDBOX_SET_UID_GID="false"  # Disable UID/GID mapping
 - Check sandbox profile allows network.
 - Verify proxy configuration.
 
-**IDE integration doesn't connect**
-
-- Inside a container sandbox, the connection is bridged by the host process when
-  the sandbox starts. Make sure the IDE companion extension is running, then
-  restart Strli Agent from the IDE's integrated terminal.
-- Run with `DEBUG=1` and look for `[IdeBridge]` messages. See
-  [Using with sandboxing](../ide-integration/index.md#using-with-sandboxing).
-
 ### Debug mode
 
 ```bash
@@ -476,8 +458,8 @@ DEBUG=1 strli -s -p "debug command"
 <!-- prettier-ignore -->
 > [!NOTE]
 > If you have `DEBUG=true` in a project's `.env` file, it won't affect
-> strli-cli due to automatic exclusion. Use `.strli/.env` files for
-> strli-cli specific debug settings.
+> strli-agent due to automatic exclusion. Use `.strli/.env` files for
+> strli-agent specific debug settings.
 
 ### Inspect sandbox
 

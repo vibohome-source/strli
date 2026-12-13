@@ -5,19 +5,19 @@ and parameters.
 
 ## CLI commands
 
-| Command                            | Description                        | Example                                                      |
-| ---------------------------------- | ---------------------------------- | ------------------------------------------------------------ |
-| `strli`                           | Start interactive REPL             | `strli`                                                     |
-| `strli -p "query"`                | Query non-interactively            | `strli -p "summarize README.md"`                            |
-| strli "query"                     | Query and continue interactively   | strli "explain this project"                                |
+| Command                           | Description                        | Example                                                    |
+| --------------------------------- | ---------------------------------- | ---------------------------------------------------------- |
+| `strli`                           | Start interactive REPL             | `strli`                                                    |
+| `strli -p "query"`                | Query non-interactively            | `strli -p "summarize README.md"`                           |
+| strli "query"                     | Query and continue interactively   | strli "explain this project"                               |
 | `cat file \| strli`               | Process piped content              | `cat logs.txt \| strli`<br>`Get-Content logs.txt \| strli` |
-| `strli -i "query"`                | Execute and continue interactively | `strli -i "What is the purpose of this project?"`           |
-| `strli -r "latest"`               | Continue most recent session       | `strli -r "latest"`                                         |
-| `strli -r "latest" "query"`       | Continue session with a new prompt | `strli -r "latest" "Check for type errors"`                 |
-| `strli -r "<session-id>" "query"` | Resume session by ID               | `strli -r "abc123" "Finish this PR"`                        |
-| `strli update`                    | Update to latest version           | `strli update`                                              |
-| `strli extensions`                | Manage extensions                  | See [Extensions Management](#extensions-management)          |
-| `strli mcp`                       | Configure MCP servers              | See [MCP Server Management](#mcp-server-management)          |
+| `strli -i "query"`                | Execute and continue interactively | `strli -i "What is the purpose of this project?"`          |
+| `strli -r "latest"`               | Continue most recent session       | `strli -r "latest"`                                        |
+| `strli -r "latest" "query"`       | Continue session with a new prompt | `strli -r "latest" "Check for type errors"`                |
+| `strli -r "<session-id>" "query"` | Resume session by ID               | `strli -r "abc123" "Finish this PR"`                       |
+| `strli update`                    | Update to latest version           | `strli update`                                             |
+| `strli extensions`                | Manage extensions                  | See [Extensions Management](#extensions-management)        |
+| `strli mcp`                       | Configure MCP servers              | See [MCP Server Management](#mcp-server-management)        |
 
 ### Positional arguments
 
@@ -29,17 +29,17 @@ and parameters.
 
 These commands are available within the interactive REPL.
 
-| Command              | Description                                     |
-| -------------------- | ----------------------------------------------- |
-| `/skills reload`     | Reload discovered skills from disk              |
-| `/agents reload`     | Reload the agent registry                       |
-| `/commands list`     | List available custom slash commands            |
-| `/commands reload`   | Reload custom slash commands                    |
+| Command              | Description                                    |
+| -------------------- | ---------------------------------------------- |
+| `/skills reload`     | Reload discovered skills from disk             |
+| `/agents reload`     | Reload the agent registry                      |
+| `/commands list`     | List available custom slash commands           |
+| `/commands reload`   | Reload custom slash commands                   |
 | `/memory reload`     | Reload context files (for example, `STRLI.md`) |
-| `/mcp reload`        | Restart and reload MCP servers                  |
-| `/extensions reload` | Reload all active extensions                    |
-| `/help`              | Show help for all commands                      |
-| `/quit`              | Exit the interactive session                    |
+| `/mcp reload`        | Restart and reload MCP servers                 |
+| `/extensions reload` | Reload all active extensions                   |
+| `/help`              | Show help for all commands                     |
+| `/quit`              | Exit the interactive session                   |
 
 ## CLI Options
 
@@ -51,7 +51,7 @@ These commands are available within the interactive REPL.
 | `--model`                        | `-m`  | string  | `auto`    | Model to use. See [Model Selection](#model-selection) for available values.                                                                                            |
 | `--prompt`                       | `-p`  | string  | -         | Prompt text. Appended to stdin input if provided. Forces non-interactive mode.                                                                                         |
 | `--prompt-interactive`           | `-i`  | string  | -         | Execute prompt and continue in interactive mode                                                                                                                        |
-| `--worktree`                     | `-w`  | string  | -         | Start Gemini in a new git worktree. If no name is provided, one is generated automatically. Requires `experimental.worktrees: true` in settings.                       |
+| `--worktree`                     | `-w`  | string  | -         | Start Strli Agent in a new git worktree. If no name is provided, one is generated automatically. Requires `experimental.worktrees: true` in settings.                  |
 | `--sandbox`                      | `-s`  | boolean | `false`   | Run in a sandboxed environment for safer execution                                                                                                                     |
 | `--skip-trust`                   | -     | boolean | `false`   | Trust the current workspace for this session, skipping the folder trust check.                                                                                         |
 | `--approval-mode`                | -     | string  | `default` | Approval mode for tool execution. Choices: `default`, `auto_edit`, `yolo`, `plan`                                                                                      |
@@ -71,24 +71,24 @@ These commands are available within the interactive REPL.
 
 ## Model selection
 
-The `--model` (or `-m`) flag lets you specify which Gemini model to use. You can
-use either model aliases (user-friendly names) or concrete model names.
+The `--model` (or `-m`) flag lets you specify which configured model to use. You
+can use either model aliases (user-friendly names) or concrete model names.
 
 ### Model aliases
 
 These are convenient shortcuts that map to specific models:
 
-| Alias        | Resolves To                                | Description                                                                                                               |
-| ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Alias        | Resolves To                              | Description                                                                                                               |
+| ------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `auto`       | `strli-2.5-pro` or `strli-3-pro-preview` | **Default.** Resolves to the preview model if preview features are enabled, otherwise resolves to the standard pro model. |
 | `pro`        | `strli-2.5-pro` or `strli-3-pro-preview` | For complex reasoning tasks. Uses preview model if enabled.                                                               |
-| `flash`      | `strli-2.5-flash`                         | Fast, balanced model for most tasks.                                                                                      |
-| `flash-lite` | `strli-2.5-flash-lite`                    | Fastest model for simple tasks.                                                                                           |
+| `flash`      | `strli-2.5-flash`                        | Fast, balanced model for most tasks.                                                                                      |
+| `flash-lite` | `strli-2.5-flash-lite`                   | Fastest model for simple tasks.                                                                                           |
 
 ## Extensions management
 
-| Command                                            | Description                                  | Example                                                                        |
-| -------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------ |
+| Command                                           | Description                                  | Example                                                                       |
+| ------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------- |
 | `strli extensions install <source>`               | Install extension from Git URL or local path | `strli extensions install https://github.com/user/my-extension`               |
 | `strli extensions install <source> --ref <ref>`   | Install from specific branch/tag/commit      | `strli extensions install https://github.com/user/my-extension --ref develop` |
 | `strli extensions install <source> --auto-update` | Install with auto-update enabled             | `strli extensions install https://github.com/user/my-extension --auto-update` |
@@ -106,8 +106,8 @@ See [Extensions Documentation](../extensions/index.md) for more details.
 
 ## MCP server management
 
-| Command                                                       | Description                     | Example                                                                                              |
-| ------------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Command                                                      | Description                     | Example                                                                                             |
+| ------------------------------------------------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `strli mcp add <name> <command>`                             | Add stdio-based MCP server      | `strli mcp add github npx -y @modelcontextprotocol/server-github`                                   |
 | `strli mcp add <name> <url> --transport http`                | Add HTTP-based MCP server       | `strli mcp add api-server http://localhost:3000 --transport http`                                   |
 | `strli mcp add <name> <command> --env KEY=value`             | Add with environment variables  | `strli mcp add slack node server.js --env SLACK_TOKEN=xoxb-xxx`                                     |
@@ -120,8 +120,8 @@ See [MCP Server Integration](../tools/mcp-server.md) for more details.
 
 ## Skills management
 
-| Command                          | Description                           | Example                                           |
-| -------------------------------- | ------------------------------------- | ------------------------------------------------- |
+| Command                         | Description                           | Example                                          |
+| ------------------------------- | ------------------------------------- | ------------------------------------------------ |
 | `strli skills list`             | List all discovered agent skills      | `strli skills list`                              |
 | `strli skills install <source>` | Install skill from Git, path, or file | `strli skills install https://github.com/u/repo` |
 | `strli skills link <path>`      | Link local agent skills via symlink   | `strli skills link /path/to/my-skills`           |

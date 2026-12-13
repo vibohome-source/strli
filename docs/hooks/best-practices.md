@@ -401,12 +401,12 @@ git add .strli/settings.json
 Understanding where hooks come from and what they can do is critical for secure
 usage.
 
-| Hook Source                   | Description                                                                                                                       |
-| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------- |
-| **System**                    | Configured by system administrators (for example, `/etc/strli-cli/settings.json`, `/Library/...`). Assumed to be the **safest**. |
-| **User** (`~/.strli/...`)    | Configured by you. You are responsible for ensuring they are safe.                                                                |
-| **Extensions**                | You explicitly approve and install these. Security depends on the extension source (integrity).                                   |
-| **Project** (`./.strli/...`) | **Untrusted by default.** Safest in trusted internal repos; higher risk in third-party/public repos.                              |
+| Hook Source                  | Description                                                                                                                        |
+| :--------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| **System**                   | Configured by system administrators (for example, `/etc/strli-agent/settings.json`, `/Library/...`). Assumed to be the **safest**. |
+| **User** (`~/.strli/...`)    | Configured by you. You are responsible for ensuring they are safe.                                                                 |
+| **Extensions**               | You explicitly approve and install these. Security depends on the extension source (integrity).                                    |
+| **Project** (`./.strli/...`) | **Untrusted by default.** Safest in trusted internal repos; higher risk in third-party/public repos.                               |
 
 #### Project Hook Security
 
@@ -429,11 +429,11 @@ When you open a project with hooks defined in `.strli/settings.json`:
 
 ### Risks
 
-| Risk                         | Description                                                                                                                          |
-| :--------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| **Arbitrary Code Execution** | Hooks run as your user. They can do anything you can do (delete files, install software).                                            |
+| Risk                         | Description                                                                                                                         |
+| :--------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Arbitrary Code Execution** | Hooks run as your user. They can do anything you can do (delete files, install software).                                           |
 | **Data Exfiltration**        | A hook could read your input (prompts), output (code), or environment variables (`STRLI_API_KEY`) and send them to a remote server. |
-| **Prompt Injection**         | Malicious content in a file or web page could trick an LLM into running a tool that triggers a hook in an unexpected way.            |
+| **Prompt Injection**         | Malicious content in a file or web page could trick an LLM into running a tool that triggers a hook in an unexpected way.           |
 
 ### Mitigation Strategies
 
@@ -448,8 +448,8 @@ When you open a project with hooks defined in `.strli/settings.json`:
 
 #### Sanitize environment
 
-Hooks inherit the environment of Strli Agent process, which may include sensitive
-API keys. Strli Agent provides a
+Hooks inherit the environment of Strli Agent process, which may include
+sensitive API keys. Strli Agent provides a
 [redaction system](../reference/configuration.md#environment-variable-redaction)
 that automatically filters variables matching sensitive patterns (for example,
 `KEY`, `TOKEN`).

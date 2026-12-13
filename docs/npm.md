@@ -1,29 +1,22 @@
 # Package overview
 
-This monorepo contains two main packages: `@google/strli-cli` and
-`@google/strli-cli-core`.
+This monorepo contains the CLI and core workspace packages:
 
-## `@google/strli-cli`
+## CLI package (`packages/cli`)
 
 This is the main package for Strli Agent. It is responsible for the user
 interface, command parsing, and all other user-facing functionality.
 
-When this package is published, it is bundled into a single executable file.
-This bundle includes all of the package's dependencies, including
-`@google/strli-cli-core`. This means that whether a user installs the package
-with `npm install -g @google/strli-cli` or runs it directly with
-`npx @google/strli-cli`, they are using this single, self-contained executable.
+When built for distribution, it is bundled via `npm run bundle` into
+`bundle/strli.js`, including the core engine and bundled assets.
 
-## `@google/strli-cli-core`
+## Core package (`packages/core`)
 
-This package contains the core logic for interacting with the Gemini API. It is
-responsible for making API requests, handling authentication, and managing the
-local cache.
+This package contains the core logic for communicating with configured
+OpenAI-compatible model providers, executing tools, and managing local caches
+and session storage.
 
-This package is not bundled. When it is published, it is published as a standard
-Node.js package with its own dependencies. This allows it to be used as a
-standalone package in other projects, if needed. All transpiled js code in the
-`dist` folder is included in the package.
+It is compiled to `packages/core/dist` before bundling.
 
 ## NPM workspaces
 
@@ -59,4 +52,4 @@ package that should be managed as part of the workspace.
 - **Simplified script execution**: You can run scripts in any package from the
   root of the project using the `--workspace` flag. For example, to run the
   `build` script in the `cli` package, you can run
-  `npm run build --workspace @google/strli-cli`.
+  `npm run build --workspace strli-agent-cli`.

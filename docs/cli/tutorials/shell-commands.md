@@ -17,10 +17,10 @@ prefix.
 
 **Example:** `!ls -la`
 
-This executes `ls -la` immediately and prints the output to your terminal.
-Strli Agent also records the command and its output in the current session
-context, so the model can reference it in follow-up prompts. Very large outputs
-may be truncated.
+This executes `ls -la` immediately and prints the output to your terminal. Strli
+Agent also records the command and its output in the current session context, so
+the model can reference it in follow-up prompts. Very large outputs may be
+truncated.
 
 ### Scenario: Entering Shell mode
 
@@ -44,21 +44,21 @@ You want to run tests and fix any failures.
 1.  Gemini calls `run_shell_command('npm test')`.
 2.  You see a confirmation prompt: `Allow command 'npm test'? [y/N]`.
 3.  You press `y`.
-4.  The tests run. If they fail, Gemini reads the error output.
-5.  Gemini uses `read_file` to inspect the failing test.
-6.  Gemini uses `replace` to fix the bug.
-7.  Gemini runs `npm test` again to verify the fix.
+4.  The tests run. If they fail, Strli Agent reads the error output.
+5.  Strli Agent uses `read_file` to inspect the failing test.
+6.  Strli Agent uses `replace` to fix the bug.
+7.  Strli Agent runs `npm test` again to verify the fix.
 
 This loop lets Gemini work autonomously.
 
 ## How to manage background processes
 
-You can ask Gemini to start long-running tasks, like development servers or file
-watchers.
+You can ask Strli Agent to start long-running tasks, like development servers or
+file watchers.
 
 **Prompt:** `Start the React dev server in the background.`
 
-Gemini will run the command (for example, `npm run dev`) and detach it.
+Strli Agent will run the command (for example, `npm run dev`) and detach it.
 
 ### Scenario: Viewing active shells
 

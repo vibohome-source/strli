@@ -89,7 +89,7 @@ undesired changes occurred.
 
 ### Scenario: Choosing what to revert
 
-Gemini gives you granular control over the undo process. You can choose to:
+Strli Agent gives you granular control over the undo process. You can choose to:
 
 1.  **Rewind conversation:** Only remove the chat history. The files stay
     changed. (Useful if the code is good but the chat got off track).

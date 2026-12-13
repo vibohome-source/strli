@@ -1,12 +1,14 @@
-# Web search tool (`google_web_search`)
+# Web search tool (`web_search`)
 
-The `google_web_search` tool allows the Gemini agent to retrieve up-to-date
-information, news, and facts from the internet via Google Search.
+The `web_search` tool allows Strli Agent to retrieve up-to-date information,
+documentation, and facts from the internet using your configured web search
+backend.
 
 ## Technical reference
 
-The agent uses this tool when your request requires knowledge of current events
-or specific online documentation not available in its internal training data.
+The agent uses this tool when your request requires knowledge of current events,
+live package versions, or online documentation not available in local workspace
+files.
 
 ### Arguments
 
@@ -14,16 +16,21 @@ or specific online documentation not available in its internal training data.
 
 ## Technical behavior
 
-- **Grounding:** Returns a generated summary based on search results.
-- **Citations:** Includes source URIs and titles for factual grounding.
-- **Processing:** The Gemini API processes the search results before returning a
-  synthesized response to the agent.
+- **Supported backends:** Calls `executeStrliWebSearch`, supporting configurable
+  search providers such as **SearXNG**, **Google Custom Search (CSE)**
+  (`GOOGLE_CSE_API_KEY` + `GOOGLE_CSE_CX`), **Serper**, or other configured
+  endpoints.
+- **Results:** Returns ranked titles, URLs, and snippets directly to the model
+  so it can synthesize answers and cite sources.
+- **Legacy alias:** Existing `tools.exclude` / `tools.allowed` policies
+  referencing `web_search` are automatically mapped to `web_search` for backward
+  compatibility.
 
 ## Use cases
 
-- Researching the latest version of a software library or API.
-- Finding solutions to recent software bugs or security vulnerabilities.
-- Retrieving news or documentation updated after the model's knowledge cutoff.
+- Researching the latest version or API of a software library.
+- Finding solutions to recent software bugs or security advisories.
+- Discovering URLs to inspect further with [`web_fetch`](./web-fetch.md).
 
 ## Next steps
 

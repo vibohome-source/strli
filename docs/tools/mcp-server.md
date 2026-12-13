@@ -5,10 +5,10 @@ This document provides a guide to configuring and using Model Context Protocol
 
 ## What is an MCP server?
 
-An MCP server is an application that exposes tools and resources to the Gemini
-CLI through the Model Context Protocol, allowing it to interact with external
-systems and data sources. MCP servers act as a bridge between the Gemini model
-and your local environment or other services like APIs.
+An MCP server is an application that exposes tools and resources to the Strli
+Agent through the Model Context Protocol, allowing it to interact with external
+systems and data sources. MCP servers act as a bridge between the model and your
+local environment or other services like APIs.
 
 An MCP server enables Strli Agent to:
 
@@ -37,8 +37,8 @@ The discovery process is orchestrated by `discoverMcpTools()`, which:
 2. **Establishes connections** using appropriate transport mechanisms (Stdio,
    SSE, or Streamable HTTP)
 3. **Fetches tool definitions** from each server using the MCP protocol
-4. **Sanitizes and validates** tool schemas for compatibility with the Gemini
-   API
+4. **Sanitizes and validates** tool schemas for compatibility with the
+   configured model API
 5. **Registers tools** in the global tool registry with conflict resolution
 6. **Fetches and registers resources** if the server exposes any
 
@@ -180,12 +180,6 @@ Each server configuration supports the following properties:
   server. Tools listed here will not be available to the model, even if they are
   exposed by the server. `excludeTools` takes precedence over `includeTools`. If
   a tool is in both lists, it will be excluded.
-- **`targetAudience`** (string): The OAuth Client ID allowlisted on the
-  IAP-protected application you are trying to access. Used with
-  `authProviderType: 'service_account_impersonation'`.
-- **`targetServiceAccount`** (string): The email address of the Strli Cloud
-  Service Account to impersonate. Used with
-  `authProviderType: 'service_account_impersonation'`.
 
 ### Environment variable expansion
 
@@ -270,8 +264,8 @@ specific data with that server.
 
 ### OAuth support for remote MCP servers
 
-Strli Agent supports OAuth 2.0 authentication for remote MCP servers using SSE or
-HTTP transports. This enables secure access to MCP servers that require
+Strli Agent supports OAuth 2.0 authentication for remote MCP servers using SSE
+or HTTP transports. This enables secure access to MCP servers that require
 authentication.
 
 #### Automatic OAuth discovery
@@ -383,7 +377,7 @@ If your remote MCP server uses an authorization server with a known issuer URL:
         "issuer": "https://auth.example.com",
         "authorizationUrl": "https://auth.example.com/oauth/authorize",
         "tokenUrl": "https://auth.example.com/oauth/token",
-        "clientId": "strli-cli-client",
+        "clientId": "strli-agent-client",
         "scopes": ["mcp:read", "mcp:write"]
       }
     }
@@ -455,69 +449,8 @@ You can specify the authentication provider type using the `authProviderType`
 property:
 
 - **`authProviderType`** (string): Specifies the authentication provider. Can be
-  one of the following:
-  - **`dynamic_discovery`** (default): The CLI will automatically discover the
-    OAuth configuration from the server.
-  - **`google_credentials`**: The CLI will use the Google Application Default
-    Credentials (ADC) to authenticate with the server. When using this provider,
-    you must specify the required scopes.
-  - **`service_account_impersonation`**: The CLI will impersonate a Strli Cloud
-    Service Account to authenticate with the server. This is useful for
-    accessing IAP-protected services (this was specifically designed for Cloud
-    Run services).
-
-#### Google credentials
-
-```json
-{
-  "mcpServers": {
-    "googleCloudServer": {
-      "httpUrl": "https://my-gcp-service.run.app/mcp",
-      "authProviderType": "google_credentials",
-      "oauth": {
-        "scopes": ["https://www.googleapis.com/auth/userinfo.email"]
-      }
-    }
-  }
-}
-```
-
-#### Service account impersonation
-
-To authenticate with a server using Service Account Impersonation, you must set
-the `authProviderType` to `service_account_impersonation` and provide the
-following properties:
-
-- **`targetAudience`** (string): The OAuth Client ID allowlisted on the
-  IAP-protected application you are trying to access.
-- **`targetServiceAccount`** (string): The email address of the Strli Cloud
-  Service Account to impersonate.
-
-The CLI will use your local Application Default Credentials (ADC) to generate an
-OIDC ID token for the specified service account and audience. This token will
-then be used to authenticate with the MCP server.
-
-#### Setup instructions
-
-1. **[Create](https://cloud.google.com/iap/docs/oauth-client-creation) or use an
-   existing OAuth 2.0 client ID.** To use an existing OAuth 2.0 client ID,
-   follow the steps in
-   [How to share OAuth Clients](https://cloud.google.com/iap/docs/sharing-oauth-clients).
-2. **Add the OAuth ID to the allowlist for
-   [programmatic access](https://cloud.google.com/iap/docs/sharing-oauth-clients#programmatic_access)
-   for the application.** Since Cloud Run is not yet a supported resource type
-   in gcloud iap, you must allowlist the Client ID on the project.
-3. **Create a service account.**
-   [Documentation](https://cloud.google.com/iam/docs/service-accounts-create#creating),
-   [Cloud Console Link](https://console.cloud.google.com/iam-admin/serviceaccounts)
-4. **Add both the service account and users to the IAP Policy** in the
-   "Security" tab of the Cloud Run service itself or via gcloud.
-5. **Grant all users and groups** who will access the MCP Server the necessary
-   permissions to
-   [impersonate the service account](https://cloud.google.com/docs/authentication/use-service-account-impersonation)
-   (for example, `roles/iam.serviceAccountTokenCreator`).
-6. **[Enable](https://console.cloud.google.com/apis/library/iamcredentials.googleapis.com)
-   the IAM Credentials API** for your project.
+  set to **`dynamic_discovery`** (default), where Strli Agent automatically
+  discovers the OAuth configuration from the server.
 
 ### Example configurations
 
@@ -669,7 +602,7 @@ Upon successful connection:
 2. **Schema validation:** Each tool's function declaration is validated
 3. **Tool filtering:** Tools are filtered based on `includeTools` and
    `excludeTools` configuration
-4. **Name sanitization:** Tool names are cleaned to meet Gemini API
+4. **Name sanitization:** Tool names are cleaned to meet configured model API
    requirements:
    - Characters other than letters, numbers, underscore (`_`), hyphen (`-`), dot
      (`.`), and colon (`:`) are replaced with underscores
@@ -704,11 +637,12 @@ every discovered MCP tool is assigned a strict namespace.
 
 ### 4. Schema processing
 
-Tool parameter schemas undergo sanitization for Gemini API compatibility:
+Tool parameter schemas undergo sanitization for configured model API
+compatibility:
 
 - **`$schema` properties** are removed
 - **`additionalProperties`** are stripped
-- **`anyOf` with `default`** have their default values removed (Strli Cloud
+- **`anyOf` with `default`** have their default values removed (schema
   compatibility)
 - **Recursive processing** applies to nested schemas
 
@@ -725,8 +659,7 @@ After discovery:
 
 ## Tool execution flow
 
-When the Gemini model decides to use an MCP tool, the following execution flow
-occurs:
+When the model decides to use an MCP tool, the following execution flow occurs:
 
 ### 1. Tool invocation
 
@@ -833,8 +766,8 @@ Discovery State: COMPLETED
 
 ### Tool usage
 
-Once discovered, MCP tools are available to the Gemini model like built-in
-tools. The model will automatically:
+Once discovered, MCP tools are available to the model like built-in tools. The
+model will automatically:
 
 1. **Select appropriate tools** based on your requests
 2. **Present confirmation dialogs** (unless the server is trusted)
@@ -851,8 +784,8 @@ The MCP integration tracks several states:
 
 If an MCP server is provided by an extension (for example, the
 `google-workspace` extension), you can still override its settings in your local
-`settings.json`. Strli Agent merges your local configuration with the extension's
-defaults:
+`settings.json`. Strli Agent merges your local configuration with the
+extension's defaults:
 
 - **Tool lists:** Tool lists are merged securely to ensure the most restrictive
   policy wins:
@@ -987,7 +920,8 @@ defaults:
 ### Schema compatibility
 
 - **Property stripping:** The system automatically removes certain schema
-  properties (`$schema`, `additionalProperties`) for Gemini API compatibility
+  properties (`$schema`, `additionalProperties`) for configured model API
+  compatibility
 - **Name sanitization:** Tool names are automatically sanitized to meet API
   requirements
 - **Conflict resolution:** Tool name conflicts between servers are resolved
@@ -1060,13 +994,13 @@ When Strli Agent receives this response, it will:
     and an image were received.
 
 This enables you to build sophisticated tools that can provide rich, multi-modal
-context to the Gemini model.
+context to the model.
 
 ## MCP prompts as slash commands
 
 In addition to tools, MCP servers can expose predefined prompts that can be
-executed as slash commands within Strli Agent. This lets you create shortcuts for
-common or complex queries that can be easily invoked by name.
+executed as slash commands within Strli Agent. This lets you create shortcuts
+for common or complex queries that can be easily invoked by name.
 
 ### Defining prompts on the server
 
@@ -1143,10 +1077,10 @@ provides a convenient way to automate and share common workflows.
 ## Managing MCP servers with `strli mcp`
 
 While you can always configure MCP servers by manually editing your
-`settings.json` file, Strli Agent provides a convenient set of commands to manage
-your server configurations programmatically. These commands streamline the
-process of adding, listing, and removing MCP servers without needing to directly
-edit JSON files.
+`settings.json` file, Strli Agent provides a convenient set of commands to
+manage your server configurations programmatically. These commands streamline
+the process of adding, listing, and removing MCP servers without needing to
+directly edit JSON files.
 
 ### Adding a server (`strli mcp add`)
 

@@ -18,10 +18,12 @@ import type {
 export type { ConversationRecord };
 import type {
   AuthType,
+  ContentGenerator,
+  ContentGeneratorConfig,
+} from '../core/contentGenerator.js';
+import {
   createContentGenerator,
   createContentGeneratorConfig,
-  type ContentGenerator,
-  type ContentGeneratorConfig,
 } from '../core/contentGenerator.js';
 import { PromptRegistry } from '../prompts/prompt-registry.js';
 import { ResourceRegistry } from '../resources/resource-registry.js';

@@ -124,17 +124,17 @@ Now that the skill is discovered, you can trigger its activation by asking a
 relevant question.
 
 1.  **Trigger**: Start a new session and ask: "Can you audit https://google.com"
-2.  **Activation**: Gemini identifies that the request matches the `api-auditor`
-    description and calls the `activate_skill` tool.
+2.  **Activation**: Strli Agent identifies that the request matches the
+    `api-auditor` description and calls the `activate_skill` tool.
 3.  **Consent**: You will see a confirmation prompt. Type **y** to approve.
-4.  **Execution**: Once activated, Gemini uses the `run_shell_command` tool to
-    execute your bundled script:
+4.  **Execution**: Once activated, Strli Agent uses the `run_shell_command` tool
+    to execute your bundled script:
     `node .strli/skills/api-auditor/scripts/audit.js https://google.com`
 
 ## Pro tip: Use the skill-creator
 
 If you don't want to create the files manually, you can use the built-in
-`skill-creator` skill. Simply ask Gemini:
+`skill-creator` skill. Simply ask Strli Agent:
 
 > "Create a new skill called 'api-auditor' that tests if URLs are responding."
 

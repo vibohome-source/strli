@@ -32,8 +32,8 @@ strli -p "Write a poem about TypeScript"
 
 ## How to pipe input to Strli Agent
 
-Feed data into Gemini using the standard Unix pipe `|`. Gemini reads the
-standard input (stdin) as context and answers your question using standard
+Feed data into Strli Agent using the standard Unix pipe `|`. Strli Agent reads
+the standard input (stdin) as context and answers your question using standard
 output.
 
 Pipe a file:
@@ -58,8 +58,8 @@ git diff | strli -p "Write a commit message for these changes"
 
 ## Use Strli Agent output in scripts
 
-Because Gemini prints to stdout, you can chain it with other tools or save the
-results to a file.
+Because Strli Agent prints to stdout, you can chain it with other tools or save
+the results to a file.
 
 ### Scenario: Bulk documentation generator
 
@@ -213,7 +213,7 @@ wrapper that writes the message for you.
         return 1
       fi
 
-      # Ask Gemini to write the message
+      # Ask Strli Agent to write the message
       echo "Generating commit message..."
       msg=$(echo "$diff" | strli -p "Write a concise Conventional Commit message for this diff. Output ONLY the message.")
 
@@ -250,7 +250,7 @@ wrapper that writes the message for you.
         return
       }
 
-      # Ask Gemini to write the message
+      # Ask Strli Agent to write the message
       Write-Host "Generating commit message..."
       $msg = $diff | strli -p "Write a concise Conventional Commit message for this diff. Output ONLY the message."
 
@@ -273,8 +273,8 @@ wrapper that writes the message for you.
     gcommit
     ```
 
-    Strli Agent will analyze your staged changes and commit them with a generated
-    message.
+    Strli Agent will analyze your staged changes and commit them with a
+    generated message.
 
 ## Next steps
 

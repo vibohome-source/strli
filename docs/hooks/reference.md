@@ -82,8 +82,8 @@ For `BeforeTool` and `AfterTool` events, the `matcher` field in your settings is
 compared against the name of the tool being executed.
 
 - **Built-in Tools**: You can match any built-in tool (for example, `read_file`,
-  `run_shell_command`). See the [Tools Reference](../reference/tools) for a full
-  list of available tool names.
+  `run_shell_command`). See the [Tools Reference](../reference/tools.md) for a
+  full list of available tool names.
 - **MCP Tools**: Tools from MCP servers follow the naming pattern
   `mcp_<server_name>_<tool_name>`.
 - **Regex Support**: Matchers support regular expressions (for example,
@@ -300,7 +300,8 @@ state saving.
 
 ## Stable Model API
 
-Strli Agent uses these structures to ensure hooks don't break across SDK updates.
+Strli Agent uses these structures to ensure hooks don't break across SDK
+updates.
 
 **LLMRequest**:
 

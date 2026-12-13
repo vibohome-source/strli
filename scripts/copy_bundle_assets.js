@@ -54,10 +54,10 @@ for (const file of policyFiles) {
 
 console.log(`Copied ${policyFiles.length} policy files to bundle/policies/`);
 
-// 3. Copy Documentation (docs/) for upstream builds only
+// 3. Copy Documentation (docs/)
 const docsSrc = join(root, 'docs');
 const docsDest = join(bundleDir, 'docs');
-if (!process.env.STRLI_AGENT_VERSION && existsSync(docsSrc)) {
+if (existsSync(docsSrc)) {
   cpSync(docsSrc, docsDest, { recursive: true, dereference: true });
   console.log('Copied docs to bundle/docs/');
 }

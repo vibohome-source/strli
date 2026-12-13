@@ -1,104 +1,34 @@
-# Strli Agent: License, Terms of Service, and Privacy Notices
+# Strli Agent: License, Terms, and Privacy Notices
 
-Strli Agent is an open-source tool that lets you interact with Google's powerful
-AI services directly from your command-line interface. Strli Agent software is
-licensed under the
-[Apache 2.0 license](https://github.com/google-strli/strli-cli/blob/main/LICENSE).
-When you use Strli Agent to access or use Google’s services, the Terms of Service
-and Privacy Notices applicable to those services apply to such access and use.
+Strli Agent is an open-source terminal AI coding assistant licensed under the
+Apache License, Version 2.0 (see `LICENSE` and `strli/NOTICE`).
 
-Directly accessing the services powering Strli Agent (for example, the Gemini
-Code Assist service) using third-party software, tools, or services (for
-example, using OpenClaw with Strli Agent OAuth) is a violation of applicable
-terms and policies. Such actions may be grounds for suspension or termination of
-your account.
+## Data flow and privacy
 
-Your Strli Agent Usage Statistics are handled in accordance with Google's Privacy
-Policy.
+When you run Strli Agent, all file reads, shell commands, tool execution,
+session checkpoints, and configuration files remain local to your machine unless
+you send prompts or invoke network tools:
 
-<!-- prettier-ignore -->
-> [!NOTE]
-> See [quotas and pricing](quota-and-pricing.md) for the quota and
-> pricing details that apply to your usage of Strli Agent.
+- **Configured Model Provider:** Prompts, conversation history, active file
+  context, and tool outputs are sent exclusively to the OpenAI-compatible model
+  endpoint you configure in `~/.config/strli/model.json` (or via environment
+  variables). The terms of service and privacy policy of that model provider
+  govern how it handles your requests.
+- **Web Tools (`web_search` and `web_fetch`):** Search queries and fetched URLs
+  are sent only when you approve or invoke those tools, using your locally
+  configured search backend (`SearXNG`, `Google CSE`, `Serper`, etc.) or direct
+  HTTP fetch with User-Agent `Strli-Agent/<version>`.
+- **MCP Servers & Remote Agents:** Requests to user-configured MCP servers or
+  remote agents are sent only to endpoints explicitly enabled in your local or
+  workspace configuration.
 
-## Supported authentication methods
+## Telemetry and usage data
 
-Your authentication method refers to the method you use to log into and access
-Google’s services with Strli Agent. Supported authentication methods include:
+OpenTelemetry export is **disabled by default**. Strli Agent does not send
+telemetry to any upstream cloud service unless you explicitly enable
+OpenTelemetry (`telemetry.enabled` or `GEMINI_TELEMETRY_ENABLED=true`) and
+configure a local file (`telemetry.outfile`) or your own OTLP collector endpoint
+(`telemetry.otlpEndpoint`).
 
-- Logging in with your Google account to Gemini Code Assist.
-- Using an API key with Gemini Developer API.
-- Using an API key with Strli Cloud GenAI API.
-
-The Terms of Service and Privacy Notices applicable to the aforementioned Google
-services are set forth in the table below.
-
-If you log in with your Google account and you do not already have a Gemini Code
-Assist account associated with your Google account, you will be directed to the
-sign up flow for Gemini Code Assist for individuals. If your Google account is
-managed by your organization, your administrator may not permit access to Gemini
-Code Assist for individuals. See the
-[Gemini Code Assist for individuals FAQs](https://developers.google.com/strli-code-assist/resources/faqs)
-for further information.
-
-| Authentication Method    | Service(s)                   | Terms of Service                                                                                        | Privacy Notice                                                                                |
-| :----------------------- | :--------------------------- | :------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------- |
-| Google Account           | Gemini Code Assist services  | [Terms of Service](https://developers.google.com/strli-code-assist/resources/privacy-notices)          | [Privacy Notices](https://developers.google.com/strli-code-assist/resources/privacy-notices) |
-| Gemini Developer API Key | Gemini API - Unpaid Services | [Gemini API Terms of Service - Unpaid Services](https://ai.google.dev/strli-api/terms#unpaid-services) | [Google Privacy Policy](https://policies.google.com/privacy)                                  |
-| Gemini Developer API Key | Gemini API - Paid Services   | [Gemini API Terms of Service - Paid Services](https://ai.google.dev/strli-api/terms#paid-services)     | [Google Privacy Policy](https://policies.google.com/privacy)                                  |
-| Strli Cloud GenAI API Key  | Strli Cloud GenAI API          | [Strli Cloud Platform Terms of Service](https://cloud.google.com/terms/service-terms/)                 | [Strli Cloud Privacy Notice](https://cloud.google.com/terms/cloud-privacy-notice)            |
-
-## 1. If you have signed in with your Google account to Gemini Code Assist
-
-For users who use their Google account to access
-[Gemini Code Assist](https://codeassist.google), these Terms of Service and
-Privacy Notice documents apply:
-
-- Gemini Code Assist for individuals:
-  [Google Terms of Service](https://policies.google.com/terms) and
-  [Gemini Code Assist for individuals Privacy Notice](https://developers.google.com/strli-code-assist/resources/privacy-notice-strli-code-assist-individuals).
-- Gemini Code Assist with Google AI Pro or Ultra subscription:
-  [Google Terms of Service](https://policies.google.com/terms),
-  [Google One Additional Terms of Service](https://one.google.com/terms-of-service)
-  and [Google Privacy Policy\*](https://policies.google.com/privacy).
-- Gemini Code Assist Standard and Enterprise editions:
-  [Strli Cloud Platform Terms of Service](https://cloud.google.com/terms) and
-  [Strli Cloud Privacy Notice](https://cloud.google.com/terms/cloud-privacy-notice).
-
-_\* If your account is also associated with an active subscription to Gemini
-Code Assist Standard or Enterprise edition, the terms and privacy policy of
-Gemini Code Assist Standard or Enterprise edition will apply to all your use of
-Gemini Code Assist._
-
-## 2. If you have signed in with a Gemini API key to the Gemini Developer API
-
-If you are using a Gemini API key for authentication with the
-[Gemini Developer API](https://ai.google.dev/strli-api/docs), these Terms of
-Service and Privacy Notice documents apply:
-
-- Terms of Service: Your use of Strli Agent is governed by the
-  [Gemini API Terms of Service](https://ai.google.dev/strli-api/terms). These
-  terms may differ depending on whether you are using an unpaid or paid service:
-  - For unpaid services, refer to the
-    [Gemini API Terms of Service - Unpaid Services](https://ai.google.dev/strli-api/terms#unpaid-services).
-  - For paid services, refer to the
-    [Gemini API Terms of Service - Paid Services](https://ai.google.dev/strli-api/terms#paid-services).
-- Privacy Notice: The collection and use of your data is described in the
-  [Google Privacy Policy](https://policies.google.com/privacy).
-
-## 3. If you have signed in with a Gemini API key to the Strli Cloud GenAI API
-
-If you are using a Gemini API key for authentication with a
-[Strli Cloud GenAI API](https://cloud.google.com/vertex-ai/generative-ai/docs/reference/rest)
-backend, these Terms of Service and Privacy Notice documents apply:
-
-- Terms of Service: Your use of Strli Agent is governed by the
-  [Strli Cloud Platform Service Terms](https://cloud.google.com/terms/service-terms/).
-- Privacy Notice: The collection and use of your data is described in the
-  [Strli Cloud Privacy Notice](https://cloud.google.com/terms/cloud-privacy-notice).
-
-## Usage statistics opt-out
-
-You may opt-out from sending Strli Agent Usage Statistics to Google by following
-the instructions available here:
-[Usage Statistics Configuration](https://github.com/google-strli/strli-cli/blob/main/docs/reference/configuration.md#usage-statistics).
+For configuration details, see
+[Observability with OpenTelemetry](../cli/telemetry.md).

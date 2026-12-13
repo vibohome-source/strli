@@ -44,9 +44,9 @@ drafts, and never applies them without your approval.
 
 Auto Memory is off by default. Enable it in your settings file:
 
-1.  Open your global settings file at `~/.strli/settings.json`. If you only
-    want Auto Memory in one project, edit `.strli/settings.json` in that
-    project instead.
+1.  Open your global settings file at `~/.strli/settings.json`. If you only want
+    Auto Memory in one project, edit `.strli/settings.json` in that project
+    instead.
 
 2.  Add the experimental flag:
 
@@ -84,8 +84,8 @@ UI, consume your interactive turns, or surface tool prompts.
 5.  **Patch validation.** Skill update patches are parsed and dry-run before
     they are surfaced. Memory patches are parsed, target-allowlisted, and
     applied atomically only when you approve them from the inbox.
-6.  **Notification.** When a run produces new candidates, Strli Agent surfaces an
-    inline message telling you how many items are waiting.
+6.  **Notification.** When a run produces new candidates, Strli Agent surfaces
+    an inline message telling you how many items are waiting.
 
 ## How to review extracted items
 
@@ -143,7 +143,7 @@ start. Existing inbox items remain on disk; you can either drain them with
 
 ## Limitations
 
-- The extraction agent runs on a preview Gemini Flash model. Extraction quality
+- The extraction agent uses your configured provider model. Extraction quality
   depends on the model's ability to recognize durable patterns versus one-off
   incidents.
 - Auto Memory does not extract memory or skills from the current session. It

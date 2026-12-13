@@ -34,7 +34,7 @@ $env:GITHUB_PERSONAL_ACCESS_TOKEN="github_pat_..."
 
 ## How to configure Strli Agent
 
-You tell Gemini about new servers by editing your `settings.json`.
+You tell Strli Agent about new servers by editing your `settings.json`.
 
 1.  Open `~/.strli/settings.json` (or the project-specific
     `.strli/settings.json`).
@@ -86,7 +86,7 @@ don't need to learn special commands; just ask in natural language.
 
 ### Scenario: Listing pull requests
 
-**Prompt:** `List the open PRs in the google/strli-cli repository.`
+**Prompt:** `List the open PRs in the google/strli-agent repository.`
 
 The agent will:
 

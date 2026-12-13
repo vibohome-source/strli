@@ -89,8 +89,8 @@
         },
         "defaultApprovalMode": {
           "title": "Default Approval Mode",
-          "description": "The default approval mode for tool execution. 'default' prompts for approval, 'auto_edit' auto-approves edit tools, and 'plan' is read-only mode. YOLO mode (auto-approve all actions) can only be enabled via command line (--yolo or --approval-mode=yolo).",
-          "markdownDescription": "The default approval mode for tool execution. 'default' prompts for approval, 'auto_edit' auto-approves edit tools, and 'plan' is read-only mode. YOLO mode (auto-approve all actions) can only be enabled via command line (--yolo or --approval-mode=yolo).\n\n- Category: `General`\n- Requires restart: `no`\n- Default: `default`",
+          "description": "The default approval mode for tool execution. 'default' prompts for approval, 'auto_edit' auto-approves edit tools, and 'plan' is read-only mode. YOLO and YOLO Pro modes can only be enabled via command line (--yolo, --yolopro, or --approval-mode).",
+          "markdownDescription": "The default approval mode for tool execution. 'default' prompts for approval, 'auto_edit' auto-approves edit tools, and 'plan' is read-only mode. YOLO and YOLO Pro modes can only be enabled via command line (--yolo, --yolopro, or --approval-mode).\n\n- Category: `General`\n- Requires restart: `no`\n- Default: `default`",
           "default": "default",
           "type": "string",
           "enum": ["default", "auto_edit", "plan"]
@@ -331,8 +331,8 @@
         },
         "showStatusInTitle": {
           "title": "Show Thoughts in Title",
-          "description": "Show Gemini CLI model thoughts in the terminal window title during the working phase",
-          "markdownDescription": "Show Gemini CLI model thoughts in the terminal window title during the working phase\n\n- Category: `UI`\n- Requires restart: `no`\n- Default: `false`",
+          "description": "Show Strli Agent model thoughts in the terminal window title during the working phase",
+          "markdownDescription": "Show Strli Agent model thoughts in the terminal window title during the working phase\n\n- Category: `UI`\n- Requires restart: `no`\n- Default: `false`",
           "default": false,
           "type": "boolean"
         },
@@ -345,8 +345,8 @@
         },
         "showHomeDirectoryWarning": {
           "title": "Show Home Directory Warning",
-          "description": "Show a warning when running Gemini CLI in the home directory.",
-          "markdownDescription": "Show a warning when running Gemini CLI in the home directory.\n\n- Category: `UI`\n- Requires restart: `yes`\n- Default: `true`",
+          "description": "Show a warning when running Strli Agent in the home directory.",
+          "markdownDescription": "Show a warning when running Strli Agent in the home directory.\n\n- Category: `UI`\n- Requires restart: `yes`\n- Default: `true`",
           "default": true,
           "type": "boolean"
         },
@@ -394,8 +394,8 @@
         },
         "hideContextSummary": {
           "title": "Hide Context Summary",
-          "description": "Hide the context summary (GEMINI.md, MCP servers) above the input.",
-          "markdownDescription": "Hide the context summary (GEMINI.md, MCP servers) above the input.\n\n- Category: `UI`\n- Requires restart: `no`\n- Default: `false`",
+          "description": "Hide the context summary (STRLI.md, MCP servers) above the input.",
+          "markdownDescription": "Hide the context summary (STRLI.md, MCP servers) above the input.\n\n- Category: `UI`\n- Requires restart: `no`\n- Default: `false`",
           "default": false,
           "type": "boolean"
         },
@@ -597,30 +597,6 @@
       },
       "additionalProperties": false
     },
-    "ide": {
-      "title": "IDE",
-      "description": "IDE integration settings.",
-      "markdownDescription": "IDE integration settings.\n\n- Category: `IDE`\n- Requires restart: `yes`\n- Default: `{}`",
-      "default": {},
-      "type": "object",
-      "properties": {
-        "enabled": {
-          "title": "IDE Mode",
-          "description": "Enable IDE integration mode.",
-          "markdownDescription": "Enable IDE integration mode.\n\n- Category: `IDE`\n- Requires restart: `yes`\n- Default: `false`",
-          "default": false,
-          "type": "boolean"
-        },
-        "hasSeenNudge": {
-          "title": "Has Seen IDE Integration Nudge",
-          "description": "Whether the user has seen the IDE integration nudge.",
-          "markdownDescription": "Whether the user has seen the IDE integration nudge.\n\n- Category: `IDE`\n- Requires restart: `no`\n- Default: `false`",
-          "default": false,
-          "type": "boolean"
-        }
-      },
-      "additionalProperties": false
-    },
     "privacy": {
       "title": "Privacy",
       "description": "Privacy-related settings.",
@@ -644,47 +620,6 @@
       "markdownDescription": "Telemetry configuration.\n\n- Category: `Advanced`\n- Requires restart: `yes`",
       "$ref": "#/$defs/TelemetrySettings"
     },
-    "billing": {
-      "title": "Billing",
-      "description": "Billing and AI credits settings.",
-      "markdownDescription": "Billing and AI credits settings.\n\n- Category: `Advanced`\n- Requires restart: `no`\n- Default: `{}`",
-      "default": {},
-      "type": "object",
-      "properties": {
-        "overageStrategy": {
-          "title": "Overage Strategy",
-          "description": "How to handle quota exhaustion when AI credits are available. 'ask' prompts each time, 'always' automatically uses credits, 'never' disables credit usage.",
-          "markdownDescription": "How to handle quota exhaustion when AI credits are available. 'ask' prompts each time, 'always' automatically uses credits, 'never' disables credit usage.\n\n- Category: `Advanced`\n- Requires restart: `no`\n- Default: `ask`",
-          "default": "ask",
-          "type": "string",
-          "enum": ["ask", "always", "never"]
-        },
-        "vertexAi": {
-          "title": "Vertex AI",
-          "description": "Vertex AI request routing settings.",
-          "markdownDescription": "Vertex AI request routing settings.\n\n- Category: `Advanced`\n- Requires restart: `yes`",
-          "type": "object",
-          "properties": {
-            "requestType": {
-              "title": "Vertex AI Request Type",
-              "description": "Sets the X-Vertex-AI-LLM-Request-Type header for Vertex AI requests.",
-              "markdownDescription": "Sets the X-Vertex-AI-LLM-Request-Type header for Vertex AI requests.\n\n- Category: `Advanced`\n- Requires restart: `yes`",
-              "type": "string",
-              "enum": ["dedicated", "shared"]
-            },
-            "sharedRequestType": {
-              "title": "Vertex AI Shared Request Type",
-              "description": "Sets the X-Vertex-AI-LLM-Shared-Request-Type header for Vertex AI requests.",
-              "markdownDescription": "Sets the X-Vertex-AI-LLM-Shared-Request-Type header for Vertex AI requests.\n\n- Category: `Advanced`\n- Requires restart: `yes`",
-              "type": "string",
-              "enum": ["priority", "flex"]
-            }
-          },
-          "additionalProperties": false
-        }
-      },
-      "additionalProperties": false
-    },
     "model": {
       "title": "Model",
       "description": "Settings related to the generative model.",
@@ -694,8 +629,8 @@
       "properties": {
         "name": {
           "title": "Model",
-          "description": "The Gemini model to use for conversations.",
-          "markdownDescription": "The Gemini model to use for conversations.\n\n- Category: `Model`\n- Requires restart: `no`",
+          "description": "The model to use for conversations.",
+          "markdownDescription": "The model to use for conversations.\n\n- Category: `Model`\n- Requires restart: `no`",
           "type": "string"
         },
         "maxSessionTurns": {
@@ -2898,8 +2833,8 @@
         },
         "memoryBoundaryMarkers": {
           "title": "Memory Boundary Markers",
-          "description": "File or directory names that mark the boundary for GEMINI.md discovery. The upward traversal stops at the first directory containing any of these markers. An empty array disables parent traversal.",
-          "markdownDescription": "File or directory names that mark the boundary for GEMINI.md discovery. The upward traversal stops at the first directory containing any of these markers. An empty array disables parent traversal.\n\n- Category: `Context`\n- Requires restart: `yes`\n- Default: `[\n  \".git\"\n]`",
+          "description": "File or directory names that mark the boundary for STRLI.md discovery. The upward traversal stops at the first directory containing any of these markers. An empty array disables parent traversal.",
+          "markdownDescription": "File or directory names that mark the boundary for STRLI.md discovery. The upward traversal stops at the first directory containing any of these markers. An empty array disables parent traversal.\n\n- Category: `Context`\n- Requires restart: `yes`\n- Default: `[\n  \".git\"\n]`",
           "default": [".git"],
           "type": "array",
           "items": {
@@ -2918,8 +2853,8 @@
         },
         "loadMemoryFromIncludeDirectories": {
           "title": "Load Memory From Include Directories",
-          "description": "Controls how /memory reload loads GEMINI.md files. When true, include directories are scanned; when false, only the current directory is used.",
-          "markdownDescription": "Controls how /memory reload loads GEMINI.md files. When true, include directories are scanned; when false, only the current directory is used.\n\n- Category: `Context`\n- Requires restart: `no`\n- Default: `false`",
+          "description": "Controls how /memory reload loads STRLI.md files. When true, include directories are scanned; when false, only the current directory is used.",
+          "markdownDescription": "Controls how /memory reload loads STRLI.md files. When true, include directories are scanned; when false, only the current directory is used.\n\n- Category: `Context`\n- Requires restart: `no`\n- Default: `false`",
           "default": false,
           "type": "boolean"
         },
@@ -3381,13 +3316,6 @@
       "default": {},
       "type": "object",
       "properties": {
-        "gemma": {
-          "title": "Gemma Models",
-          "description": "Enable access to Gemma 4 models via Gemini API.",
-          "markdownDescription": "Enable access to Gemma 4 models via Gemini API.\n\n- Category: `Experimental`\n- Requires restart: `yes`\n- Default: `true`",
-          "default": true,
-          "type": "boolean"
-        },
         "voiceMode": {
           "title": "Voice Mode",
           "description": "Enable experimental voice dictation and commands (/voice, /voice model).",
@@ -3412,11 +3340,11 @@
             },
             "backend": {
               "title": "Voice Transcription Backend",
-              "description": "The backend to use for voice transcription. Note: When using the Gemini Live backend, voice recordings are sent to Google Cloud for transcription.",
-              "markdownDescription": "The backend to use for voice transcription. Note: When using the Gemini Live backend, voice recordings are sent to Google Cloud for transcription.\n\n- Category: `Experimental`\n- Requires restart: `no`\n- Default: `gemini-live`",
-              "default": "gemini-live",
+              "description": "The backend to use for local voice transcription (whisper.cpp).",
+              "markdownDescription": "The backend to use for local voice transcription (whisper.cpp).\n\n- Category: `Experimental`\n- Requires restart: `no`\n- Default: `whisper`",
+              "default": "whisper",
               "type": "string",
-              "enum": ["gemini-live", "whisper"]
+              "enum": ["whisper"]
             },
             "whisperModel": {
               "title": "Whisper Model",
@@ -3510,8 +3438,8 @@
         "extensionRegistryURI": {
           "title": "Extension Registry URI",
           "description": "The URI (web URL or local file path) of the extension registry.",
-          "markdownDescription": "The URI (web URL or local file path) of the extension registry.\n\n- Category: `Experimental`\n- Requires restart: `yes`\n- Default: `https://geminicli.com/extensions.json`",
-          "default": "https://geminicli.com/extensions.json",
+          "markdownDescription": "The URI (web URL or local file path) of the extension registry.\n\n- Category: `Experimental`\n- Requires restart: `yes`\n- Default: ``",
+          "default": "",
           "type": "string"
         },
         "extensionReloading": {
@@ -3562,61 +3490,6 @@
           "markdownDescription": "Enable dynamic model configuration (definitions, resolutions, and chains) via settings.\n\n- Category: `Experimental`\n- Requires restart: `yes`\n- Default: `false`",
           "default": false,
           "type": "boolean"
-        },
-        "gemmaModelRouter": {
-          "title": "Gemma Model Router",
-          "description": "Enable Gemma model router (experimental).",
-          "markdownDescription": "Enable Gemma model router (experimental).\n\n- Category: `Experimental`\n- Requires restart: `yes`\n- Default: `{}`",
-          "default": {},
-          "type": "object",
-          "properties": {
-            "enabled": {
-              "title": "Enable Gemma Model Router",
-              "description": "Enable the Gemma Model Router (experimental). Requires a local endpoint serving Gemma via the Gemini API using LiteRT-LM shim.",
-              "markdownDescription": "Enable the Gemma Model Router (experimental). Requires a local endpoint serving Gemma via the Gemini API using LiteRT-LM shim.\n\n- Category: `Experimental`\n- Requires restart: `yes`\n- Default: `false`",
-              "default": false,
-              "type": "boolean"
-            },
-            "autoStartServer": {
-              "title": "Auto-start LiteRT Server",
-              "description": "Automatically start the LiteRT-LM server when Gemini CLI starts and the Gemma router is enabled.",
-              "markdownDescription": "Automatically start the LiteRT-LM server when Gemini CLI starts and the Gemma router is enabled.\n\n- Category: `Experimental`\n- Requires restart: `yes`\n- Default: `false`",
-              "default": false,
-              "type": "boolean"
-            },
-            "binaryPath": {
-              "title": "LiteRT Binary Path",
-              "description": "Custom path to the LiteRT-LM binary. Leave empty to use the default location (~/.gemini/bin/litert/).",
-              "markdownDescription": "Custom path to the LiteRT-LM binary. Leave empty to use the default location (~/.gemini/bin/litert/).\n\n- Category: `Experimental`\n- Requires restart: `yes`\n- Default: ``",
-              "default": "",
-              "type": "string"
-            },
-            "classifier": {
-              "title": "Classifier",
-              "description": "Classifier configuration.",
-              "markdownDescription": "Classifier configuration.\n\n- Category: `Experimental`\n- Requires restart: `yes`\n- Default: `{}`",
-              "default": {},
-              "type": "object",
-              "properties": {
-                "host": {
-                  "title": "Host",
-                  "description": "The host of the classifier.",
-                  "markdownDescription": "The host of the classifier.\n\n- Category: `Experimental`\n- Requires restart: `yes`\n- Default: `http://localhost:9379`",
-                  "default": "http://localhost:9379",
-                  "type": "string"
-                },
-                "model": {
-                  "title": "Model",
-                  "description": "The model to use for the classifier. Only tested on `gemma3-1b-gpu-custom`.",
-                  "markdownDescription": "The model to use for the classifier. Only tested on `gemma3-1b-gpu-custom`.\n\n- Category: `Experimental`\n- Requires restart: `yes`\n- Default: `gemma3-1b-gpu-custom`",
-                  "default": "gemma3-1b-gpu-custom",
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false
-            }
-          },
-          "additionalProperties": false
         },
         "stressTestProfile": {
           "title": "Use the stress test profile to aggressively trigger context management.",
@@ -4139,7 +4012,7 @@
         },
         "extension": {
           "type": "object",
-          "description": "Metadata describing the Gemini CLI extension that owns this MCP server.",
+          "description": "Metadata describing the Strli Agent extension that owns this MCP server.",
           "additionalProperties": {
             "type": ["string", "boolean", "number"]
           }
@@ -4261,7 +4134,7 @@
     },
     "TelemetrySettings": {
       "type": "object",
-      "description": "Telemetry configuration for Gemini CLI.",
+      "description": "Telemetry configuration for Strli Agent.",
       "additionalProperties": false,
       "properties": {
         "enabled": {
@@ -4365,7 +4238,7 @@
     },
     "CustomTheme": {
       "type": "object",
-      "description": "Custom theme definition used for styling Gemini CLI output. Colors are provided as hex strings or named ANSI colors.",
+      "description": "Custom theme definition used for styling Strli Agent output. Colors are provided as hex strings or named ANSI colors.",
       "additionalProperties": false,
       "properties": {
         "type": {

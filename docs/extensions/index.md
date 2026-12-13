@@ -15,8 +15,8 @@ Choose the guide that best fits your needs.
 
 ### I want to use extensions
 
-Learn how to discover, install, and manage extensions to enhance your Strli Agent
-experience.
+Learn how to discover, install, and manage extensions to enhance your Strli
+Agent experience.
 
 - **[Manage extensions](#manage-extensions):** List and verify your installed
   extensions.
@@ -54,7 +54,7 @@ strli extensions list
 Install an extension by providing its GitHub repository URL. For example:
 
 ```bash
-strli extensions install https://github.com/strli-cli-extensions/workspace
+strli extensions install https://github.com/strli-agent-extensions/workspace
 ```
 
 For more advanced installation options, see the

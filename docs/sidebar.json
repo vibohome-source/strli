@@ -109,7 +109,11 @@
               }
             ]
           },
-          { "label": "Auto Memory", "badge": "🔬", "slug": "docs/cli/auto-memory" },
+          {
+            "label": "Auto Memory",
+            "badge": "🔬",
+            "slug": "docs/cli/auto-memory"
+          },
           { "label": "Checkpointing", "slug": "docs/cli/checkpointing" },
           { "label": "Headless mode", "slug": "docs/cli/headless" },
           {
@@ -126,15 +130,8 @@
             ]
           },
           {
-            "label": "IDE integration",
-            "collapsed": true,
-            "items": [
-              { "label": "Overview", "slug": "docs/ide-integration" },
-              {
-                "label": "Developer guide: ACP mode",
-                "slug": "docs/cli/acp-mode"
-              }
-            ]
+            "label": "ACP mode",
+            "slug": "docs/cli/acp-mode"
           },
           {
             "label": "MCP servers",
@@ -208,12 +205,7 @@
             "label": "Behavioral evaluations",
             "slug": "docs/behavioral-evals"
           },
-          { "label": "Contribution guide", "slug": "docs/contributing" },
           { "label": "Integration testing", "slug": "docs/integration-tests" },
-          {
-            "label": "Issue and PR automation",
-            "slug": "docs/issue-and-pr-automation"
-          },
           { "label": "Local development", "slug": "docs/local-development" },
           { "label": "NPM package structure", "slug": "docs/npm" }
         ]
@@ -253,10 +245,6 @@
         "items": [
           { "label": "FAQ", "slug": "docs/resources/faq" },
           {
-            "label": "Quota and pricing",
-            "slug": "docs/resources/quota-and-pricing"
-          },
-          {
             "label": "Terms and privacy",
             "slug": "docs/resources/tos-privacy"
           },
@@ -265,19 +253,6 @@
             "slug": "docs/resources/troubleshooting"
           },
           { "label": "Uninstall", "slug": "docs/resources/uninstall" }
-        ]
-      }
-    ]
-  },
-  {
-    "label": "releases_tab",
-    "items": [
-      {
-        "label": "Releases",
-        "items": [
-          { "label": "Release notes", "slug": "docs/changelogs/" },
-          { "label": "Stable release", "slug": "docs/changelogs/latest" },
-          { "label": "Preview release", "slug": "docs/changelogs/preview" }
         ]
       }
     ]

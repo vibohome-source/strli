@@ -40,9 +40,9 @@ will only be asked once per folder.
 
 ### Trust prompt in the macOS Seatbelt sandbox
 
-When you run Strli Agent in the [macOS Seatbelt sandbox](./sandbox.md), Gemini
-CLI can't read or write `~/.strli/trustedFolders.json` from inside the sandbox.
-Instead, it resolves folder trust before it starts the sandbox:
+When you run Strli Agent in the [macOS Seatbelt sandbox](./sandbox.md), Strli
+Agent can't read or write `~/.strli/trustedFolders.json` from inside the
+sandbox. Instead, it resolves folder trust before it starts the sandbox:
 
 - If the folder already has a trust decision, Strli Agent applies it to the
   sandboxed session without asking again.
@@ -110,8 +110,8 @@ protect you. In this mode, the following features are disabled:
     commands from .toml files, including both project-specific and global user
     commands.
 
-Granting trust to a folder unlocks the full functionality of Strli Agent for that
-workspace.
+Granting trust to a folder unlocks the full functionality of Strli Agent for
+that workspace.
 
 ## Headless and automated environments
 
@@ -124,22 +124,22 @@ To proceed in these environments, you can bypass the trust check using one of
 the following methods:
 
 - **Command-line flag:** Run the CLI with the `--skip-trust` flag.
-- **Environment variable:** Set the `GEMINI_CLI_TRUST_WORKSPACE=true`
-  environment variable.
+- **Environment variable:** Set the `STRLI_TRUST_WORKSPACE=true` environment
+  variable.
 
 These methods will trust the current workspace for the duration of the session
 without prompting.
 
 For detailed instructions on managing folder trust within CI/CD workflows,
 review the
-[Strli Agent trust guidance for GitHub Actions](https://github.com/google-github-actions/run-strli-cli/blob/main/docs/trust-guidance.md).
+[Strli Agent trust guidance for GitHub Actions](https://github.com/google-github-actions/run-strli-agent/blob/main/docs/trust-guidance.md).
 
 ## Overriding the trust file location
 
 By default, trust settings are saved to `~/.strli/trustedFolders.json`. If you
 need to store this file in a different location, you can set the
-`GEMINI_CLI_TRUSTED_FOLDERS_PATH` environment variable to the desired absolute
-file path.
+`STRLI_TRUSTED_FOLDERS_PATH` environment variable to the desired absolute file
+path.
 
 ## Managing your trust settings
 
@@ -154,14 +154,8 @@ options:
   untrusted folder rules, you can inspect the contents of the
   `~/.strli/trustedFolders.json` file in your home directory.
 
-## The trust check process (advanced)
+## The trust check process
 
-For advanced users, it's helpful to know the exact order of operations for how
-trust is determined:
-
-1.  **IDE trust signal**: If you are using the
-    [IDE Integration](../ide-integration/index.md), the CLI first asks the IDE
-    if the workspace is trusted. The IDE's response takes highest priority.
-
-2.  **Local trust file**: If the IDE is not connected, the CLI checks the
-    central `~/.strli/trustedFolders.json` file.
+Strli Agent determines workspace trust using the central
+`~/.strli/trustedFolders.json` file (unless overridden by
+`STRLI_TRUST_WORKSPACE`).

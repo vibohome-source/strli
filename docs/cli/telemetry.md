@@ -1,11 +1,11 @@
 # Observability with OpenTelemetry
 
 Observability is the key to turning experimental AI into reliable software.
-Strli Agent provides built-in support for OpenTelemetry, transforming every agent
-interaction into a rich stream of logs, metrics, and traces. This three-pillar
-approach gives you the high-fidelity visibility needed to understand agent
-behavior, optimize performance, and ensure reliability across your entire
-workflow.
+Strli Agent provides built-in support for OpenTelemetry, transforming every
+agent interaction into a rich stream of logs, metrics, and traces. This
+three-pillar approach gives you the high-fidelity visibility needed to
+understand agent behavior, optimize performance, and ensure reliability across
+your entire workflow.
 
 Whether you are debugging a complex tool interaction locally or monitoring
 enterprise-wide usage in the cloud, Strli Agent's observability system provides
@@ -19,8 +19,8 @@ industry-standard observability framework.
 
 The observability system provides:
 
-- Universal compatibility: Export to any OpenTelemetry backend (Strli Cloud,
-  Jaeger, Prometheus, Datadog, etc.).
+- Universal compatibility: Export to any OpenTelemetry backend (Jaeger,
+  Prometheus, Datadog, or local OTLP collectors).
 - Standardized data: Use consistent formats and collection methods across your
   toolchain.
 - Future-proof integration: Connect with existing and future observability
@@ -35,175 +35,24 @@ The observability system provides:
 You control telemetry behavior through the `.strli/settings.json` file.
 Environment variables can override these settings.
 
-| Setting        | Environment Variable              | Description                                         | Values            | Default                 |
-| -------------- | --------------------------------- | --------------------------------------------------- | ----------------- | ----------------------- |
-| `enabled`      | `GEMINI_TELEMETRY_ENABLED`        | Enable or disable telemetry                         | `true`/`false`    | `false`                 |
-| `traces`       | `GEMINI_TELEMETRY_TRACES_ENABLED` | Enable detailed attribute tracing                   | `true`/`false`    | `false`                 |
-| `target`       | `GEMINI_TELEMETRY_TARGET`         | Where to send telemetry data                        | `"gcp"`/`"local"` | `"local"`               |
-| `otlpEndpoint` | `GEMINI_TELEMETRY_OTLP_ENDPOINT`  | OTLP collector endpoint                             | URL string        | `http://localhost:4317` |
-| `otlpProtocol` | `GEMINI_TELEMETRY_OTLP_PROTOCOL`  | OTLP transport protocol                             | `"grpc"`/`"http"` | `"grpc"`                |
-| `otlpHeaders`  | `GEMINI_TELEMETRY_OTLP_HEADERS`   | Custom headers for OTLP exporter requests           | JSON/`key=value`  | -                       |
-| `outfile`      | `GEMINI_TELEMETRY_OUTFILE`        | Save telemetry to file (overrides `otlpEndpoint`)   | file path         | -                       |
-| `logPrompts`   | `GEMINI_TELEMETRY_LOG_PROMPTS`    | Include prompts in telemetry logs                   | `true`/`false`    | `true`                  |
-| `useCollector` | `GEMINI_TELEMETRY_USE_COLLECTOR`  | Use external OTLP collector (advanced)              | `true`/`false`    | `false`                 |
-| `useCliAuth`   | `GEMINI_TELEMETRY_USE_CLI_AUTH`   | Use CLI credentials for telemetry (GCP target only) | `true`/`false`    | `false`                 |
-| -              | `GEMINI_CLI_SURFACE`              | Optional custom label for traffic reporting         | string            | -                       |
+| Setting        | Environment Variable              | Description                                       | Values            | Default                 |
+| -------------- | --------------------------------- | ------------------------------------------------- | ----------------- | ----------------------- |
+| `enabled`      | `GEMINI_TELEMETRY_ENABLED`        | Enable or disable telemetry                       | `true`/`false`    | `false`                 |
+| `traces`       | `GEMINI_TELEMETRY_TRACES_ENABLED` | Enable detailed attribute tracing                 | `true`/`false`    | `false`                 |
+| `target`       | `GEMINI_TELEMETRY_TARGET`         | Where to send telemetry data                      | `"local"`         | `"local"`               |
+| `otlpEndpoint` | `GEMINI_TELEMETRY_OTLP_ENDPOINT`  | OTLP collector endpoint                           | URL string        | `http://localhost:4317` |
+| `otlpProtocol` | `GEMINI_TELEMETRY_OTLP_PROTOCOL`  | OTLP transport protocol                           | `"grpc"`/`"http"` | `"grpc"`                |
+| `otlpHeaders`  | `GEMINI_TELEMETRY_OTLP_HEADERS`   | Custom headers for OTLP exporter requests         | JSON/`key=value`  | -                       |
+| `outfile`      | `GEMINI_TELEMETRY_OUTFILE`        | Save telemetry to file (overrides `otlpEndpoint`) | file path         | -                       |
+| `logPrompts`   | `GEMINI_TELEMETRY_LOG_PROMPTS`    | Include prompts in telemetry logs                 | `true`/`false`    | `true`                  |
+| `useCollector` | `GEMINI_TELEMETRY_USE_COLLECTOR`  | Use external OTLP collector (advanced)            | `true`/`false`    | `false`                 |
+| -              | `STRLI_SURFACE`                   | Optional custom label for traffic reporting       | string            | -                       |
 
 **Note on boolean environment variables:** For boolean settings like `enabled`,
 setting the environment variable to `true` or `1` enables the feature.
 
 For detailed configuration information, see the
 [Configuration guide](../reference/configuration.md).
-
-## Strli Cloud telemetry
-
-You can export telemetry data directly to Strli Cloud Trace, Cloud Monitoring,
-and Cloud Logging.
-
-### Prerequisites
-
-You must complete several setup steps before enabling Strli Cloud telemetry.
-
-1.  Set your Strli Cloud project ID:
-
-    - To send telemetry to a separate project:
-
-      **macOS/Linux**
-
-      ```bash
-      export OTLP_STRLI_CLOUD_PROJECT="your-telemetry-project-id"
-      ```
-
-      **Windows (PowerShell)**
-
-      ```powershell
-      $env:OTLP_STRLI_CLOUD_PROJECT="your-telemetry-project-id"
-      ```
-
-    - To send telemetry to the same project as inference:
-
-      **macOS/Linux**
-
-      ```bash
-      export STRLI_CLOUD_PROJECT="your-project-id"
-      ```
-
-      **Windows (PowerShell)**
-
-      ```powershell
-      $env:STRLI_CLOUD_PROJECT="your-project-id"
-      ```
-
-2.  Authenticate with Strli Cloud using one of these methods:
-
-    - **Method A: Application Default Credentials (ADC)**: Use this method for
-      service accounts or standard `gcloud` authentication.
-
-      - For user accounts:
-        ```bash
-        strli auth application-default login
-        ```
-      - For service accounts:
-
-        **macOS/Linux**
-
-        ```bash
-        export STRLI_APPLICATION_CREDENTIALS="/path/to/your/service-account.json"
-        ```
-
-        **Windows (PowerShell)**
-
-        ```powershell
-        $env:STRLI_APPLICATION_CREDENTIALS="C:\path\to\your\service-account.json"
-        ```
-
-    * **Method B: CLI Auth** (Direct export only): Simplest method for local
-      users. Strli Agent uses the same OAuth credentials you used for login. To
-      enable this, set `useCliAuth: true` in your `.strli/settings.json`:
-
-      ```json
-      {
-        "telemetry": {
-          "enabled": true,
-          "target": "gcp",
-          "useCliAuth": true
-        }
-      }
-      ```
-
-<!-- prettier-ignore -->
-> [!NOTE]
-> This setting requires **Direct export** (in-process exporters)
-> and cannot be used when `useCollector` is `true`. If both are enabled,
-> telemetry will be disabled.
-
-3.  Ensure your account or service account has these IAM roles:
-
-    - Cloud Trace Agent
-    - Monitoring Metric Writer
-    - Logs Writer
-
-4.  Enable the required Strli Cloud APIs:
-    ```bash
-    gcloud services enable \
-      cloudtrace.googleapis.com \
-      monitoring.googleapis.com \
-      logging.googleapis.com \
-      --project="$OTLP_STRLI_CLOUD_PROJECT"
-    ```
-
-### Direct export
-
-We recommend using direct export to send telemetry directly to Strli Cloud
-services.
-
-1.  Enable telemetry in `.strli/settings.json`:
-    ```json
-    {
-      "telemetry": {
-        "enabled": true,
-        "target": "gcp"
-      }
-    }
-    ```
-2.  Run Strli Agent and send prompts.
-3.  View logs, metrics, and traces in the Strli Cloud Console. See
-    [View Strli Cloud telemetry](#view-google-cloud-telemetry) for details.
-
-### View Strli Cloud telemetry
-
-After you enable telemetry and run Strli Agent, you can view your data in the
-Strli Cloud Console.
-
-- **Logs:** [Logs Explorer](https://console.cloud.google.com/logs/)
-- **Metrics:**
-  [Metrics Explorer](https://console.cloud.google.com/monitoring/metrics-explorer)
-- **Traces:** [Trace Explorer](https://console.cloud.google.com/traces/list)
-
-For detailed information on how to use these tools, see the following official
-Strli Cloud documentation:
-
-- [View and analyze logs with Logs Explorer](https://cloud.google.com/logging/docs/view/logs-explorer-interface)
-- [Create charts with Metrics Explorer](https://cloud.google.com/monitoring/charts/metrics-explorer)
-- [Find and explore traces](https://cloud.google.com/trace/docs/finding-traces)
-
-#### Monitoring dashboards
-
-Strli Agent provides a pre-configured
-[Strli Cloud Monitoring](https://cloud.google.com/monitoring) dashboard to
-visualize your telemetry.
-
-Find this dashboard under **Strli Cloud Monitoring Dashboard Templates** as
-"**Strli Agent Monitoring**".
-
-![Strli Agent Monitoring Dashboard Overview](/docs/assets/monitoring-dashboard-overview.png)
-
-![Strli Agent Monitoring Dashboard Metrics](/docs/assets/monitoring-dashboard-metrics.png)
-
-![Strli Agent Monitoring Dashboard Logs](/docs/assets/monitoring-dashboard-logs.png)
-
-To learn more, see
-[Instant insights: Strli Agent’s pre-configured monitoring dashboards](https://cloud.google.com/blog/topics/developers-practitioners/instant-insights-strli-clis-new-pre-configured-monitoring-dashboards/).
 
 ## Local telemetry
 
@@ -226,57 +75,13 @@ recommend using file-based output for local development.
 For advanced local telemetry setups (such as Jaeger or Genkit), see the
 [Local development guide](../local-development.md#viewing-traces).
 
-## Client identification
-
-Strli Agent includes identifiers in its `User-Agent` header to help you
-differentiate and report on API traffic from different environments (for
-example, identifying calls from Gemini Code Assist versus a standard terminal).
-
-### Automatic identification
-
-Most integrated environments are identified automatically without additional
-configuration. The identifier is included as a prefix to the `User-Agent` and as
-a "surface" tag in the parenthetical metadata.
-
-| Environment                         | User-Agent Prefix            | Surface Tag |
-| :---------------------------------- | :--------------------------- | :---------- |
-| **Gemini Code Assist (Agent Mode)** | `GeminiCLI-a2a-server`       | `vscode`    |
-| **Zed (via ACP)**                   | `GeminiCLI-acp-zed`          | `zed`       |
-| **XCode (via ACP)**                 | `GeminiCLI-acp-xcode`        | `xcode`     |
-| **IntelliJ IDEA (via ACP)**         | `GeminiCLI-acp-intellijidea` | `jetbrains` |
-| **Standard Terminal**               | `GeminiCLI`                  | `terminal`  |
-
-**Example User-Agent:**
-`GeminiCLI-a2a-server/0.34.0/strli-pro (linux; x64; vscode)`
-
-### Custom identification
-
-You can provide a custom identifier for your own scripts or automation by
-setting the `GEMINI_CLI_SURFACE` environment variable. This is useful for
-tracking specific internal tools or distribution channels in your GCP logs.
-
-**macOS/Linux**
-
-```bash
-export GEMINI_CLI_SURFACE="my-custom-tool"
-```
-
-**Windows (PowerShell)**
-
-```powershell
-$env:GEMINI_CLI_SURFACE="my-custom-tool"
-```
-
-When set, the value appears at the end of the `User-Agent` parenthetical:
-`GeminiCLI/0.34.0/strli-pro (linux; x64; my-custom-tool)`
-
 ## Logs, metrics, and traces
 
 This section describes the structure of logs, metrics, and traces generated by
 Strli Agent.
 
-Strli Agent includes `session.id`, `installation.id`, `active_approval_mode`, and
-`user.email` (when authenticated) as common attributes on all data.
+Strli Agent includes `session.id`, `installation.id`, `active_approval_mode`,
+and `user.email` (when authenticated) as common attributes on all data.
 
 ### Logs
 
@@ -500,11 +305,11 @@ Emitted for each file creation, read, or update.
 
 #### API
 
-API logs capture requests, responses, and errors from Gemini API.
+API logs capture requests, responses, and errors from configured model API.
 
 ##### `strli_cli.api_request`
 
-Request sent to Gemini API.
+Request sent to configured model API.
 
 <details>
 <summary>Attributes</summary>
@@ -518,7 +323,7 @@ Request sent to Gemini API.
 
 ##### `strli_cli.api_response`
 
-Response received from Gemini API.
+Response received from configured model API.
 
 <details>
 <summary>Attributes</summary>
@@ -1256,7 +1061,7 @@ Every trace captures rich metadata via standard span attributes.
 - `gen_ai.operation.name`: High-level operation (for example, `tool_call`,
   `llm_call`, `user_prompt`, `system_prompt`, `agent_call`, or
   `schedule_tool_calls`).
-- `gen_ai.agent.name`: Set to `strli-cli`.
+- `gen_ai.agent.name`: Set to `strli-agent`.
 - `gen_ai.agent.description`: The service agent description.
 - `gen_ai.input.messages`: Input data or metadata.
 - `gen_ai.output.messages`: Output data or results.

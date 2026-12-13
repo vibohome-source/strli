@@ -166,7 +166,7 @@ The available modes are:
 
 | Mode         | Description                                                                                                                                                                                 |
 | :----------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `persistent` | **(Default)** Launches Chrome with a persistent profile stored at `~/.strli/cli-browser-profile/`. Cookies, history, and settings are preserved between sessions.                          |
+| `persistent` | **(Default)** Launches Chrome with a persistent profile stored at `~/.strli/cli-browser-profile/`. Cookies, history, and settings are preserved between sessions.                           |
 | `isolated`   | Launches Chrome with a temporary profile that is deleted after each session. Use this for clean-state automation.                                                                           |
 | `existing`   | Attaches to an already-running Chrome instance. You must enable remote debugging first by navigating to `chrome://inspect/#remote-debugging` in Chrome. No new browser process is launched. |
 
@@ -249,11 +249,6 @@ When enabled, the agent gains access to the `analyze_screenshot` tool, which
 captures a screenshot and sends it to the vision model for analysis. The model
 returns coordinates and element descriptions that the browser agent uses with
 the `click_at` tool for precise, coordinate-based interactions.
-
-<!-- prettier-ignore -->
-> [!NOTE]
-> The visual agent requires API key or Strli Cloud authentication. It is
-> not available when using "Sign in with Google".
 
 #### Sandbox support
 
@@ -366,7 +361,7 @@ it yourself; just report it.
 | `kind`         | string | No       | `local` (default) or `remote`.                                                                                                                                                                                |
 | `tools`        | array  | No       | List of tool names this agent can use. Supports wildcards: `*` (all tools), `mcp_*` (all MCP tools), `mcp_server_*` (all tools from a server). **If omitted, it inherits all tools from the parent session.** |
 | `mcpServers`   | object | No       | Configuration for inline Model Context Protocol (MCP) servers isolated to this specific agent.                                                                                                                |
-| `model`        | string | No       | Specific model to use (for example, `strli-3-preview`). Defaults to `inherit` (uses the main session model).                                                                                                 |
+| `model`        | string | No       | Specific model to use (for example, `strli-3-preview`). Defaults to `inherit` (uses the main session model).                                                                                                  |
 | `temperature`  | number | No       | Model temperature (0.0 - 2.0). Defaults to `1`.                                                                                                                                                               |
 | `max_turns`    | number | No       | Maximum number of conversation turns allowed for this agent before it must return. Defaults to `30`.                                                                                                          |
 | `timeout_mins` | number | No       | Maximum execution time in minutes. Defaults to `10`.                                                                                                                                                          |
@@ -577,7 +572,7 @@ that your subagent was called with a specific prompt and the given description.
 Strli Agent can also delegate tasks to remote subagents using the Agent-to-Agent
 (A2A) protocol.
 
-See the [Remote Subagents documentation](remote-agents) for detailed
+See the [Remote Subagents documentation](./remote-agents.md) for detailed
 configuration, authentication, and usage instructions.
 
 ## Extension subagents

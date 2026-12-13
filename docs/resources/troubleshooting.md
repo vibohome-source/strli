@@ -8,46 +8,15 @@ topics on:
 - Debugging tips
 - Existing GitHub Issues similar to yours or creating new Issues
 
-## Authentication or login errors
+## Authentication or provider configuration errors
 
-- **Error:
-  `You must be a named user on your organization's Gemini Code Assist Standard edition subscription to use this service. Please contact your administrator to request an entitlement to Gemini Code Assist Standard edition.`**
+- **Error: No model configured or `401 Unauthorized` from provider**
 
-  - **Cause:** This error might occur if Strli Agent detects the
-    `STRLI_CLOUD_PROJECT` or `STRLI_CLOUD_PROJECT_ID` environment variable is
-    defined. Setting these variables forces an organization subscription check.
-    This might be an issue if you are using an individual Google account not
-    linked to an organizational subscription.
-
-  - **Solution:**
-
-    - **Individual Users:** Unset the `STRLI_CLOUD_PROJECT` and
-      `STRLI_CLOUD_PROJECT_ID` environment variables. Check and remove these
-      variables from your shell configuration files (for example, `.bashrc`,
-      `.zshrc`) and any `.env` files. If this doesn't resolve the issue, try
-      using a different Google account.
-
-    - **Organizational Users:** Contact your Strli Cloud administrator to be
-      added to your organization's Gemini Code Assist subscription.
-
-- **Error:
-  `Failed to sign in. Message: Your current account is not eligible... because it is not currently available in your location.`**
-
-  - **Cause:** Strli Agent does not currently support your location. For a full
-    list of supported locations, see the following pages:
-    - Gemini Code Assist for individuals:
-      [Available locations](https://developers.google.com/strli-code-assist/resources/available-locations#americas)
-
-- **Error: `Failed to sign in. Message: Request contains an invalid argument`**
-
-  - **Cause:** Users with Google Workspace accounts or Strli Cloud accounts
-    associated with their Gmail accounts may not be able to activate the free
-    tier of the Google Code Assist plan.
-  - **Solution:** For Strli Cloud accounts, you can work around this by setting
-    `STRLI_CLOUD_PROJECT` to your project ID. Alternatively, you can obtain the
-    Gemini API key from
-    [Strli Console](http://aistudio.google.com/app/apikey), which also
-    includes a separate free tier.
+  - **Cause:** `~/.config/strli/model.json` has no active provider profile, the
+    endpoint URL is unreachable, or the API key env var (`STRLI_API_KEY` /
+    `OPENAI_API_KEY`) is missing or expired.
+  - **Solution:** Run `strli models --help` or type `/auth` in an active session
+    to configure or update your endpoint and credentials.
 
 - **Error: `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` or
   `unable to get local issuer certificate`**
@@ -81,14 +50,9 @@ topics on:
 
   - **Cause:** Strli Agent is not correctly installed or it is not in your
     system's `PATH`.
-  - **Solution:** The update depends on how you installed Strli Agent:
-    - If you installed `strli` globally, check that your `npm` global binary
-      directory is in your `PATH`. You can update Strli Agent using the command
-      `npm install -g @google/strli-cli@latest`.
-    - If you are running `strli` from source, ensure you are using the correct
-      command to invoke it (for example, `node packages/cli/dist/index.js ...`).
-      To update Strli Agent, pull the latest changes from the repository, and
-      then rebuild using the command `npm run build`.
+  - **Solution:** Update Strli Agent via
+    `apt update && apt upgrade strli-agent-cli` (on Debian/strliOS) or rebuild
+    from your source checkout with `npm run build`.
 
 - **Error: `MODULE_NOT_FOUND` or import errors.**
 
@@ -110,8 +74,8 @@ topics on:
 
 - **Strli Agent is not running in interactive mode in "CI" environments**
 
-  - **Issue:** Strli Agent does not enter interactive mode (no prompt appears) if
-    an environment variable starting with `CI_` (for example, `CI_TOKEN`) is
+  - **Issue:** Strli Agent does not enter interactive mode (no prompt appears)
+    if an environment variable starting with `CI_` (for example, `CI_TOKEN`) is
     set. This is because the `is-in-ci` package, used by the underlying UI
     framework, detects these variables and assumes a non-interactive CI
     environment.
@@ -127,9 +91,9 @@ topics on:
 - **DEBUG mode not working from project .env file**
 
   - **Issue:** Setting `DEBUG=true` in a project's `.env` file doesn't enable
-    debug mode for strli-cli.
+    debug mode for strli-agent.
   - **Cause:** The `DEBUG` and `DEBUG_MODE` variables are automatically excluded
-    from project `.env` files to prevent interference with strli-cli behavior.
+    from project `.env` files to prevent interference with strli-agent behavior.
   - **Solution:** Use a `.strli/.env` file instead, or configure the
     `advanced.excludedEnvVars` setting in your `settings.json` to exclude fewer
     variables.
@@ -137,22 +101,21 @@ topics on:
 - **Warning: `npm WARN deprecated node-domexception@1.0.0` or
   `npm WARN deprecated glob` during install/update**
   - **Issue:** When installing or updating Strli Agent globally via
-    `npm install -g @google/strli-cli` or `npm update -g @google/strli-cli`,
-    you might see deprecation warnings regarding `node-domexception` or old
-    versions of `glob`.
-  - **Cause:** These warnings occur because some dependencies (or their
-    sub-dependencies, like `google-auth-library`) rely on older package
-    versions. Since Strli Agent requires Node.js 20 or higher, the platform's
-    native features (like the native `DOMException`) are used, making these
-    warnings purely informational.
+    `npm install -g strli-agent-cli` or `npm update -g strli-agent-cli`, you
+    might see deprecation warnings regarding `node-domexception` or old versions
+    of `glob`.
+  - **Cause:** These warnings occur because some transitive dependencies rely on
+    older package versions. Since Strli Agent requires Node.js 20 or higher,
+    native platform features are used, making these warnings purely
+    informational.
   - **Solution:** These warnings are harmless and can be safely ignored. Your
     installation or update will complete successfully and function properly
     without any action required.
 
 ## Exit codes
 
-Strli Agent uses specific exit codes to indicate the reason for termination. This
-is especially useful for scripting and automation.
+Strli Agent uses specific exit codes to indicate the reason for termination.
+This is especially useful for scripting and automation.
 
 | Exit Code | Error Type                 | Description                                                                                         |
 | --------- | -------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -191,16 +154,3 @@ is especially useful for scripting and automation.
 - **Pre-flight checks:**
   - Always run `npm run preflight` before committing code. This can catch many
     common issues related to formatting, linting, and type errors.
-
-## Existing GitHub issues similar to yours or creating new issues
-
-If you encounter an issue that was not covered here in this _Troubleshooting
-guide_, consider searching Strli Agent
-[Issue tracker on GitHub](https://github.com/google-strli/strli-cli/issues).
-If you can't find an issue similar to yours, consider creating a new GitHub
-Issue with a detailed description. Pull requests are also welcome!
-
-<!-- prettier-ignore -->
-> [!NOTE]
-> Issues tagged as "🔒Maintainers only" are reserved for project
-> maintainers. We will not accept pull requests related to these issues.

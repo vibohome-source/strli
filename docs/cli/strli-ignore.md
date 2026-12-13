@@ -1,13 +1,12 @@
 # Ignoring files
 
-This document provides an overview of the Gemini Ignore (`.strliignore`)
-feature of Strli Agent.
+This document provides an overview of the Strli Ignore (`.strliignore`) feature
+of Strli Agent.
 
 Strli Agent includes the ability to automatically ignore files, similar to
-`.gitignore` (used by Git) and `.aiexclude` (used by Gemini Code Assist). Adding
-paths to your `.strliignore` file will exclude them from tools that support
-this feature, although they will still be visible to other services (such as
-Git).
+`.gitignore` (used by Git). Adding paths to your `.strliignore` file will
+exclude them from tools that support this feature, although they will still be
+visible to other services (such as Git).
 
 ## How it works
 
@@ -16,14 +15,13 @@ will exclude matching files and directories from their operations. For example,
 when you use the `@` command to share files, any paths in your `.strliignore`
 file will be automatically excluded.
 
-For the most part, `.strliignore` follows the conventions of `.gitignore`
-files:
+For the most part, `.strliignore` follows the conventions of `.gitignore` files:
 
 - Blank lines and lines starting with `#` are ignored.
 - Standard glob patterns are supported (such as `*`, `?`, and `[]`).
 - Putting a `/` at the end will only match directories.
-- Putting a `/` at the beginning anchors the path relative to the
-  `.strliignore` file.
+- Putting a `/` at the beginning anchors the path relative to the `.strliignore`
+  file.
 - `!` negates a pattern.
 
 You can update your `.strliignore` file at any time. To apply the changes, you

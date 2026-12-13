@@ -1,7 +1,7 @@
 # Web fetch tool (`web_fetch`)
 
-The `web_fetch` tool allows the Gemini agent to retrieve and process content
-from specific URLs provided in your prompt.
+The `web_fetch` tool allows Strli Agent to retrieve and process content from
+specific URLs provided in your prompt.
 
 ## Technical reference
 
@@ -23,11 +23,10 @@ specific operations like summarization or extraction.
 - **Confirmation:** Triggers a confirmation dialog showing the converted URLs.
 - **Plan Mode:** In [Plan Mode](../cli/plan-mode.md), `web_fetch` is available
   but always requires explicit user confirmation (`ask_user`).
-- **Processing:** Uses the Gemini API's `urlContext` for retrieval.
-- **Fallback:** If API access fails, the tool attempts to fetch raw content
-  directly from your local machine (with destination IP validation and
-  connection pinning applied).
-- **Formatting:** Returns a synthesized response with source attribution.
+- **Processing:** Fetches target URL content directly with destination IP
+  validation, connection pinning, and `Strli-Agent/<version>` `User-Agent`
+  identification.
+- **Formatting:** Returns extracted text content with source attribution.
 
 ## Use cases
 

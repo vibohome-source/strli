@@ -1,9 +1,9 @@
 # Provide context with STRLI.md files
 
-Context files, which use the default name `STRLI.md`, are a powerful feature
-for providing instructional context to the Gemini model. You can use these files
-to give project-specific instructions, define a persona, or provide coding style
-guides to make the AI's responses more accurate and tailored to your needs.
+Context files, which use the default name `STRLI.md`, are a powerful feature for
+providing instructional context to the model. You can use these files to give
+project-specific instructions, define a persona, or provide coding style guides
+to make the AI's responses more accurate and tailored to your needs.
 
 Instead of repeating instructions in every prompt, you can define them once in a
 context file.
@@ -39,8 +39,8 @@ quick visual cue of the active instructional context.
 
 ### Example `STRLI.md` file
 
-Here is an example of what you can include in a `STRLI.md` file at the root of
-a TypeScript project:
+Here is an example of what you can include in a `STRLI.md` file at the root of a
+TypeScript project:
 
 ```markdown
 # Project: My TypeScript Library
@@ -65,8 +65,8 @@ You can interact with the loaded context files by using the `/memory` command.
 - **`/memory show`**: Displays the full, concatenated content of the current
   hierarchical memory. This lets you inspect the exact instructional context
   being provided to the model.
-- **`/memory reload`**: Forces a re-scan and reload of all `STRLI.md` files
-  from all configured locations.
+- **`/memory reload`**: Forces a re-scan and reload of all `STRLI.md` files from
+  all configured locations.
 
 ## Modularize context with imports
 

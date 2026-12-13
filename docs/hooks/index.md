@@ -1,13 +1,13 @@
 # Strli Agent hooks
 
-Hooks are scripts or programs that Strli Agent executes at specific points in the
-agentic loop, allowing you to intercept and customize behavior without modifying
-the CLI's source code.
+Hooks are scripts or programs that Strli Agent executes at specific points in
+the agentic loop, allowing you to intercept and customize behavior without
+modifying the CLI's source code.
 
 ## What are hooks?
 
-Hooks run synchronously as part of the agent loop—when a hook event fires,
-Strli Agent waits for all matching hooks to complete before continuing.
+Hooks run synchronously as part of the agent loop—when a hook event fires, Strli
+Agent waits for all matching hooks to complete before continuing.
 
 With hooks, you can:
 
@@ -64,8 +64,8 @@ Hooks communicate via `stdin` (Input) and `stdout` (Output).
    fail. The CLI will default to "Allow" and treat the entire output as a
    `systemMessage`.
 3. **Debug via Stderr**: Use `stderr` for **all** logging and debugging (for
-   example, `echo "debug" >&2`). Strli Agent captures `stderr` but never attempts
-   to parse it as JSON.
+   example, `echo "debug" >&2`). Strli Agent captures `stderr` but never
+   attempts to parse it as JSON.
 
 #### Exit codes
 
@@ -96,7 +96,7 @@ multiple layers in the following order of precedence (highest to lowest):
 
 1.  **Project settings**: `.strli/settings.json` in the current directory.
 2.  **User settings**: `~/.strli/settings.json`.
-3.  **System settings**: `/etc/strli-cli/settings.json`.
+3.  **System settings**: `/etc/strli-agent/settings.json`.
 4.  **Extensions**: Hooks defined by installed extensions.
 
 ### Configuration schema

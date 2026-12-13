@@ -6,8 +6,8 @@ for either npx or a global npm installation.
 ## Method 1: Using npx
 
 npx runs packages from a temporary cache without a permanent installation. To
-"uninstall" the CLI, you must clear this cache, which will remove strli-cli and
-any other packages previously executed with npx.
+"uninstall" the CLI, you must clear this cache, which will remove strli-agent
+and any other packages previously executed with npx.
 
 The npx cache is a directory named `_npx` inside your main npm cache folder. You
 can find your npm cache path by running `npm config get cache`.
@@ -29,11 +29,11 @@ Remove-Item -Path (Join-Path $env:LocalAppData "npm-cache\_npx") -Recurse -Force
 ## Method 2: Using npm (global install)
 
 If you installed the CLI globally (for example,
-`npm install -g @google/strli-cli`), use the `npm uninstall` command with the
-`-g` flag to remove it.
+`npm install -g strli-agent-cli`), use the `npm uninstall` command with the `-g`
+flag to remove it.
 
 ```bash
-npm uninstall -g @google/strli-cli
+npm uninstall -g strli-agent-cli
 ```
 
 This command completely removes the package from your system.
@@ -41,17 +41,17 @@ This command completely removes the package from your system.
 ## Method 3: Homebrew
 
 If you installed the CLI globally using Homebrew (for example,
-`brew install strli-cli`), use the `brew uninstall` command to remove it.
+`brew install strli-agent`), use the `brew uninstall` command to remove it.
 
 ```bash
-brew uninstall strli-cli
+brew uninstall strli-agent
 ```
 
 ## Method 4: MacPorts
 
 If you installed the CLI globally using MacPorts (for example,
-`sudo port install strli-cli`), use the `port uninstall` command to remove it.
+`sudo port install strli-agent`), use the `port uninstall` command to remove it.
 
 ```bash
-sudo port uninstall strli-cli
+sudo port uninstall strli-agent
 ```

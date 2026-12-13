@@ -1,9 +1,9 @@
 # Strli Agent for the enterprise
 
 This document outlines configuration patterns and best practices for deploying
-and managing Strli Agent in an enterprise environment. By leveraging system-level
-settings, administrators can enforce security policies, manage tool access, and
-ensure a consistent experience for all users.
+and managing Strli Agent in an enterprise environment. By leveraging
+system-level settings, administrators can enforce security policies, manage tool
+access, and ensure a consistent experience for all users.
 
 <!-- prettier-ignore -->
 > [!WARNING]
@@ -47,7 +47,7 @@ Here is how settings from different levels are combined.
       "theme": "default-corporate-theme"
     },
     "context": {
-      "includeDirectories": ["/etc/strli-cli/common-context"]
+      "includeDirectories": ["/etc/strli-agent/common-context"]
     }
   }
   ```
@@ -103,7 +103,7 @@ Here is how settings from different levels are combined.
       }
     },
     "context": {
-      "includeDirectories": ["/etc/strli-cli/global-context"]
+      "includeDirectories": ["/etc/strli-agent/global-context"]
     }
   }
   ```
@@ -129,10 +129,10 @@ This results in the following merged configuration:
     },
     "context": {
       "includeDirectories": [
-        "/etc/strli-cli/common-context",
+        "/etc/strli-agent/common-context",
         "~/strli-context",
         "./project-context",
-        "/etc/strli-cli/global-context"
+        "/etc/strli-agent/global-context"
       ]
     }
   }
@@ -149,10 +149,10 @@ This results in the following merged configuration:
   Defaults, User, Workspace, and then System Overrides.
 
 - **Location**:
-  - **Linux**: `/etc/strli-cli/settings.json`
-  - **Windows**: `C:\ProgramData\strli-cli\settings.json`
-  - **macOS**: `/Library/Application Support/GeminiCli/settings.json`
-  - The path can be overridden using the `GEMINI_CLI_SYSTEM_SETTINGS_PATH`
+  - **Linux**: `/etc/strli-agent/settings.json`
+  - **Windows**: `C:\ProgramData\strli-agent\settings.json`
+  - **macOS**: `/Library/Application Support/StrliAgent/settings.json`
+  - The path can be overridden using the `STRLI_SYSTEM_SETTINGS_PATH`
     environment variable.
 - **Control**: This file should be managed by system administrators and
   protected with appropriate file permissions to prevent unauthorized
@@ -163,46 +163,46 @@ configuration patterns described below.
 
 ### Enforcing system settings with a wrapper script
 
-While the `GEMINI_CLI_SYSTEM_SETTINGS_PATH` environment variable provides
+While the `STRLI_SYSTEM_SETTINGS_PATH` environment variable provides
 flexibility, a user could potentially override it to point to a different
 settings file, bypassing the centrally managed configuration. To mitigate this,
 enterprises can deploy a wrapper script or alias that ensures the environment
 variable is always set to the corporate-controlled path.
 
-This approach ensures that no matter how the user calls the `strli` command,
-the enterprise settings are always loaded with the highest precedence.
+This approach ensures that no matter how the user calls the `strli` command, the
+enterprise settings are always loaded with the highest precedence.
 
 **Example wrapper script:**
 
 Administrators can create a script named `strli` and place it in a directory
-that appears earlier in the user's `PATH` than the actual Strli Agent binary (for
-example, `/usr/local/bin/strli`).
+that appears earlier in the user's `PATH` than the actual Strli Agent binary
+(for example, `/usr/local/bin/strli`).
 
 ```bash
 #!/bin/bash
 
 # Enforce the path to the corporate system settings file.
 # This ensures that the company's configuration is always applied.
-export GEMINI_CLI_SYSTEM_SETTINGS_PATH="/etc/strli-cli/settings.json"
+export STRLI_SYSTEM_SETTINGS_PATH="/etc/strli-agent/settings.json"
 
 # Find the original strli executable.
 # This is a simple example; a more robust solution might be needed
 # depending on the installation method.
-REAL_GEMINI_PATH=$(type -aP strli | grep -v "^$(type -P strli)$" | head -n 1)
+REAL_STRLI_PATH=$(type -aP strli | grep -v "^$(type -P strli)$" | head -n 1)
 
-if [ -z "$REAL_GEMINI_PATH" ]; then
+if [ -z "$REAL_STRLI_PATH" ]; then
   echo "Error: The original 'strli' executable was not found." >&2
   exit 1
 fi
 
 # Pass all arguments to the real Strli Agent executable.
-exec "$REAL_GEMINI_PATH" "$@"
+exec "$REAL_STRLI_PATH" "$@"
 ```
 
-By deploying this script, the `GEMINI_CLI_SYSTEM_SETTINGS_PATH` is set within
-the script's environment, and the `exec` command replaces the script process
-with the actual Strli Agent process, which inherits the environment variable.
-This makes it significantly more difficult for a user to bypass the enforced
+By deploying this script, the `STRLI_SYSTEM_SETTINGS_PATH` is set within the
+script's environment, and the `exec` command replaces the script process with
+the actual Strli Agent process, which inherits the environment variable. This
+makes it significantly more difficult for a user to bypass the enforced
 settings.
 
 **PowerShell Profile (Windows alternative):**
@@ -211,7 +211,7 @@ On Windows, administrators can achieve similar results by adding the environment
 variable to the system-wide or user-specific PowerShell profile:
 
 ```powershell
-Add-Content -Path $PROFILE -Value '$env:GEMINI_CLI_SYSTEM_SETTINGS_PATH="C:\ProgramData\strli-cli\settings.json"'
+Add-Content -Path $PROFILE -Value '$env:STRLI_SYSTEM_SETTINGS_PATH="C:\ProgramData\strli-agent\settings.json"'
 ```
 
 ## User isolation in shared environments
@@ -221,15 +221,15 @@ servers), you can isolate Strli Agent state by overriding the user's home
 directory.
 
 By default, Strli Agent stores configuration and history in `~/.strli`. You can
-use the `GEMINI_CLI_HOME` environment variable to point to a unique directory
-for a specific user or job. The CLI will create a `.strli` folder inside the
-specified path.
+use the `STRLI_HOME` environment variable to point to a unique directory for a
+specific user or job. The CLI will create a `.strli` folder inside the specified
+path.
 
 **macOS/Linux**
 
 ```bash
 # Isolate state for a specific job
-export GEMINI_CLI_HOME="/tmp/strli-job-123"
+export STRLI_HOME="/tmp/strli-job-123"
 strli
 ```
 
@@ -237,14 +237,14 @@ strli
 
 ```powershell
 # Isolate state for a specific job
-$env:GEMINI_CLI_HOME="C:\temp\strli-job-123"
+$env:STRLI_HOME="C:\temp\strli-job-123"
 strli
 ```
 
 ## Restricting tool access
 
-You can significantly enhance security by controlling which tools the Gemini
-model can use. This is achieved through the `tools.core` setting and the
+You can significantly enhance security by controlling which tools the model can
+use. This is achieved through the `tools.core` setting and the
 [Policy Engine](../reference/policy-engine.md). For a list of available tools,
 see the [Tools reference](../reference/tools.md).
 
@@ -318,8 +318,8 @@ effectively.
 
 ### How MCP server configurations are merged
 
-Strli Agent loads `settings.json` files from three levels: System, Workspace, and
-User. When it comes to the `mcpServers` object, these configurations are
+Strli Agent loads `settings.json` files from three levels: System, Workspace,
+and User. When it comes to the `mcpServers` object, these configurations are
 **merged**:
 
 1.  **Merging:** The lists of servers from all three levels are combined into a
@@ -421,11 +421,9 @@ list.
 > path fails ownership or write-permission checks and logs a startup security
 > warning. Ensure any secondary scripts, binaries, and dependencies invoked
 > inside wrapper scripts are also locked down. Because `mcp.allowed`
-> automatically approves tool calls from listed servers, we recommend
-> restricting exposed tools with `includeTools`, pinning absolute binary paths
-> inside wrapper scripts, or enforcing remote (`sse` or `http`) server
-> allowlists with
-> [Enterprise Admin Controls](../admin/enterprise-controls.md).
+> approving tool calls from listed servers, we recommend restricting exposed
+> tools with `includeTools` and pinning absolute binary paths inside wrapper
+> scripts.
 
 ### Less secure pattern: Omitting the allowlist
 
@@ -474,10 +472,10 @@ a custom `sandbox.Dockerfile` as described in the
 
 ## Controlling network access via proxy
 
-In corporate environments with strict network policies, you can configure Gemini
-CLI to route all outbound traffic through a corporate proxy. This can be set via
-an environment variable, but it can also be enforced for custom tools via the
-`mcpServers` configuration.
+In corporate environments with strict network policies, you can configure Strli
+Agent to route all outbound traffic through a corporate proxy. This can be set
+via an environment variable, but it can also be enforced for custom tools via
+the `mcpServers` configuration.
 
 **Example (for an MCP server):**
 
@@ -579,8 +577,8 @@ logins from accounts belonging to the specified domains.
 ## Putting it all together: example system `settings.json`
 
 Here is an example of a system `settings.json` file that combines several of the
-patterns discussed above to create a secure, controlled environment for Gemini
-CLI.
+patterns discussed above to create a secure, controlled environment for Strli
+Agent.
 
 ```json
 {

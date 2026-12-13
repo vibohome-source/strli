@@ -1,8 +1,8 @@
 # Shell tool (`run_shell_command`)
 
-The `run_shell_command` tool allows the Gemini model to execute commands
-directly on your system's shell. It is the primary mechanism for the agent to
-interact with your environment beyond simple file edits.
+The `run_shell_command` tool allows the model to execute commands directly on
+your system's shell. It is the primary mechanism for the agent to interact with
+your environment beyond simple file edits.
 
 ## Technical reference
 
@@ -115,8 +115,8 @@ pseudo-terminal (pty). This lets you run commands that require real-time user
 input, such as text editors (`vim`, `nano`), terminal-based UIs (`htop`), and
 interactive version control operations (`git rebase -i`).
 
-When an interactive command is running, you can send input to it from the Gemini
-CLI. To focus on the interactive shell, press `Tab`. The terminal output,
+When an interactive command is running, you can send input to it from the Strli
+Agent. To focus on the interactive shell, press `Tab`. The terminal output,
 including complex TUIs, will be rendered correctly.
 
 ## Important notes

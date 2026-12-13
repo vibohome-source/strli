@@ -1,7 +1,7 @@
 # Git Worktrees (experimental)
 
 When working on multiple tasks at once, you can use Git worktrees to give each
-Gemini session its own copy of the codebase. Git worktrees create separate
+Strli Agent session its own copy of the codebase. Git worktrees create separate
 working directories that each have their own files and branch while sharing the
 same repository history. This prevents changes in one session from colliding
 with another.
@@ -10,15 +10,8 @@ Learn more about [session management](./session-management.md).
 
 <!-- prettier-ignore -->
 > [!NOTE]
-> This is an experimental feature currently under active development. Your
-> feedback is invaluable as we refine this feature. If you have ideas,
-> suggestions, or encounter issues:
->
-> - [Open an issue](https://github.com/google-strli/strli-cli/issues/new?template=bug_report.yml) on GitHub.
-> - Use the **/bug** command within Strli Agent to file an issue.
-
-Learn more in the official Git worktree
-[documentation](https://git-scm.com/docs/git-worktree).
+> This is an experimental feature. Learn more in the official Git worktree
+> [documentation](https://git-scm.com/docs/git-worktree).
 
 ## How to enable Git worktrees
 
@@ -40,8 +33,8 @@ Alternatively, add the following to your `settings.json`:
 
 ## How to use Git worktrees
 
-Use the `--worktree` (`-w`) flag to create an isolated worktree and start Gemini
-CLI in it.
+Use the `--worktree` (`-w`) flag to create an isolated worktree and start Strli
+Agent in it.
 
 - **Start with a specific name:** The value you pass becomes both the directory
   name (within `.strli/worktrees/`) and the branch name.
@@ -50,8 +43,8 @@ CLI in it.
   strli --worktree feature-search
   ```
 
-- **Start with a random name:** If you omit the name, Gemini generates a random
-  one automatically (for example, `worktree-a1b2c3d4`).
+- **Start with a random name:** If you omit the name, Strli Agent generates a
+  random one automatically (for example, `worktree-a1b2c3d4`).
 
   ```bash
   strli --worktree
@@ -66,17 +59,17 @@ CLI in it.
 
 ## How to exit a Git worktree session
 
-When you exit a worktree session (using `/quit` or `Ctrl+C`), Gemini leaves the
-worktree intact so your work is not lost. This includes your uncommitted changes
-(modified files, staged changes, or untracked files) and any new commits you
-have made.
+When you exit a worktree session (using `/quit` or `Ctrl+C`), Strli Agent leaves
+the worktree intact so your work is not lost. This includes your uncommitted
+changes (modified files, staged changes, or untracked files) and any new commits
+you have made.
 
-Gemini prioritizes a fast and safe exit: it **does not automatically delete**
-your worktree or branch. You are responsible for cleaning up your worktrees
-manually once you are finished with them.
+Strli Agent prioritizes a fast and safe exit: it **does not automatically
+delete** your worktree or branch. You are responsible for cleaning up your
+worktrees manually once you are finished with them.
 
-When you exit, Gemini displays instructions on how to resume your work or how to
-manually remove the worktree if you no longer need it.
+When you exit, Strli Agent displays instructions on how to resume your work or
+how to manually remove the worktree if you no longer need it.
 
 ## Resuming work in a Git worktree
 
@@ -103,5 +96,3 @@ a preserved worktree, you can use Git directly:
   git worktree add ../project-feature-search -b feature-search
   cd ../project-feature-search && strli
   ```
-
-[Open an issue]: https://github.com/google-strli/strli-cli/issues

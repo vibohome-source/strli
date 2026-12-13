@@ -39,15 +39,7 @@ Slash commands provide meta-level control over the CLI itself.
 
 ### `/auth`
 
-- **Description:** Open a dialog that lets you change the authentication method.
-
-### `/bug`
-
-- **Description:** File an issue about Strli Agent. By default, the issue is
-  filed within the GitHub repository for Strli Agent. The string you enter after
-  `/bug` will become the headline for the bug being filed. The default `/bug`
-  behavior can be modified using the `advanced.bugCommand` setting in your
-  `.strli/settings.json` files.
+- **Description:** Open the Strli model and provider configuration dialog.
 
 ### `/chat`
 
@@ -75,8 +67,8 @@ Slash commands provide meta-level control over the CLI itself.
   - **`resume <tag>`**
     - **Description:** Resumes a conversation from a previous save.
     - **Note:** You can only resume chats that were saved within the current
-      project. To resume a chat from a different project, you must run the
-      Strli Agent from that project's directory.
+      project. To resume a chat from a different project, you must run the Strli
+      Agent from that project's directory.
     - **Equivalent:** `/resume resume <tag>`
   - **`save <tag>`**
     - **Description:** Saves the current conversation history. You must add a
@@ -161,10 +153,6 @@ Slash commands provide meta-level control over the CLI itself.
       `--include-directories`.
     - **Usage:** `/directory show`
 
-### `/docs`
-
-- **Description:** Open Strli Agent documentation in your browser.
-
 ### `/editor`
 
 - **Description:** Open a dialog for selecting supported editors.
@@ -216,25 +204,11 @@ Slash commands provide meta-level control over the CLI itself.
   - **`list`** (or `show`, `panel`):
     - **Description:** Display all registered hooks with their status.
 
-### `/ide`
-
-- **Description:** Manage IDE integration.
-- **Sub-commands:**
-  - **`disable`**:
-    - **Description:** Disable IDE integration.
-  - **`enable`**:
-    - **Description:** Enable IDE integration.
-  - **`install`**:
-    - **Description:** Install required IDE companion.
-  - **`status`**:
-    - **Description:** Check status of IDE integration.
-
 ### `/init`
 
 - **Description:** To help users easily create a `STRLI.md` file, this command
   analyzes the current directory and generates a tailored context file, making
-  it simpler for them to provide project-specific instructions to the Gemini
-  agent.
+  it simpler for them to provide project-specific instructions to Strli Agent.
 
 ### `/mcp`
 
@@ -278,8 +252,7 @@ Slash commands provide meta-level control over the CLI itself.
   - **`show`**:
     - **Description:** Display the full, concatenated content of the current
       hierarchical memory that has been loaded from all `STRLI.md` files. This
-      lets you inspect the instructional context being provided to the Gemini
-      model.
+      lets you inspect the instructional context being provided to the model.
   - **Note:** For more details on how `STRLI.md` files contribute to
     hierarchical memory, see the
     [CLI Configuration documentation](./configuration.md).
@@ -412,11 +385,6 @@ Slash commands provide meta-level control over the CLI itself.
 - **Description:** Toggle the background shells view. This lets you view and
   manage long-running processes that you've sent to the background.
 
-### `/setup-github`
-
-- **Description:** Set up GitHub Actions to triage issues and review PRs with
-  Gemini.
-
 ### `/skills`
 
 - **Description:** Manage Agent Skills, which provide on-demand expertise and
@@ -460,8 +428,8 @@ Slash commands provide meta-level control over the CLI itself.
 
 ### `/theme`
 
-- **Description:** Open a dialog that lets you change the visual theme of Gemini
-  CLI.
+- **Description:** Open a dialog that lets you change the visual theme of Strli
+  Agent.
 
 ### `/tools`
 
@@ -474,12 +442,6 @@ Slash commands provide meta-level control over the CLI itself.
       tool's name with its full description as provided to the model.
   - **`nodesc`** or **`nodescriptions`**:
     - **Description:** Hide tool descriptions, showing only the tool names.
-
-### `/upgrade`
-
-- **Description:** Open the Gemini Code Assist upgrade page in your browser.
-  This lets you upgrade your tier for higher usage limits.
-- **Note:** This command is only available when logged in with Google.
 
 ### `/vim`
 
@@ -523,7 +485,7 @@ These shortcuts apply directly to the input prompt for text manipulation.
 ## At commands (`@`)
 
 At commands are used to include the content of files or directories as part of
-your prompt to Gemini. These commands include git-aware filtering.
+your prompt to Strli Agent. These commands include git-aware filtering.
 
 - **`@<path_to_file_or_directory>`**
 
@@ -542,8 +504,7 @@ your prompt to Gemini. These commands include git-aware filtering.
     - Spaces in paths should be escaped with a backslash (for example,
       `@My\ Documents/file.txt`).
     - The command uses the `read_many_files` tool internally. The content is
-      fetched and then inserted into your query before being sent to the Gemini
-      model.
+      fetched and then inserted into your query before being sent to the model.
     - **Git-aware filtering:** By default, git-ignored files (like
       `node_modules/`, `dist/`, `.env`, `.git/`) are excluded. This behavior can
       be changed via the `context.fileFiltering` settings.
@@ -557,14 +518,14 @@ your prompt to Gemini. These commands include git-aware filtering.
 
 - **`@` (Lone at symbol)**
   - **Description:** If you type a lone `@` symbol without a path, the query is
-    passed as-is to the Gemini model. This might be useful if you are
-    specifically talking _about_ the `@` symbol in your prompt.
+    passed as-is to the model. This might be useful if you are specifically
+    talking _about_ the `@` symbol in your prompt.
 
 ### Error handling for `@` commands
 
 - If the path specified after `@` is not found or is invalid, an error message
-  will be displayed, and the query might not be sent to the Gemini model, or it
-  will be sent without the file content.
+  will be displayed, and the query might not be sent to the model, or it will be
+  sent without the file content.
 - If the `read_many_files` tool encounters an error (for example, permission
   issues), this will also be reported.
 
@@ -592,8 +553,8 @@ Strli Agent.
       - While in shell mode, text you type is interpreted directly as a shell
         command.
     - **Exiting shell mode:**
-      - When exited, the UI reverts to its standard appearance and normal Gemini
-        CLI behavior resumes.
+      - When exited, the UI reverts to its standard appearance and normal Strli
+        Agent behavior resumes.
 
 - **Caution for all `!` usage:** Commands you execute in shell mode have the
   same permissions and impact as if you ran them directly in your terminal.

@@ -27,12 +27,11 @@ documentation.
 ### Existing integrations using ACP
 
 The ACP Agent Registry simplifies the distribution and management of
-ACP-compatible agents across various IDEs. Strli Agent is an ACP-compatible agent
-and can be found in this registry.
+ACP-compatible agents across various IDEs. Strli Agent is an ACP-compatible
+agent and can be found in this registry.
 
-For more general information about the registry, and how to use it with specific
-IDEs like JetBrains and Zed, refer to the
-[IDE Integration](../ide-integration/index.md) documentation.
+Strli Agent is an ACP-compatible agent and can connect with ACP-compliant
+editors.
 
 You can also find more information on the official
 [ACP Agent Registry](https://agentclientprotocol.com/get-started/registry) page.
@@ -55,8 +54,7 @@ The core of the ACP implementation can be found in
 ### Extending with MCP
 
 ACP can be used with the Model Context Protocol (MCP). This lets an ACP client
-(like an IDE) expose its own functionality as "tools" that the Gemini model can
-use.
+(like an IDE) expose its own functionality as "tools" that Strli Agent can use.
 
 1.  The client implements an **MCP server** that advertises its tools.
 2.  During the ACP `initialize` handshake, the client provides the connection
@@ -71,7 +69,7 @@ leverage the IDE's capabilities to perform tasks. The MCP client logic is in
 `packages/core/src/tools/mcp-client.ts`.
 
 When Strli Agent asks the client for permission to run an MCP tool via
-`session/request_permission`, the request's `toolCall._meta['strli-cli'].mcp`
+`session/request_permission`, the request's `toolCall._meta['strli-agent'].mcp`
 contains `server_name` (the configured name under which the MCP server was
 registered) and `tool_name` (the tool's own name as declared by that server).
 Clients can compare the server name with the servers they supplied instead of

@@ -20,7 +20,7 @@ To have your extension automatically discovered and listed:
 
 1.  **Use a public repository:** Ensure your extension is hosted in a public
     GitHub repository.
-2.  **Add the GitHub topic:** Add the `strli-cli-extension` topic to your
+2.  **Add the GitHub topic:** Add the `strli-agent-extension` topic to your
     repository's **About** section. Our crawler uses this topic to find new
     extensions.
 3.  **Place the manifest at the root:** Ensure your `strli-extension.json` file
@@ -194,8 +194,8 @@ users.
 
 1.  **Create the new repository:** Set up your extension in its new location.
 2.  **Update the old repository:** In your original repository, update the
-    `strli-extension.json` file to include the `migratedTo` property pointing
-    to the new repository URL, and increment the version number.
+    `strli-extension.json` file to include the `migratedTo` property pointing to
+    the new repository URL, and increment the version number.
     ```json
     {
       "name": "my-extension",

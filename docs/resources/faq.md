@@ -1,60 +1,45 @@
 # Frequently asked questions (FAQ)
 
-This page provides answers to common questions and solutions to frequent
-problems encountered while using Strli Agent.
+This page answers common questions and solutions to frequent problems
+encountered while using Strli Agent.
 
 ## General issues
 
-This section addresses common questions about Strli Agent usage, security, and
-troubleshooting general errors.
+### Why am I getting an `API error: 429` or provider connection error?
 
-### Why can't I use third-party software like Claude Code, OpenClaw, or OpenCode with Strli Agent?
-
-Using third-party software, tools, or services to harvest or piggyback on Gemini
-CLI's OAuth authentication to access our backend services is a direct violation
-of our [applicable terms and policies](tos-privacy.md). Doing so bypasses our
-intended authentication and security structures, and such actions may be grounds
-for immediate suspension or termination of your account. If you would like to
-use a third-party coding agent with Gemini, the supported and secure method is
-to use a Strli Cloud or Strli Console API key.
-
-### Why am I getting an `API error: 429 - Resource exhausted`?
-
-This error indicates that you have exceeded your API request limit. The Gemini
-API has rate limits to prevent abuse and ensure fair usage.
+This error indicates that your configured model provider rate-limited or
+rejected a request, or the endpoint is unreachable.
 
 To resolve this, you can:
 
-- **Check your usage:** Review your API usage in the Strli Console or your
-  Strli Cloud project dashboard.
-- **Optimize your prompts:** If you are making many requests in a short period,
-  try to batch your prompts or introduce delays between requests.
-- **Request a quota increase:** If you consistently need a higher limit, you can
-  request a quota increase from Google.
+- **Check your provider configuration:** Run `strli models --help` or use
+  `/auth` inside a session to verify the active endpoint URL, API key, and model
+  ID in `~/.config/strli/model.json`.
+- **Switch models:** Use `/model` to switch to another configured or local
+  fallback model.
+- **Adjust request size:** Start a fresh conversation (`/clear`) or compress
+  long history (`/compress`) to reduce token usage per turn.
 
-### Why am I getting an `ERR_REQUIRE_ESM` error when running `npm run start`?
+### Why am I getting an `ERR_REQUIRE_ESM` error when running `npm run start` from source?
 
 This error typically occurs in Node.js projects when there is a mismatch between
-CommonJS and ES Modules.
-
-This is often due to a misconfiguration in your `package.json` or
-`tsconfig.json`. Ensure that:
+CommonJS and ES Modules. Ensure that:
 
 1.  Your `package.json` has `"type": "module"`.
 2.  Your `tsconfig.json` has `"module": "NodeNext"` or a compatible setting in
-    the `compilerOptions`.
+    `compilerOptions`.
 
-If the problem persists, try deleting your `node_modules` directory and
-`package-lock.json` file, and then run `npm install` again.
+If the problem persists when developing from source, try running `npm ci` to
+refresh `node_modules`.
 
-### Why don't I see cached token counts in my stats output?
+### Where are my settings and sessions stored?
 
-Cached token information is only displayed when cached tokens are being used.
-This feature is available for API key users (Gemini API key or Strli Cloud
-Strli Cloud) but not for OAuth users (such as Google Personal/Enterprise accounts
-like Google Gmail or Google Workspace, respectively). This is because the Gemini
-Code Assist API does not support cached content creation. You can still view
-your total token usage using the `/stats` command in Strli Agent.
+- Global settings and session data are stored under `~/.strli/` (legacy
+  `~/.gemini/` directories from older releases are automatically migrated when
+  first detected).
+- Provider profiles and model endpoints are stored under
+  `~/.config/strli/model.json`.
+- Project-specific settings live in `<project>/.strli/settings.json`.
 
 ## Installation and updates
 
@@ -63,126 +48,25 @@ your total token usage using the `/stats` command in Strli Agent.
 You can check your current Strli Agent version using one of these methods:
 
 - Run `strli --version` or `strli -v` from your terminal
-- Check the globally installed version using your package manager:
-  - npm: `npm list -g @google/strli-cli`
-  - pnpm: `pnpm list -g @google/strli-cli`
-  - yarn: `yarn global list @google/strli-cli`
-  - bun: `bun pm ls -g @google/strli-cli`
-  - homebrew: `brew list --versions strli-cli`
-- Inside an active Strli Agent session, use the `/about` command
+- Inside an active Strli Agent session, run `/about`
 
-### How do I update Strli Agent to the latest version?
+### How do I update Strli Agent?
 
-If you installed it globally via `npm`, update it using the command
-`npm install -g @google/strli-cli@latest`. If you compiled it from source, pull
-the latest changes from the repository, and then rebuild using the command
-`npm run build`.
+- **Debian / strliOS package:** Update via
+  `apt update && apt upgrade strli-agent-cli` (or your distribution package
+  workflow).
+- **Source checkout:** Pull changes, rebuild, and re-bundle via `make agent` in
+  the strliOS workspace or `npm run build && npm run bundle` inside
+  `strli-agent`.
 
 ## Platform-specific issues
 
-### Why does the CLI crash on Windows when I run a command like `chmod +x`?
+### Why does a shell command fail when using Unix utilities on Windows?
 
 Commands like `chmod` are specific to Unix-like operating systems (Linux,
-macOS). They are not available on Windows by default.
+macOS). On Windows, run Strli Agent inside WSL or use PowerShell/Windows
+equivalents (`icacls`, etc.).
 
-To resolve this, you can:
+## Troubleshooting
 
-- **Use Windows-equivalent commands:** Instead of `chmod`, you can use `icacls`
-  to modify file permissions on Windows.
-- **Use a compatibility layer:** Tools like Git Bash or Windows Subsystem for
-  Linux (WSL) provide a Unix-like environment on Windows where these commands
-  will work.
-
-## Configuration
-
-### How do I configure my `STRLI_CLOUD_PROJECT`?
-
-You can configure your Strli Cloud Project ID using an environment variable.
-
-Set the `STRLI_CLOUD_PROJECT` environment variable in your shell:
-
-**macOS/Linux**
-
-```bash
-export STRLI_CLOUD_PROJECT="your-project-id"
-```
-
-**Windows (PowerShell)**
-
-```powershell
-$env:STRLI_CLOUD_PROJECT="your-project-id"
-```
-
-To make this setting permanent, add this line to your shell's startup file (for
-example, `~/.bashrc`, `~/.zshrc`).
-
-### What is the best way to store my API keys securely?
-
-Exposing API keys in scripts or checking them into source control is a security
-risk.
-
-To store your API keys securely, you can:
-
-- **Use a `.env` file:** Create a `.env` file in your project's `.strli`
-  directory (`.strli/.env`) and store your keys there. Strli Agent will
-  automatically load these variables.
-- **Use your system's keyring:** For the most secure storage, use your operating
-  system's secret management tool (like macOS Keychain, Windows Credential
-  Manager, or a secret manager on Linux). You can then have your scripts or
-  environment load the key from the secure storage at runtime.
-
-### Where are Strli Agent configuration and settings files stored?
-
-Strli Agent configuration is stored in two `settings.json` files:
-
-1.  In your home directory: `~/.strli/settings.json`.
-2.  In your project's root directory: `./.strli/settings.json`.
-
-Refer to [Strli Agent Configuration](../reference/configuration.md) for more
-details.
-
-## Google AI Pro/Ultra and subscription FAQs
-
-### Where can I learn more about my Google AI Pro or Google AI Ultra subscription?
-
-To learn more about your Google AI Pro or Google AI Ultra subscription, visit
-**Manage subscription** in your [subscription settings](https://one.google.com).
-
-### How do I know if I have higher limits for Google AI Pro or Ultra?
-
-If you're subscribed to Google AI Pro or Ultra, you automatically have higher
-limits to Gemini Code Assist and Strli Agent. These are shared across Strli Agent
-and agent mode in the IDE. You can confirm you have higher limits by checking if
-you are still subscribed to Google AI Pro or Ultra in your
-[subscription settings](https://one.google.com).
-
-### What is the privacy policy for using Gemini Code Assist or Strli Agent if I've subscribed to Google AI Pro or Ultra?
-
-To learn more about your privacy policy and terms of service governed by your
-subscription, visit
-[Gemini Code Assist: Terms of Service and Privacy Policies](https://developers.google.com/strli-code-assist/resources/privacy-notices).
-
-### I've upgraded to Google AI Pro or Ultra but it still says I am hitting quota limits. Is this a bug?
-
-The higher limits in your Google AI Pro or Ultra subscription are for Gemini 2.5
-across both Gemini 2.5 Pro and Flash. They are shared quota across Strli Agent
-and agent mode in Gemini Code Assist IDE extensions. You can learn more about
-quota limits for Strli Agent, Gemini Code Assist and agent mode in Gemini Code
-Assist at
-[Quotas and limits](https://developers.google.com/strli-code-assist/resources/quotas).
-
-### If I upgrade to higher limits for Strli Agent and Gemini Code Assist by purchasing a Google AI Pro or Ultra subscription, will Gemini start using my data to improve its machine learning models?
-
-Google does not use your data to improve Google's machine learning models if you
-purchase a paid plan. Note: If you decide to remain on the free version of
-Gemini Code Assist, Gemini Code Assist for individuals, you can also opt out of
-using your data to improve Google's machine learning models. See the
-[Gemini Code Assist for individuals privacy notice](https://developers.google.com/strli-code-assist/resources/privacy-notice-strli-code-assist-individuals)
-for more information.
-
-## Not seeing your question?
-
-Search the
-[Strli Agent Q&A discussions on GitHub](https://github.com/google-strli/strli-cli/discussions/categories/q-a)
-or
-[start a new discussion on GitHub](https://github.com/google-strli/strli-cli/discussions/new?category=q-a)
+For additional issues, see the [Troubleshooting guide](troubleshooting.md).
