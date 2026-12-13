@@ -104,9 +104,6 @@ export function resetModelsForTesting() {
 /** @deprecated Gemini 3.1 Flash Lite is now GA. Use DEFAULT_GEMINI_FLASH_LITE_MODEL. */
 export const PREVIEW_GEMINI_FLASH_LITE_MODEL = 'none';
 
-export const GEMMA_4_31B_IT_MODEL = 'gemma-4-31b-it';
-export const GEMMA_4_26B_A4B_IT_MODEL = 'gemma-4-26b-a4b-it';
-
 export const VALID_GEMINI_MODELS = new Set([
   PREVIEW_GEMINI_MODEL,
   PREVIEW_GEMINI_3_1_MODEL,
@@ -123,45 +120,7 @@ export const VALID_GEMINI_MODELS = new Set([
   LEGACY_CCPA_FLASH_MODEL,
   BASE_GEMINI_FLASH_LITE_MODEL,
   LATEST_GEMINI_FLASH_LITE_MODEL,
-
-  GEMMA_4_31B_IT_MODEL,
-  GEMMA_4_26B_A4B_IT_MODEL,
 ]);
-
-export interface BackendMappingContext {
-  hasLatestFlashGAAccess?: () => boolean;
-  hasLatestFlashLiteGAAccess?: () => boolean;
-}
-
-/**
- * Dynamically maps model IDs for outbound backend requests:
- * - When LATEST_FLASH_GA_LAUNCHED is true: rewrites BASE_GEMINI_FLASH_MODEL ('gemini-3.5-flash')
- *   and LEGACY_CCPA_FLASH_MODEL ('gemini-3-flash') -> LATEST_GEMINI_FLASH_MODEL ('gemini-3.8-flash').
- * - When LATEST_FLASH_GA_LAUNCHED is false on Code Assist (CCPA): maps 'gemini-3.5-flash' -> 'gemini-3-flash'.
- * - When LATEST_FLASH_LITE_GA_LAUNCHED is true: rewrites BASE_GEMINI_FLASH_LITE_MODEL ('gemini-3.1-flash-lite')
- *   -> LATEST_GEMINI_FLASH_LITE_MODEL ('gemini-3.5-flash-lite').
- */
-export function getBackendModelMappings(
-  context?: BackendMappingContext,
-  isCodeAssistBackend: boolean = true,
-): Record<string, string> {
-  const mappings: Record<string, string> = {};
-  const useLatestFlash = context?.hasLatestFlashGAAccess?.() ?? false;
-  const useLatestFlashLite = context?.hasLatestFlashLiteGAAccess?.() ?? false;
-
-  if (useLatestFlash) {
-    mappings[BASE_GEMINI_FLASH_MODEL] = LATEST_GEMINI_FLASH_MODEL;
-    mappings[LEGACY_CCPA_FLASH_MODEL] = LATEST_GEMINI_FLASH_MODEL;
-  } else if (isCodeAssistBackend) {
-    mappings[BASE_GEMINI_FLASH_MODEL] = LEGACY_CCPA_FLASH_MODEL;
-  }
-
-  if (useLatestFlashLite) {
-    mappings[BASE_GEMINI_FLASH_LITE_MODEL] = LATEST_GEMINI_FLASH_LITE_MODEL;
-  }
-
-  return mappings;
-}
 
 /** @deprecated Use GEMINI_MODEL_ALIAS_AUTO instead. */
 export const PREVIEW_GEMINI_MODEL_AUTO = 'auto-gemini-3';
@@ -194,7 +153,7 @@ export function getAutoModelDescription(
       ? LATEST_GEMINI_FLASH_MODEL
       : PREVIEW_GEMINI_FLASH_MODEL
     : DEFAULT_GEMINI_FLASH_MODEL;
-  return `Let Gemini CLI decide the best model for the task: ${getDisplayString(proModel)}, ${getDisplayString(flashModel)}`;
+  return `Let Strli Agent decide the best model for the task: ${getDisplayString(proModel)}, ${getDisplayString(flashModel)}`;
 }
 
 /**
@@ -497,10 +456,6 @@ export function getDisplayString(
       return 'Auto (Gemini 3)';
     case DEFAULT_GEMINI_MODEL_AUTO:
       return 'Auto (Gemini 2.5)';
-    case GEMMA_4_31B_IT_MODEL:
-      return GEMMA_4_31B_IT_MODEL;
-    case GEMMA_4_26B_A4B_IT_MODEL:
-      return GEMMA_4_26B_A4B_IT_MODEL;
     case GEMINI_MODEL_ALIAS_PRO:
       return PREVIEW_GEMINI_MODEL;
     case GEMINI_MODEL_ALIAS_FLASH:
@@ -708,13 +663,9 @@ export function isActiveModel(
   model: string,
   useGemini3_1: boolean = false,
   useCustomToolModel: boolean = false,
-  experimentalGemma: boolean = true,
 ): boolean {
   if (!VALID_GEMINI_MODELS.has(model) || model === 'none') {
     return false;
-  }
-  if (model === GEMMA_4_31B_IT_MODEL || model === GEMMA_4_26B_A4B_IT_MODEL) {
-    return experimentalGemma;
   }
   if (model === PREVIEW_GEMINI_FLASH_LITE_MODEL) {
     return false;
@@ -735,7 +686,3 @@ export function isActiveModel(
     );
   }
 }
-
-export const CCPA_AI_MODEL_MAPPINGS: Record<string, string> = {
-  [DEFAULT_GEMINI_3_5_FLASH_MODEL]: SECONDARY_GEMINI_3_5_FLASH_MODEL,
-};

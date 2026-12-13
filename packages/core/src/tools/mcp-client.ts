@@ -46,8 +46,6 @@ import {
   type MCPServerConfig,
   type GeminiCLIExtension,
 } from '../config/config.js';
-import { GoogleCredentialProvider } from '../mcp/google-auth-provider.js';
-import { ServiceAccountImpersonationProvider } from '../mcp/sa-impersonation-provider.js';
 import { DiscoveredMCPTool } from './mcp-tool.js';
 import { McpComplianceTransport } from './mcp-compliance-transport.js';
 
@@ -1179,12 +1177,16 @@ function createAuthProvider(
     mcpServerConfig.authProviderType ===
     AuthProviderType.SERVICE_ACCOUNT_IMPERSONATION
   ) {
-    return new ServiceAccountImpersonationProvider(mcpServerConfig);
+    throw new Error(
+      'Service Account Impersonation MCP authentication is not supported in Strli Agent.',
+    );
   }
   if (
     mcpServerConfig.authProviderType === AuthProviderType.GOOGLE_CREDENTIALS
   ) {
-    return new GoogleCredentialProvider(mcpServerConfig);
+    throw new Error(
+      'Google Credentials MCP authentication is not supported in Strli Agent.',
+    );
   }
   return undefined;
 }
@@ -2462,23 +2464,20 @@ export async function createTransport(
   debugMode: boolean,
   cliConfig: McpContext,
 ): Promise<Transport> {
-  const noUrl = !mcpServerConfig.url && !mcpServerConfig.httpUrl;
-  if (noUrl) {
-    if (
-      mcpServerConfig.authProviderType === AuthProviderType.GOOGLE_CREDENTIALS
-    ) {
-      throw new Error(
-        `URL must be provided in the config for Google Credentials provider`,
-      );
-    }
-    if (
-      mcpServerConfig.authProviderType ===
-      AuthProviderType.SERVICE_ACCOUNT_IMPERSONATION
-    ) {
-      throw new Error(
-        `No URL configured for ServiceAccountImpersonation MCP Server`,
-      );
-    }
+  if (
+    mcpServerConfig.authProviderType ===
+    AuthProviderType.SERVICE_ACCOUNT_IMPERSONATION
+  ) {
+    throw new Error(
+      'Service Account Impersonation MCP authentication is not supported in Strli Agent.',
+    );
+  }
+  if (
+    mcpServerConfig.authProviderType === AuthProviderType.GOOGLE_CREDENTIALS
+  ) {
+    throw new Error(
+      'Google Credentials MCP authentication is not supported in Strli Agent.',
+    );
   }
   if (mcpServerConfig.httpUrl || mcpServerConfig.url) {
     let authProvider = createAuthProvider(mcpServerConfig);

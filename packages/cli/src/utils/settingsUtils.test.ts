@@ -747,13 +747,13 @@ describe('SettingsUtils', () => {
             description: 'Experimental settings',
             showInDialog: false,
             properties: {
-              gemmaModelRouter: {
+              customRouter: {
                 type: 'object',
-                label: 'Gemma Model Router',
+                label: 'Custom Router',
                 category: 'Experimental',
                 requiresRestart: true,
                 default: {},
-                description: 'Gemma model router settings',
+                description: 'Custom router settings',
                 showInDialog: true,
               },
             },
@@ -763,7 +763,7 @@ describe('SettingsUtils', () => {
         // Test with empty object (default)
         const emptySettings = makeMockSettings({});
         const emptyResult = getDisplayValue(
-          'experimental.gemmaModelRouter',
+          'experimental.customRouter',
           emptySettings,
           emptySettings,
         );
@@ -773,11 +773,11 @@ describe('SettingsUtils', () => {
         // Test with object containing values
         const settings = makeMockSettings({
           experimental: {
-            gemmaModelRouter: { enabled: true, host: 'localhost' },
+            customRouter: { enabled: true, host: 'localhost' },
           },
         });
         const result = getDisplayValue(
-          'experimental.gemmaModelRouter',
+          'experimental.customRouter',
           settings,
           settings,
         );

@@ -21,8 +21,6 @@ import {
   GEMINI_MODEL_ALIAS_FLASH,
   GEMINI_MODEL_ALIAS_FLASH_LITE,
   GEMINI_MODEL_ALIAS_PRO,
-  GEMMA_4_26B_A4B_IT_MODEL,
-  GEMMA_4_31B_IT_MODEL,
   LATEST_GEMINI_FLASH_LITE_MODEL,
   LATEST_GEMINI_FLASH_MODEL,
   PREVIEW_GEMINI_3_1_CUSTOM_TOOLS_MODEL,
@@ -85,8 +83,6 @@ describe('outputTokenLimit', () => {
 
   it('should return undefined for unknown or custom models', () => {
     expect(outputTokenLimit('unknown-model')).toBeUndefined();
-    expect(outputTokenLimit(GEMMA_4_31B_IT_MODEL)).toBeUndefined();
-    expect(outputTokenLimit(GEMMA_4_26B_A4B_IT_MODEL)).toBeUndefined();
     // @ts-expect-error testing invalid input
     expect(outputTokenLimit(undefined)).toBeUndefined();
   });

@@ -70,9 +70,6 @@ vi.mock('../ui/commands/authCommand.js', () => ({ authCommand: {} }));
 vi.mock('../ui/commands/agentsCommand.js', () => ({
   agentsCommand: { name: 'agents' },
 }));
-vi.mock('../ui/commands/bugCommand.js', () => ({
-  bugCommand: { name: 'bug' },
-}));
 vi.mock('../ui/commands/bugMemoryCommand.js', () => ({
   bugMemoryCommand: { name: 'bug-memory' },
 }));
@@ -93,9 +90,6 @@ vi.mock('../ui/commands/chatCommand.js', () => ({
 vi.mock('../ui/commands/clearCommand.js', () => ({ clearCommand: {} }));
 vi.mock('../ui/commands/compressCommand.js', () => ({ compressCommand: {} }));
 vi.mock('../ui/commands/corgiCommand.js', () => ({ corgiCommand: {} }));
-vi.mock('../ui/commands/docsCommand.js', () => ({
-  docsCommand: { name: 'docs' },
-}));
 vi.mock('../ui/commands/editorCommand.js', () => ({ editorCommand: {} }));
 vi.mock('../ui/commands/extensionsCommand.js', () => ({
   extensionsCommand: () => ({}),
@@ -153,14 +147,6 @@ vi.mock('../ui/commands/mcpCommand.js', () => ({
   },
 }));
 
-vi.mock('../ui/commands/upgradeCommand.js', () => ({
-  upgradeCommand: {
-    name: 'upgrade',
-    description: 'Upgrade command',
-    kind: 'BUILT_IN',
-  },
-}));
-
 describe('BuiltinCommandLoader', () => {
   let mockConfig: Config;
 
@@ -193,27 +179,6 @@ describe('BuiltinCommandLoader', () => {
       description: 'Restore command',
       kind: CommandKind.BUILT_IN,
     });
-  });
-
-  it('should include upgrade command when authType is login_with_google', async () => {
-    const { AuthType } = await import('@google/gemini-cli-core');
-    (mockConfig.getContentGeneratorConfig as Mock).mockReturnValue({
-      authType: AuthType.STRLI_API,
-    });
-    const loader = new BuiltinCommandLoader(mockConfig);
-    const commands = await loader.loadCommands(new AbortController().signal);
-    const upgradeCmd = commands.find((c) => c.name === 'upgrade');
-    expect(upgradeCmd).toBeDefined();
-  });
-
-  it('should exclude upgrade command when authType is NOT login_with_google', async () => {
-    (mockConfig.getContentGeneratorConfig as Mock).mockReturnValue({
-      authType: 'other',
-    });
-    const loader = new BuiltinCommandLoader(mockConfig);
-    const commands = await loader.loadCommands(new AbortController().signal);
-    const upgradeCmd = commands.find((c) => c.name === 'upgrade');
-    expect(upgradeCmd).toBeUndefined();
   });
 
   it('should correctly pass the config object to restore command factory', async () => {
@@ -434,8 +399,7 @@ describe('BuiltinCommandLoader profile', () => {
     expect(profileCmd).toBeDefined();
   });
 
-  it('should omit gemma, docs, and bug commands in strli distribution', async () => {
-    vi.stubEnv('STRLI_AGENT_DISTRIBUTION', '1');
+  it('should omit gemma, docs, bug, oncall, setup-github, and upgrade commands', async () => {
     const { BuiltinCommandLoader } = await import('./BuiltinCommandLoader.js');
     const { authCommand } = await import('../ui/commands/authCommand.js');
     const loader = new BuiltinCommandLoader(mockConfig);
@@ -444,7 +408,9 @@ describe('BuiltinCommandLoader profile', () => {
     expect(commands.find((c) => c.name === 'gemma')).toBeUndefined();
     expect(commands.find((c) => c.name === 'docs')).toBeUndefined();
     expect(commands.find((c) => c.name === 'bug')).toBeUndefined();
+    expect(commands.find((c) => c.name === 'oncall')).toBeUndefined();
+    expect(commands.find((c) => c.name === 'setup-github')).toBeUndefined();
+    expect(commands.find((c) => c.name === 'upgrade')).toBeUndefined();
     expect(commands).toContain(authCommand);
-    vi.unstubAllEnvs();
   });
 });

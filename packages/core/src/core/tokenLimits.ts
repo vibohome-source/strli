@@ -14,7 +14,6 @@ type TokenCount = number;
 
 export const DEFAULT_TOKEN_LIMIT = 1_048_576;
 export const DEFAULT_OUTPUT_TOKEN_LIMIT = 65_536;
-export const GEMMA_4_TOKEN_LIMIT = 256_000;
 
 export function tokenLimit(_model: Model): TokenCount {
   try {

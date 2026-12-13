@@ -14,7 +14,6 @@ import {
 } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProviderType, type Config } from '../config/config.js';
-import { GoogleCredentialProvider } from '../mcp/google-auth-provider.js';
 import { MCPOAuthProvider } from '../mcp/oauth-provider.js';
 import { MCPOAuthTokenStorage } from '../mcp/oauth-token-storage.js';
 import { OAuthUtils } from '../mcp/oauth-utils.js';
@@ -51,7 +50,7 @@ import { coreEvents } from '../utils/events.js';
 import type { EnvironmentSanitizationConfig } from '../services/environmentSanitization.js';
 
 interface TestableTransport {
-  _authProvider?: GoogleCredentialProvider;
+  _authProvider?: unknown;
   _requestInit?: {
     headers?: Record<string, string>;
   };
@@ -107,8 +106,6 @@ vi.mock('../mcp/oauth-utils.js', async (importOriginal) => {
     },
   };
 });
-vi.mock('google-auth-library');
-import { GoogleAuth } from 'google-auth-library';
 
 vi.mock('../utils/events.js', () => ({
   coreEvents: {
@@ -2802,147 +2799,36 @@ describe('mcp-client', () => {
       });
     });
 
-    describe('useGoogleCredentialProvider', () => {
-      beforeEach(() => {
-        // Mock GoogleAuth client
-        const mockClient = {
-          getAccessToken: vi.fn().mockResolvedValue({ token: 'test-token' }),
-          quotaProjectId: 'myproject',
-        };
-
-        GoogleAuth.prototype.getClient = vi.fn().mockResolvedValue(mockClient);
-      });
-
-      it('should use GoogleCredentialProvider when specified', async () => {
-        const transport = await createTransport(
-          'test-server',
-          {
-            httpUrl: 'http://test.googleapis.com',
-            authProviderType: AuthProviderType.GOOGLE_CREDENTIALS,
-            oauth: {
-              scopes: ['scope1'],
-            },
-            headers: {
-              'X-Goog-User-Project': 'myproject',
-            },
-          },
-          false,
-          MOCK_CONTEXT,
-        );
-
-        expect(unwrap(transport)).toBeInstanceOf(StreamableHTTPClientTransport);
-        const testableTransport = unwrap(
-          transport,
-        ) as unknown as TestableTransport;
-        const authProvider = testableTransport._authProvider;
-        expect(authProvider).toBeInstanceOf(GoogleCredentialProvider);
-        const googUserProject =
-          testableTransport._requestInit?.headers?.['X-Goog-User-Project'];
-        expect(googUserProject).toBe('myproject');
-      });
-
-      it('should use headers from GoogleCredentialProvider', async () => {
-        const mockGetRequestHeaders = vi.fn().mockResolvedValue({
-          'X-Goog-User-Project': 'provider-project',
-        });
-        vi.spyOn(
-          GoogleCredentialProvider.prototype,
-          'getRequestHeaders',
-        ).mockImplementation(mockGetRequestHeaders);
-
-        const transport = await createTransport(
-          'test-server',
-          {
-            httpUrl: 'http://test.googleapis.com',
-            authProviderType: AuthProviderType.GOOGLE_CREDENTIALS,
-            oauth: {
-              scopes: ['scope1'],
-            },
-          },
-          false,
-          MOCK_CONTEXT,
-        );
-
-        expect(unwrap(transport)).toBeInstanceOf(StreamableHTTPClientTransport);
-        expect(mockGetRequestHeaders).toHaveBeenCalled();
-        const testableTransport = unwrap(
-          transport,
-        ) as unknown as TestableTransport;
-        const headers = testableTransport._requestInit?.headers;
-        expect(headers?.['X-Goog-User-Project']).toBe('provider-project');
-      });
-
-      it('should prioritize provider headers over config headers', async () => {
-        const mockGetRequestHeaders = vi.fn().mockResolvedValue({
-          'X-Goog-User-Project': 'provider-project',
-        });
-        vi.spyOn(
-          GoogleCredentialProvider.prototype,
-          'getRequestHeaders',
-        ).mockImplementation(mockGetRequestHeaders);
-
-        const transport = await createTransport(
-          'test-server',
-          {
-            httpUrl: 'http://test.googleapis.com',
-            authProviderType: AuthProviderType.GOOGLE_CREDENTIALS,
-            oauth: {
-              scopes: ['scope1'],
-            },
-            headers: {
-              'X-Goog-User-Project': 'config-project',
-            },
-          },
-          false,
-          MOCK_CONTEXT,
-        );
-
-        expect(unwrap(transport)).toBeInstanceOf(StreamableHTTPClientTransport);
-        const testableTransport = unwrap(
-          transport,
-        ) as unknown as TestableTransport;
-        const headers = testableTransport._requestInit?.headers;
-        expect(headers?.['X-Goog-User-Project']).toBe('provider-project');
-      });
-
-      it('should use GoogleCredentialProvider with SSE transport', async () => {
-        const transport = await createTransport(
-          'test-server',
-          {
-            url: 'http://test.googleapis.com',
-            type: 'sse',
-            authProviderType: AuthProviderType.GOOGLE_CREDENTIALS,
-            oauth: {
-              scopes: ['scope1'],
-            },
-          },
-          false,
-          MOCK_CONTEXT,
-        );
-
-        expect(unwrap(transport)).toBeInstanceOf(SSEClientTransport);
-        const testableTransport = unwrap(
-          transport,
-        ) as unknown as TestableTransport;
-        const authProvider = testableTransport._authProvider;
-        expect(authProvider).toBeInstanceOf(GoogleCredentialProvider);
-      });
-
-      it('should throw an error if no URL is provided with GoogleCredentialProvider', async () => {
+    describe('unsupported Google MCP auth providers', () => {
+      it('should reject Google Credentials provider', async () => {
         await expect(
           createTransport(
             'test-server',
             {
+              httpUrl: 'http://test.example.com',
               authProviderType: AuthProviderType.GOOGLE_CREDENTIALS,
-              oauth: {
-                scopes: ['scope1'],
-              },
             },
             false,
             MOCK_CONTEXT,
           ),
         ).rejects.toThrow(
-          'URL must be provided in the config for Google Credentials provider',
+          'Google Credentials MCP authentication is not supported in Strli Agent.',
+        );
+      });
+
+      it('should reject Service Account Impersonation provider', async () => {
+        await expect(
+          createTransport(
+            'test-server',
+            {
+              httpUrl: 'http://test.example.com',
+              authProviderType: AuthProviderType.SERVICE_ACCOUNT_IMPERSONATION,
+            },
+            false,
+            MOCK_CONTEXT,
+          ),
+        ).rejects.toThrow(
+          'Service Account Impersonation MCP authentication is not supported in Strli Agent.',
         );
       });
     });
