@@ -198,7 +198,7 @@ export const READ_FILE_DISPLAY_NAME = 'ReadFile';
 export const GLOB_DISPLAY_NAME = 'FindFiles';
 export const LS_DISPLAY_NAME = 'ReadFolder';
 export const GREP_DISPLAY_NAME = 'SearchText';
-export const WEB_SEARCH_DISPLAY_NAME = 'GoogleSearch';
+export const WEB_SEARCH_DISPLAY_NAME = 'Web Search';
 export const WEB_FETCH_DISPLAY_NAME = 'WebFetch';
 export const READ_MANY_FILES_DISPLAY_NAME = 'ReadManyFiles';
 
@@ -209,6 +209,7 @@ export const READ_MANY_FILES_DISPLAY_NAME = 'ReadManyFiles';
 export const TOOL_LEGACY_ALIASES: Record<string, string> = {
   // Add future renames here, e.g.:
   search_file_content: GREP_TOOL_NAME,
+  google_web_search: WEB_SEARCH_TOOL_NAME,
 };
 
 /**

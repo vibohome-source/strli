@@ -18,15 +18,11 @@ import {
 import { ToolErrorType } from './tool-error.js';
 
 import { getErrorMessage, isAbortError } from '../utils/errors.js';
-import { getResponseText } from '../utils/partUtils.js';
 import { debugLogger } from '../utils/debugLogger.js';
 import { WEB_SEARCH_DEFINITION } from './definitions/coreTools.js';
 import { resolveToolDeclaration } from './definitions/resolver.js';
-import { LlmRole } from '../telemetry/llmRole.js';
 import type { AgentLoopContext } from '../config/agent-loop-context.js';
 import { wrapUntrusted } from '../utils/textUtils.js';
-import { AuthType } from '../core/contentGenerator.js';
-import { isStrliDistribution } from '../core/strliProvider.js';
 import { executeStrliWebSearch } from '../core/strliWebSearch.js';
 
 interface GroundingChunkWeb {
@@ -36,19 +32,6 @@ interface GroundingChunkWeb {
 
 interface GroundingChunkItem {
   web?: GroundingChunkWeb;
-  // Other properties might exist if needed in the future
-}
-
-interface GroundingSupportSegment {
-  startIndex: number;
-  endIndex: number;
-  text?: string; // text is optional as per the example
-}
-
-interface GroundingSupportItem {
-  segment?: GroundingSupportSegment;
-  groundingChunkIndices?: number[];
-  confidenceScores?: number[]; // Optional as per example
 }
 
 /**
@@ -58,7 +41,6 @@ export interface WebSearchToolParams {
   /**
    * The search query.
    */
-
   query: string;
 }
 
@@ -76,7 +58,6 @@ class WebSearchToolInvocation extends BaseToolInvocation<
   WebSearchToolResult
 > {
   constructor(
-    private readonly context: AgentLoopContext,
     params: WebSearchToolParams,
     messageBus: MessageBus,
     _toolName?: string,
@@ -92,113 +73,20 @@ class WebSearchToolInvocation extends BaseToolInvocation<
   async execute({
     abortSignal: signal,
   }: ExecuteOptions): Promise<WebSearchToolResult> {
-    const geminiClient = this.context.geminiClient;
-
     try {
-      const authType =
-        this.context.config?.getContentGeneratorConfig?.()?.authType;
-      if (isStrliDistribution() || authType === AuthType.STRLI_API) {
-        const searchResult = await executeStrliWebSearch(this.params.query, {
-          signal,
-        });
-        if (!searchResult.formattedText.trim()) {
-          return {
-            llmContent: `No search results or information found for query: "${this.params.query}"`,
-            returnDisplay: 'No information found.',
-          };
-        }
-        return {
-          llmContent: `Web search results for "${this.params.query}":\n\n${wrapUntrusted(searchResult.formattedText)}`,
-          returnDisplay: `Search results for "${this.params.query}" returned (${searchResult.provider}, ${searchResult.items.length} results).`,
-          sources: searchResult.sources,
-        };
-      }
-
-      const response = await geminiClient.generateContent(
-        { model: 'web-search' },
-        [{ role: 'user', parts: [{ text: this.params.query }] }],
+      const searchResult = await executeStrliWebSearch(this.params.query, {
         signal,
-        LlmRole.UTILITY_TOOL,
-      );
-
-      const responseText = getResponseText(response);
-      const groundingMetadata = response.candidates?.[0]?.groundingMetadata;
-      const sources = groundingMetadata?.groundingChunks as
-        | GroundingChunkItem[]
-        | undefined;
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-      const groundingSupports = groundingMetadata?.groundingSupports as
-        | GroundingSupportItem[]
-        | undefined;
-
-      if (!responseText || !responseText.trim()) {
+      });
+      if (!searchResult.formattedText.trim()) {
         return {
           llmContent: `No search results or information found for query: "${this.params.query}"`,
           returnDisplay: 'No information found.',
         };
       }
-
-      let modifiedResponseText = responseText;
-      const sourceListFormatted: string[] = [];
-
-      if (sources && sources.length > 0) {
-        sources.forEach((source: GroundingChunkItem, index: number) => {
-          const title = source.web?.title || 'Untitled';
-          const uri = source.web?.uri || 'No URI';
-          sourceListFormatted.push(`[${index + 1}] ${title} (${uri})`);
-        });
-
-        if (groundingSupports && groundingSupports.length > 0) {
-          const insertions: Array<{ index: number; marker: string }> = [];
-          groundingSupports.forEach((support: GroundingSupportItem) => {
-            if (support.segment && support.groundingChunkIndices) {
-              const citationMarker = support.groundingChunkIndices
-                .map((chunkIndex: number) => `[${chunkIndex + 1}]`)
-                .join('');
-              insertions.push({
-                index: support.segment.endIndex,
-                marker: citationMarker,
-              });
-            }
-          });
-
-          // Sort insertions by index in descending order to avoid shifting subsequent indices
-          insertions.sort((a, b) => b.index - a.index);
-
-          // Use TextEncoder/TextDecoder since segment indices are UTF-8 byte positions
-          const encoder = new TextEncoder();
-          const responseBytes = encoder.encode(modifiedResponseText);
-          const parts: Uint8Array[] = [];
-          let lastIndex = responseBytes.length;
-          for (const ins of insertions) {
-            const pos = Math.min(ins.index, lastIndex);
-            parts.unshift(responseBytes.subarray(pos, lastIndex));
-            parts.unshift(encoder.encode(ins.marker));
-            lastIndex = pos;
-          }
-          parts.unshift(responseBytes.subarray(0, lastIndex));
-
-          // Concatenate all parts into a single buffer
-          const totalLength = parts.reduce((sum, part) => sum + part.length, 0);
-          const finalBytes = new Uint8Array(totalLength);
-          let offset = 0;
-          for (const part of parts) {
-            finalBytes.set(part, offset);
-            offset += part.length;
-          }
-          modifiedResponseText = new TextDecoder().decode(finalBytes);
-        }
-
-        if (sourceListFormatted.length > 0) {
-          modifiedResponseText +=
-            '\n\nSources:\n' + sourceListFormatted.join('\n');
-        }
-      }
-
       return {
-        llmContent: `Web search results for "${this.params.query}":\n\n${wrapUntrusted(modifiedResponseText)}`,
-        returnDisplay: `Search results for "${this.params.query}" returned.`,
-        sources,
+        llmContent: `Web search results for "${this.params.query}":\n\n${wrapUntrusted(searchResult.formattedText)}`,
+        returnDisplay: `Search results for "${this.params.query}" returned (${searchResult.provider}, ${searchResult.items.length} results).`,
+        sources: searchResult.sources,
       };
     } catch (error: unknown) {
       if (isAbortError(error)) {
@@ -224,7 +112,7 @@ class WebSearchToolInvocation extends BaseToolInvocation<
 }
 
 /**
- * A tool to perform web searches using Google Search via the Gemini API.
+ * A tool to perform web searches using Strli's provider-neutral search service.
  */
 export class WebSearchTool extends BaseDeclarativeTool<
   WebSearchToolParams,
@@ -233,7 +121,7 @@ export class WebSearchTool extends BaseDeclarativeTool<
   static readonly Name = WEB_SEARCH_TOOL_NAME;
 
   constructor(
-    private readonly context: AgentLoopContext,
+    _context: AgentLoopContext,
     messageBus: MessageBus,
   ) {
     super(
@@ -269,7 +157,6 @@ export class WebSearchTool extends BaseDeclarativeTool<
     _toolDisplayName?: string,
   ): ToolInvocation<WebSearchToolParams, WebSearchToolResult> {
     return new WebSearchToolInvocation(
-      this.context.config,
       params,
       messageBus ?? this.messageBus,
       _toolName,

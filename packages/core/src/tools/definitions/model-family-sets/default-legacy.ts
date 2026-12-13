@@ -410,10 +410,10 @@ A good instruction should concisely answer:
     },
   },
 
-  google_web_search: {
+  web_search: {
     name: WEB_SEARCH_TOOL_NAME,
     description:
-      'Performs a web search using Google Search (via the Gemini API) and returns the results. This tool is useful for finding information on the internet based on a query.',
+      'Performs a web search using the configured search backend and returns matching results with titles, snippets, and source URLs. Useful for finding up-to-date information on the internet.',
     parametersJsonSchema: {
       type: 'object',
       properties: {

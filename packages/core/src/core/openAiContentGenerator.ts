@@ -354,7 +354,7 @@ function catalog(request: GenerateContentParameters): {
     if (!Array.isArray(declarations)) {
       if (Object.keys(object(tool)).length) {
         throw new Error(
-          '当前兼容模型接口不支持 Google 内置搜索等专用工具；请使用普通函数工具或 MCP 服务。',
+          '当前模型接口仅支持普通函数工具或 MCP 服务，不支持服务端内置工具。',
         );
       }
       continue;

@@ -50,6 +50,7 @@ import {
   getCurrentGeminiMdFilename,
 } from '../tools/memoryTool.js';
 import { WebSearchTool } from '../tools/web-search.js';
+import { getToolAliases } from '../tools/tool-names.js';
 import { AskUserTool } from '../tools/ask-user.js';
 import { UpdateTopicTool } from '../tools/topicTool.js';
 import { TopicState } from './topicState.js';
@@ -4139,11 +4140,12 @@ export class Config implements McpContext, AgentLoopContext {
 
       let isEnabled = true; // Enabled by default if coreTools is not set.
       if (coreTools) {
+        const aliases = getToolAliases(toolName);
         isEnabled = coreTools.some(
           (tool) =>
-            tool === toolName ||
+            aliases.includes(tool) ||
             tool === normalizedClassName ||
-            tool.startsWith(`${toolName}(`) ||
+            aliases.some((alias) => tool.startsWith(`${alias}(`)) ||
             tool.startsWith(`${normalizedClassName}(`),
         );
       }
