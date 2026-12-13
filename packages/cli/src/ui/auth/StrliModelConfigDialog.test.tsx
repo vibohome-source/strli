@@ -81,7 +81,7 @@ describe('Strli live model selection', () => {
   it('saves immediately without prompting for API Key on local provider catalog', async () => {
     saveStrliProviderConfig({
       version: 1,
-      baseUrl: 'http://127.0.0.1:11434/v1',
+      baseUrl: 'http://127.0.0.1:8080/v1',
       model: 'alpha-coder',
       apiKey: '',
       contextWindow: 65536,
@@ -196,9 +196,7 @@ describe('Strli live model selection', () => {
       await act(async () => {
         view.stdin.write('nvapi-test-fixture-key');
       });
-      await waitFor(() =>
-        expect(view.lastFrame()).toContain('*'.repeat(22)),
-      );
+      await waitFor(() => expect(view.lastFrame()).toContain('*'.repeat(22)));
       await act(async () => {
         view.stdin.write('\r');
       });
@@ -315,7 +313,7 @@ describe('Strli live model selection', () => {
     });
     saveStrliProviderConfig({
       version: 1,
-      baseUrl: 'http://127.0.0.1:11434/v1',
+      baseUrl: 'http://127.0.0.1:8080/v1',
       model: 'alpha-coder',
       apiKey: '',
       contextWindow: 131072,

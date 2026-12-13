@@ -195,7 +195,9 @@ export class Storage {
   }
 
   static getTrustedFoldersPath(): string {
-    const envPath = process.env['STRLI_TRUSTED_FOLDERS_PATH'];
+    const envPath =
+      process.env['STRLI_TRUSTED_FOLDERS_PATH'] ||
+      process.env['GEMINI_CLI_TRUSTED_FOLDERS_PATH'];
     if (envPath) {
       return envPath;
     }

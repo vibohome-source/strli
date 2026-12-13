@@ -158,6 +158,17 @@ describe('Trust Utility (Core)', () => {
       expect(result).toEqual({ isTrusted: false, source: 'env' });
     });
 
+    it('preserves an explicit 0.5.15 denial during an upgrade', () => {
+      vi.stubEnv('GEMINI_CLI_TRUST_WORKSPACE', 'false');
+      vi.stubEnv('STRLI_TRUST_WORKSPACE', 'true');
+      expect(
+        checkPathTrust({ path: '/any', isFolderTrustEnabled: false }),
+      ).toEqual({
+        isTrusted: false,
+        source: 'env',
+      });
+    });
+
     it('should return trusted from environment when STRLI_TRUST_WORKSPACE is true', () => {
       vi.stubEnv('STRLI_TRUST_WORKSPACE', 'true');
       const result = checkPathTrust({

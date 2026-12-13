@@ -4,16 +4,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { z } from 'zod';
+import { fetchStrliModels } from './strliModelCatalog.js';
 
 /**
  * The local model endpoint is discovered at runtime instead of being pinned to
  * a single port: strliOS ships llama.cpp on 8080 while other deployments use
- * Ollama, vLLM or LM Studio on different ports.
+ * vLLM or LM Studio on different ports.
  */
 export const STRLI_LOCAL_CANDIDATE_BASE_URLS = [
   'http://127.0.0.1:8080/v1',
-  'http://127.0.0.1:11434/v1',
   'http://127.0.0.1:1234/v1',
   'http://127.0.0.1:8000/v1',
 ] as const;
@@ -85,44 +84,14 @@ export function getStrliLocalCandidateBaseUrls(): string[] {
 }
 
 async function probeChatModels(baseUrl: string): Promise<string[]> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), DISCOVERY_TIMEOUT_MS);
   try {
-    const response = await fetch(`${baseUrl}/models`, {
-      redirect: 'error',
-      signal: controller.signal,
-    });
-    if (!response.ok) {
-      await response.body?.cancel().catch(() => undefined);
-      return [];
-    }
-    const parsed = z
-      .object({ data: z.array(z.unknown()) })
-      .safeParse(await response.json());
-    if (!parsed.success) {
-      return [];
-    }
-    const models: string[] = [];
-    for (const item of parsed.data.data) {
-      if (
-        !item ||
-        typeof item !== 'object' ||
-        Array.isArray(item) ||
-        !('id' in item)
-      ) {
-        continue;
-      }
-      const id = item.id;
-      if (typeof id !== 'string') continue;
-      const trimmed = id.trim();
-      if (!trimmed || models.includes(trimmed)) continue;
-      models.push(trimmed);
-    }
-    return models;
+    const { models } = await fetchStrliModels(
+      { baseUrl },
+      AbortSignal.timeout(DISCOVERY_TIMEOUT_MS),
+    );
+    return models.map((model) => model.id);
   } catch {
     return [];
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -134,21 +103,11 @@ async function probeChatModels(baseUrl: string): Promise<string[]> {
 export async function discoverStrliLocalEndpoint(
   candidates: string[] = getStrliLocalCandidateBaseUrls(),
 ): Promise<StrliDiscoveredLocalEndpoint | undefined> {
-  const queue = [...candidates];
-  let result: StrliDiscoveredLocalEndpoint | undefined;
-
-  const worker = async (): Promise<void> => {
-    while (queue.length && !result) {
-      const baseUrl = queue.shift()!;
-      const models = await probeChatModels(baseUrl);
-      if (models.length) result = { baseUrl, models };
-    }
-  };
-
-  const workers = Array.from(
-    { length: Math.min(DISCOVERY_CONCURRENCY, queue.length) },
-    () => worker(),
-  );
-  await Promise.all(workers);
-  return result;
+  for (let i = 0; i < candidates.length; i += DISCOVERY_CONCURRENCY) {
+    const batch = candidates.slice(i, i + DISCOVERY_CONCURRENCY);
+    const results = await Promise.all(batch.map(probeChatModels));
+    const index = results.findIndex((models) => models.length > 0);
+    if (index >= 0) return { baseUrl: batch[index], models: results[index] };
+  }
+  return undefined;
 }

@@ -9,6 +9,7 @@ import * as path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { homedir } from '../utils/paths.js';
 import {
+  STRLI_LOCAL_CANDIDATE_BASE_URLS,
   discoverStrliLocalEndpoint,
   readStrliLocalBaseUrlOverride,
 } from './strliLocalDiscovery.js';
@@ -23,7 +24,7 @@ export interface StrliProviderConfig {
   embeddingModel?: string;
 }
 
-export const STRLI_LOCAL_BASE_URL = 'http://127.0.0.1:11434/v1';
+export const STRLI_LOCAL_BASE_URL = STRLI_LOCAL_CANDIDATE_BASE_URLS[0];
 export const STRLI_NVIDIA_BASE_URL = 'https://integrate.api.nvidia.com/v1';
 export const STRLI_NVIDIA_DEFAULT_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b';
 
@@ -273,9 +274,7 @@ export async function resolveStrliLocalProviderPreset(): Promise<StrliProviderCo
     return withSystemNvidiaKey(saved);
   }
   const override = readStrliLocalBaseUrlOverride();
-  const discovered = override
-    ? undefined
-    : await discoverStrliLocalEndpoint();
+  const discovered = override ? undefined : await discoverStrliLocalEndpoint();
   const baseUrl = override ?? discovered?.baseUrl ?? STRLI_LOCAL_BASE_URL;
   return {
     version: 1,

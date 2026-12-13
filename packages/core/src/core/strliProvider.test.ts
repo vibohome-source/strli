@@ -29,6 +29,7 @@ import {
   AuthType,
   createContentGeneratorConfig,
 } from './contentGenerator.js';
+import { getStrliLocalCandidateBaseUrls } from './strliLocalDiscovery.js';
 import { tokenLimit, outputTokenLimit } from './tokenLimits.js';
 import { makeFakeConfig } from '../test-utils/config.js';
 import { migrateLegacyGeminiDirIfNeeded, Storage } from '../config/storage.js';
@@ -96,10 +97,17 @@ describe('Strli model provider configuration', () => {
     expect(() => loadStrliProviderConfig()).toThrow('尚未配置模型');
   });
 
+  it('keeps the knowledge base endpoint out of default chat discovery', () => {
+    vi.stubEnv('STRLI_LOCAL_BASE_URL', '');
+    expect(getStrliLocalCandidateBaseUrls()).not.toContain(
+      'http://127.0.0.1:11434/v1',
+    );
+  });
+
   it('defaults to NVIDIA Build and keeps local preset without inventing a model', () => {
     expect(STRLI_PROVIDER_DEFAULTS.baseUrl).toBe(STRLI_NVIDIA_BASE_URL);
     expect(getStrliProviderPreset('local')).toMatchObject({
-      baseUrl: STRLI_LOCAL_BASE_URL,
+      baseUrl: 'http://127.0.0.1:8080/v1',
       model: '',
       apiKey: '',
     });

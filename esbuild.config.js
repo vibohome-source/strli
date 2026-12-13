@@ -7,7 +7,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { wasmLoader } from 'esbuild-plugin-wasm';
 
 let esbuild;
@@ -100,7 +100,8 @@ const cliConfig = {
     __filename: '__chunk_filename',
     __dirname: '__chunk_dirname',
     'process.env.CLI_VERSION': JSON.stringify(
-      process.env.STRLI_AGENT_VERSION || pkg.version,
+      process.env.STRLI_AGENT_VERSION ||
+        readFileSync(path.join(__dirname, 'strli', 'VERSION'), 'utf8').trim(),
     ),
     ...(pkg.config?.sandboxImageUri
       ? {

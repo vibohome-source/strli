@@ -49,12 +49,12 @@ describe('Trusted Folders', () => {
     trustedFoldersPath = path.join(tempDir, 'trustedFolders.json');
 
     // Set the environment variable to point to the temp file
-    vi.stubEnv('GEMINI_CLI_TRUSTED_FOLDERS_PATH', trustedFoldersPath);
+    vi.stubEnv('STRLI_TRUSTED_FOLDERS_PATH', trustedFoldersPath);
 
     // Reset the internal state
     resetTrustedFoldersForTesting();
     vi.clearAllMocks();
-    delete process.env['GEMINI_CLI_TRUST_WORKSPACE'];
+    delete process.env['STRLI_TRUST_WORKSPACE'];
   });
 
   afterEach(() => {
@@ -395,7 +395,7 @@ describe('Trusted Folders', () => {
       const originalArgv = process.argv;
       process.argv = ['node', 'gemini', '--approval-mode', 'yolo_pro'];
       vi.spyOn(process, 'cwd').mockReturnValue('/pro/workspace');
-      vi.stubEnv('GEMINI_CLI_TRUST_WORKSPACE', 'false');
+      vi.stubEnv('STRLI_TRUST_WORKSPACE', 'false');
 
       try {
         expect(isWorkspaceTrusted(mockSettings, '/pro/workspace')).toEqual({
@@ -467,15 +467,15 @@ describe('Trusted Folders', () => {
       });
     });
 
-    it('should return true when GEMINI_CLI_TRUST_WORKSPACE is true', async () => {
-      process.env['GEMINI_CLI_TRUST_WORKSPACE'] = 'true';
+    it('should return true when STRLI_TRUST_WORKSPACE is true', async () => {
+      process.env['STRLI_TRUST_WORKSPACE'] = 'true';
       try {
         expect(isWorkspaceTrusted(mockSettings)).toEqual({
           isTrusted: true,
           source: 'env',
         });
       } finally {
-        delete process.env['GEMINI_CLI_TRUST_WORKSPACE'];
+        delete process.env['STRLI_TRUST_WORKSPACE'];
       }
     });
 

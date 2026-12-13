@@ -8,6 +8,7 @@ import { useEffect, useMemo, useReducer, useState } from 'react';
 import { Box, Text } from 'ink';
 import {
   AuthType,
+  STRLI_LOCAL_BASE_URL,
   fetchStrliModels,
   getStrliProviderPreset,
   loadStrliFallbackProviderConfig,
@@ -578,7 +579,7 @@ export function StrliModelConfigDialog({
     url: {
       label: 'Base URL · 本地或自定义服务地址',
       value: draft.provider.baseUrl,
-      placeholder: 'http://127.0.0.1:11434/v1',
+      placeholder: STRLI_LOCAL_BASE_URL,
     },
     model: {
       label: '手动输入模型 ID',
