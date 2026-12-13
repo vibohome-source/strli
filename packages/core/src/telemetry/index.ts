@@ -5,7 +5,6 @@
  */
 
 export enum TelemetryTarget {
-  GCP = 'gcp',
   LOCAL = 'local',
 }
 
@@ -25,11 +24,6 @@ export {
   parseTelemetryTargetValue,
   parseOtlpHeaders,
 } from './config.js';
-export {
-  GcpTraceExporter,
-  GcpMetricExporter,
-  GcpLogExporter,
-} from './gcp-exporters.js';
 export {
   logCliConfiguration,
   logUserPrompt,

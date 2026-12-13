@@ -19,13 +19,6 @@ import { OTLPLogExporter as OTLPLogExporterHttp } from '@opentelemetry/exporter-
 import { OTLPMetricExporter as OTLPMetricExporterHttp } from '@opentelemetry/exporter-metrics-otlp-http';
 import { Metadata } from '@grpc/grpc-js';
 import { NodeSDK } from '@opentelemetry/sdk-node';
-import { GoogleAuth } from 'google-auth-library';
-import {
-  GcpTraceExporter,
-  GcpLogExporter,
-  GcpMetricExporter,
-} from './gcp-exporters.js';
-import { TelemetryTarget } from './index.js';
 
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -40,8 +33,6 @@ vi.mock('@opentelemetry/exporter-logs-otlp-http');
 vi.mock('@opentelemetry/exporter-metrics-otlp-http');
 vi.mock('@opentelemetry/sdk-trace-node');
 vi.mock('@opentelemetry/sdk-node');
-vi.mock('./gcp-exporters.js');
-vi.mock('google-auth-library');
 vi.mock('../utils/debugLogger.js', () => ({
   debugLogger: {
     log: vi.fn(),
@@ -53,16 +44,9 @@ vi.mock('../utils/debugLogger.js', () => ({
 
 describe('Telemetry SDK', () => {
   let mockConfig: Config;
-  const mockGetApplicationDefault = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(GoogleAuth).mockImplementation(
-      () =>
-        ({
-          getApplicationDefault: mockGetApplicationDefault,
-        }) as unknown as GoogleAuth,
-    );
     mockConfig = {
       getTelemetryEnabled: () => true,
       getTelemetryOtlpEndpoint: () => 'http://localhost:4317',
@@ -236,126 +220,6 @@ describe('Telemetry SDK', () => {
     expect(OTLPTraceExporterHttp).toHaveBeenCalledWith(
       expect.objectContaining({ url: 'https://my-collector.com/v1/traces' }),
     );
-  });
-
-  it('should use direct GCP exporters when target is gcp, project ID is set, and useCollector is false', async () => {
-    mockGetApplicationDefault.mockResolvedValue(undefined); // Simulate ADC available
-    vi.spyOn(mockConfig, 'getTelemetryTarget').mockReturnValue(
-      TelemetryTarget.GCP,
-    );
-    vi.spyOn(mockConfig, 'getTelemetryUseCollector').mockReturnValue(false);
-    vi.spyOn(mockConfig, 'getTelemetryOtlpEndpoint').mockReturnValue('');
-
-    const originalEnv = process.env['OTLP_GOOGLE_CLOUD_PROJECT'];
-    process.env['OTLP_GOOGLE_CLOUD_PROJECT'] = 'test-project';
-
-    try {
-      await initializeTelemetry(mockConfig);
-
-      expect(GcpTraceExporter).toHaveBeenCalledWith('test-project', undefined);
-      expect(GcpLogExporter).toHaveBeenCalledWith('test-project', undefined);
-      expect(GcpMetricExporter).toHaveBeenCalledWith('test-project', undefined);
-      expect(NodeSDK.prototype.start).toHaveBeenCalled();
-    } finally {
-      if (originalEnv) {
-        process.env['OTLP_GOOGLE_CLOUD_PROJECT'] = originalEnv;
-      } else {
-        delete process.env['OTLP_GOOGLE_CLOUD_PROJECT'];
-      }
-    }
-  });
-
-  it('should use OTLP exporters when target is gcp but useCollector is true', async () => {
-    vi.spyOn(mockConfig, 'getTelemetryTarget').mockReturnValue(
-      TelemetryTarget.GCP,
-    );
-    vi.spyOn(mockConfig, 'getTelemetryUseCollector').mockReturnValue(true);
-
-    await initializeTelemetry(mockConfig);
-
-    expect(OTLPTraceExporter).toHaveBeenCalledWith({
-      url: 'http://localhost:4317',
-      compression: 'gzip',
-    });
-    expect(OTLPLogExporter).toHaveBeenCalledWith({
-      url: 'http://localhost:4317',
-      compression: 'gzip',
-    });
-    expect(OTLPMetricExporter).toHaveBeenCalledWith({
-      url: 'http://localhost:4317',
-      compression: 'gzip',
-    });
-  });
-
-  it('should use GCP exporters even when project ID environment variable is not set', async () => {
-    mockGetApplicationDefault.mockResolvedValue(undefined); // Simulate ADC available
-    vi.spyOn(mockConfig, 'getTelemetryTarget').mockReturnValue(
-      TelemetryTarget.GCP,
-    );
-    vi.spyOn(mockConfig, 'getTelemetryUseCollector').mockReturnValue(false);
-    vi.spyOn(mockConfig, 'getTelemetryOtlpEndpoint').mockReturnValue('');
-
-    const originalOtlpEnv = process.env['OTLP_GOOGLE_CLOUD_PROJECT'];
-    const originalGoogleEnv = process.env['GOOGLE_CLOUD_PROJECT'];
-    delete process.env['OTLP_GOOGLE_CLOUD_PROJECT'];
-    delete process.env['GOOGLE_CLOUD_PROJECT'];
-
-    try {
-      await initializeTelemetry(mockConfig);
-
-      expect(GcpTraceExporter).toHaveBeenCalledWith(undefined, undefined);
-      expect(GcpLogExporter).toHaveBeenCalledWith(undefined, undefined);
-      expect(GcpMetricExporter).toHaveBeenCalledWith(undefined, undefined);
-      expect(NodeSDK.prototype.start).toHaveBeenCalled();
-    } finally {
-      if (originalOtlpEnv) {
-        process.env['OTLP_GOOGLE_CLOUD_PROJECT'] = originalOtlpEnv;
-      }
-      if (originalGoogleEnv) {
-        process.env['GOOGLE_CLOUD_PROJECT'] = originalGoogleEnv;
-      }
-    }
-  });
-
-  it('should use GOOGLE_CLOUD_PROJECT as fallback when OTLP_GOOGLE_CLOUD_PROJECT is not set', async () => {
-    mockGetApplicationDefault.mockResolvedValue(undefined); // Simulate ADC available
-    vi.spyOn(mockConfig, 'getTelemetryTarget').mockReturnValue(
-      TelemetryTarget.GCP,
-    );
-    vi.spyOn(mockConfig, 'getTelemetryUseCollector').mockReturnValue(false);
-    vi.spyOn(mockConfig, 'getTelemetryOtlpEndpoint').mockReturnValue('');
-
-    const originalOtlpEnv = process.env['OTLP_GOOGLE_CLOUD_PROJECT'];
-    const originalGoogleEnv = process.env['GOOGLE_CLOUD_PROJECT'];
-    delete process.env['OTLP_GOOGLE_CLOUD_PROJECT'];
-    process.env['GOOGLE_CLOUD_PROJECT'] = 'fallback-project';
-
-    try {
-      await initializeTelemetry(mockConfig);
-
-      expect(GcpTraceExporter).toHaveBeenCalledWith(
-        'fallback-project',
-        undefined,
-      );
-      expect(GcpLogExporter).toHaveBeenCalledWith(
-        'fallback-project',
-        undefined,
-      );
-      expect(GcpMetricExporter).toHaveBeenCalledWith(
-        'fallback-project',
-        undefined,
-      );
-      expect(NodeSDK.prototype.start).toHaveBeenCalled();
-    } finally {
-      if (originalOtlpEnv) {
-        process.env['OTLP_GOOGLE_CLOUD_PROJECT'] = originalOtlpEnv;
-      }
-      if (originalGoogleEnv) {
-        process.env['GOOGLE_CLOUD_PROJECT'] = originalGoogleEnv;
-      } else {
-        delete process.env['GOOGLE_CLOUD_PROJECT'];
-      }
-    }
   });
 
   it('should not use OTLP exporters when telemetryOutfile is set', async () => {
