@@ -318,7 +318,7 @@ export const ToolConfirmationMessage: React.FC<
         }
         // We hide "Modify with external editor" if IDE mode is active AND
         // the IDE is actually capable of showing a diff (connected).
-        if (!config.getIdeMode() || !isDiffingEnabled) {
+        if (!isDiffingEnabled) {
           options.push({
             label: 'Modify with external editor',
             value: ToolConfirmationOutcome.ModifyWithEditor,
@@ -449,7 +449,6 @@ export const ToolConfirmationMessage: React.FC<
     confirmationDetails,
     isTrustedFolder,
     allowPermanentApproval,
-    config,
     isDiffingEnabled,
   ]);
 

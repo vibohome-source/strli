@@ -69,7 +69,6 @@ describe('Tool Confirmation Policy Updates', () => {
       getGeminiClient: () => ({}),
       getBaseLlmClient: () => ({}),
       getDisableLLMCorrection: () => true,
-      getIdeMode: () => false,
       getActiveModel: () => 'test-model',
       isPlanMode: () => false,
       getWorkspaceContext: () => ({

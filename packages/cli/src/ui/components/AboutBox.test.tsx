@@ -19,9 +19,7 @@ describe('AboutBox', () => {
     osVersion: 'macOS',
     sandboxEnv: 'default',
     modelVersion: 'gemini-pro',
-    selectedAuthType: 'oauth',
-    gcpProject: '',
-    ideClient: '',
+    selectedAuthType: 'strli-api',
   };
 
   it('renders with required props', async () => {
@@ -29,42 +27,16 @@ describe('AboutBox', () => {
       <AboutBox {...defaultProps} />,
     );
     const output = lastFrame();
-    expect(output).toContain('About Gemini CLI');
     expect(output).toContain('1.0.0');
     expect(output).toContain('mock-commit-hash');
     expect(output).toContain('gemini-pro');
     expect(output).toContain('default');
     expect(output).toContain('macOS');
-    expect(output).toContain('Signed in with Google');
+    expect(output).toContain('strli-api');
     unmount();
   });
 
-  it.each([
-    ['gcpProject', 'my-project', 'GCP Project'],
-    ['ideClient', 'vscode', 'IDE Client'],
-    ['tier', 'Enterprise', 'Tier'],
-  ])('renders optional prop %s', async (prop, value, label) => {
-    const props = { ...defaultProps, [prop]: value };
-    const { lastFrame, unmount } = await renderWithProviders(
-      <AboutBox {...props} />,
-    );
-    const output = lastFrame();
-    expect(output).toContain(label);
-    expect(output).toContain(value);
-    unmount();
-  });
-
-  it('renders Auth Method with email when userEmail is provided', async () => {
-    const props = { ...defaultProps, userEmail: 'test@example.com' };
-    const { lastFrame, unmount } = await renderWithProviders(
-      <AboutBox {...props} />,
-    );
-    const output = lastFrame();
-    expect(output).toContain('Signed in with Google (test@example.com)');
-    unmount();
-  });
-
-  it('renders Auth Method correctly when not oauth', async () => {
+  it('renders Auth Method correctly', async () => {
     const props = { ...defaultProps, selectedAuthType: 'api-key' };
     const { lastFrame, unmount } = await renderWithProviders(
       <AboutBox {...props} />,

@@ -17,8 +17,6 @@ interface AboutBoxProps {
   sandboxEnv: string;
   modelVersion: string;
   selectedAuthType: string;
-  gcpProject: string;
-  ideClient: string;
 }
 
 export const AboutBox: React.FC<AboutBoxProps> = ({
@@ -27,8 +25,6 @@ export const AboutBox: React.FC<AboutBoxProps> = ({
   sandboxEnv,
   modelVersion,
   selectedAuthType,
-  gcpProject,
-  ideClient,
 }) => {
   const settings = useSettings();
   const showUserIdentity = settings.merged.ui.showUserIdentity;
@@ -110,30 +106,6 @@ export const AboutBox: React.FC<AboutBoxProps> = ({
           </Box>
           <Box>
             <Text color={theme.text.primary}>{selectedAuthType}</Text>
-          </Box>
-        </Box>
-      )}
-      {gcpProject && (
-        <Box flexDirection="row">
-          <Box width="35%">
-            <Text bold color={theme.text.link}>
-              GCP Project
-            </Text>
-          </Box>
-          <Box>
-            <Text color={theme.text.primary}>{gcpProject}</Text>
-          </Box>
-        </Box>
-      )}
-      {ideClient && (
-        <Box flexDirection="row">
-          <Box width="35%">
-            <Text bold color={theme.text.link}>
-              IDE Client
-            </Text>
-          </Box>
-          <Box>
-            <Text color={theme.text.primary}>{ideClient}</Text>
           </Box>
         </Box>
       )}

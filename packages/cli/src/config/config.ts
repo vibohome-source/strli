@@ -57,7 +57,6 @@ import {
   type HookDefinition,
   type HookEventName,
   type OutputFormat,
-  detectIdeFromEnv,
 } from '@google/gemini-cli-core';
 import {
   type Settings,
@@ -305,237 +304,231 @@ export async function parseArguments(
   yargsInstance.command(defer(strliSearchCommand, 'search'));
 
   yargsInstance
-    .command(
-      '$0 [query..]',
-      'Launch Strli Agent',
-      (yargsInstance) =>
-        yargsInstance
-          .positional('query', {
-            description:
-              'Initial prompt. Runs in interactive mode by default; use -p/--prompt for non-interactive.',
-          })
-          .option('model', {
-            alias: 'm',
-            type: 'string',
-            nargs: 1,
-            description: `Model`,
-          })
-          .option('prompt', {
-            alias: 'p',
-            type: 'string',
-            nargs: 1,
-            description:
-              'Run in non-interactive (headless) mode with the given prompt. Appended to input on stdin (if any).',
-          })
-          .option('prompt-interactive', {
-            alias: 'i',
-            type: 'string',
-            nargs: 1,
-            description:
-              'Execute the provided prompt and continue in interactive mode',
-          })
-          .option('skip-trust', {
-            type: 'boolean',
-            description: 'Trust the current workspace for this session.',
-            default: false,
-          })
-          .option('worktree', {
-            alias: 'w',
-            type: 'string',
-            skipValidation: true,
-            description:
-              'Start Strli Agent in a new git worktree. If no name is provided, one is generated automatically.',
-            coerce: (value: unknown): string => {
-              const trimmed = typeof value === 'string' ? value.trim() : '';
-              if (trimmed === '') {
-                return Math.random().toString(36).substring(2, 10);
-              }
-              return trimmed;
-            },
-          })
-          .option('sandbox', {
-            alias: 's',
-            type: 'boolean',
-            description: 'Run in sandbox?',
-          })
+    .command('$0 [query..]', 'Launch Strli Agent', (yargsInstance) =>
+      yargsInstance
+        .positional('query', {
+          description:
+            'Initial prompt. Runs in interactive mode by default; use -p/--prompt for non-interactive.',
+        })
+        .option('model', {
+          alias: 'm',
+          type: 'string',
+          nargs: 1,
+          description: `Model`,
+        })
+        .option('prompt', {
+          alias: 'p',
+          type: 'string',
+          nargs: 1,
+          description:
+            'Run in non-interactive (headless) mode with the given prompt. Appended to input on stdin (if any).',
+        })
+        .option('prompt-interactive', {
+          alias: 'i',
+          type: 'string',
+          nargs: 1,
+          description:
+            'Execute the provided prompt and continue in interactive mode',
+        })
+        .option('skip-trust', {
+          type: 'boolean',
+          description: 'Trust the current workspace for this session.',
+          default: false,
+        })
+        .option('worktree', {
+          alias: 'w',
+          type: 'string',
+          skipValidation: true,
+          description:
+            'Start Strli Agent in a new git worktree. If no name is provided, one is generated automatically.',
+          coerce: (value: unknown): string => {
+            const trimmed = typeof value === 'string' ? value.trim() : '';
+            if (trimmed === '') {
+              return Math.random().toString(36).substring(2, 10);
+            }
+            return trimmed;
+          },
+        })
+        .option('sandbox', {
+          alias: 's',
+          type: 'boolean',
+          description: 'Run in sandbox?',
+        })
 
-          .option('yolo', {
-            alias: 'y',
-            type: 'boolean',
-            description:
-              'Automatically accept all actions (aka YOLO mode, see https://www.youtube.com/watch?v=xvFZjo5PgG0 for more details)?',
-            default: false,
-          })
-          .option('yolopro', {
-            type: 'boolean',
-            description:
-              'Shortcut for --approval-mode=yolo_pro: silently auto-approve every confirmation except explicit ask_user policy rules.',
-            default: false,
-          })
-          .option('approval-mode', {
-            ...approvalModeOption,
-            description:
-              'Set the approval mode: default (prompt for approval), auto_edit (auto-approve edit tools), yolo (auto-approve all tools), plan (read-only mode), yolo_pro (auto-approve all non-ask_user confirmations; hard denials still apply; "yolopro" is an alias of "yolo_pro")',
-          })
-          .option('policy', {
-            type: 'array',
-            string: true,
-            nargs: 1,
-            description:
-              'Additional policy files or directories to load (comma-separated or multiple --policy)',
-            coerce: coerceCommaSeparated,
-          })
-          .option('admin-policy', {
-            type: 'array',
-            string: true,
-            nargs: 1,
-            description:
-              'Additional admin policy files or directories to load (comma-separated or multiple --admin-policy)',
-            coerce: coerceCommaSeparated,
-          })
-          .option('acp', {
-            type: 'boolean',
-            description: 'Starts the agent in ACP mode',
-          })
-          .option('experimental-acp', {
-            type: 'boolean',
-            description:
-              'Starts the agent in ACP mode (deprecated, use --acp instead)',
-          })
-          .option('allowed-mcp-server-names', {
-            type: 'array',
-            string: true,
-            nargs: 1,
-            description: 'Allowed MCP server names',
-            coerce: coerceCommaSeparated,
-          })
-          .option('allowed-tools', {
-            type: 'array',
-            string: true,
-            nargs: 1,
-            description:
-              '[DEPRECATED: Use Policy Engine instead] Tools that are allowed to run without confirmation',
-            coerce: coerceCommaSeparated,
-          })
-          .option('extensions', {
-            alias: 'e',
-            type: 'array',
-            string: true,
-            nargs: 1,
-            description:
-              'A list of extensions to use. If not provided, all extensions are used.',
-            coerce: coerceCommaSeparated,
-          })
-          .option('list-extensions', {
-            alias: 'l',
-            type: 'boolean',
-            description: 'List all available extensions and exit.',
-          })
-          .option('list-models', {
-            type: 'boolean',
-            description: 'List available models and exit.',
-          })
-          .option('resume', {
-            alias: 'r',
-            type: 'string',
-            // `skipValidation` so that we can distinguish between it being passed with a value, without
-            // one, and not being passed at all.
-            skipValidation: true,
-            description:
-              'Resume a previous session. Use "latest" for most recent or index number (e.g. --resume 5)',
-            coerce: (value: string): string => {
-              // When --resume passed with a value (`gemini --resume 123`): value = "123" (string)
-              // When --resume passed without a value (`gemini --resume`): value = "" (string)
-              // When --resume not passed at all: this `coerce` function is not called at all, and
-              //   `yargsInstance.argv.resume` is undefined.
-              const trimmed = value.trim();
-              if (trimmed === '') {
-                return RESUME_LATEST;
-              }
-              return trimmed;
-            },
-          })
-          .option('session-file', {
-            type: 'string',
-            nargs: 1,
-            description: 'Load a session from a JSON file',
-          })
-          .option('session-id', {
-            type: 'string',
-            nargs: 1,
-            description: 'Start a new session with a manually provided UUID.',
-            coerce: (value: string): string => {
-              const trimmed = value.trim();
-              if (!trimmed) {
-                throw new Error('The --session-id option cannot be empty.');
-              }
-              if (!/^[a-zA-Z0-9-_]+$/.test(trimmed)) {
-                throw new Error(
-                  'Invalid session ID "' +
-                    trimmed +
-                    '": Only alphanumeric characters, dashes, and underscores are allowed.',
-                );
-              }
-              return trimmed;
-            },
-          })
-          .option('list-sessions', {
-            type: 'boolean',
-            description:
-              'List available sessions for the current project and exit.',
-          })
-          .option('delete-session', {
-            type: 'string',
-            description:
-              'Delete a session by index number (use --list-sessions to see available sessions).',
-          })
-          .option('include-directories', {
-            type: 'array',
-            string: true,
-            nargs: 1,
-            description:
-              'Additional directories to include in the workspace (comma-separated or multiple --include-directories)',
-            coerce: coerceCommaSeparated,
-          })
-          .option('screen-reader', {
-            type: 'boolean',
-            description: 'Enable screen reader mode for accessibility.',
-          })
-          .option('output-format', {
-            alias: 'o',
-            type: 'string',
-            nargs: 1,
-            description: 'The format of the CLI output.',
-            choices: ['text', 'json', 'stream-json'],
-          })
-          .option('fake-responses', {
-            type: 'string',
-            description:
-              'Path to a file with fake model responses for testing.',
-            hidden: true,
-          })
-          .option('fake-responses-non-strict', {
-            type: 'string',
-            description:
-              'Path to a file with fake model responses for testing (non-strict mode).',
-            hidden: true,
-          })
-          .option('record-responses', {
-            type: 'string',
-            description:
-              'Path to a file to record model responses for testing.',
-            hidden: true,
-          })
-          .option('raw-output', {
-            type: 'boolean',
-            description:
-              'Disable sanitization of model output (e.g. allow ANSI escape sequences). WARNING: This can be a security risk if the model output is untrusted.',
-          })
-          .option('accept-raw-output-risk', {
-            type: 'boolean',
-            description:
-              'Suppress the security warning when using --raw-output.',
-          }),
+        .option('yolo', {
+          alias: 'y',
+          type: 'boolean',
+          description:
+            'Automatically accept all actions (aka YOLO mode, see https://www.youtube.com/watch?v=xvFZjo5PgG0 for more details)?',
+          default: false,
+        })
+        .option('yolopro', {
+          type: 'boolean',
+          description:
+            'Shortcut for --approval-mode=yolo_pro: silently auto-approve every confirmation except explicit ask_user policy rules.',
+          default: false,
+        })
+        .option('approval-mode', {
+          ...approvalModeOption,
+          description:
+            'Set the approval mode: default (prompt for approval), auto_edit (auto-approve edit tools), yolo (auto-approve all tools), plan (read-only mode), yolo_pro (auto-approve all non-ask_user confirmations; hard denials still apply; "yolopro" is an alias of "yolo_pro")',
+        })
+        .option('policy', {
+          type: 'array',
+          string: true,
+          nargs: 1,
+          description:
+            'Additional policy files or directories to load (comma-separated or multiple --policy)',
+          coerce: coerceCommaSeparated,
+        })
+        .option('admin-policy', {
+          type: 'array',
+          string: true,
+          nargs: 1,
+          description:
+            'Additional admin policy files or directories to load (comma-separated or multiple --admin-policy)',
+          coerce: coerceCommaSeparated,
+        })
+        .option('acp', {
+          type: 'boolean',
+          description: 'Starts the agent in ACP mode',
+        })
+        .option('experimental-acp', {
+          type: 'boolean',
+          description:
+            'Starts the agent in ACP mode (deprecated, use --acp instead)',
+        })
+        .option('allowed-mcp-server-names', {
+          type: 'array',
+          string: true,
+          nargs: 1,
+          description: 'Allowed MCP server names',
+          coerce: coerceCommaSeparated,
+        })
+        .option('allowed-tools', {
+          type: 'array',
+          string: true,
+          nargs: 1,
+          description:
+            '[DEPRECATED: Use Policy Engine instead] Tools that are allowed to run without confirmation',
+          coerce: coerceCommaSeparated,
+        })
+        .option('extensions', {
+          alias: 'e',
+          type: 'array',
+          string: true,
+          nargs: 1,
+          description:
+            'A list of extensions to use. If not provided, all extensions are used.',
+          coerce: coerceCommaSeparated,
+        })
+        .option('list-extensions', {
+          alias: 'l',
+          type: 'boolean',
+          description: 'List all available extensions and exit.',
+        })
+        .option('list-models', {
+          type: 'boolean',
+          description: 'List available models and exit.',
+        })
+        .option('resume', {
+          alias: 'r',
+          type: 'string',
+          // `skipValidation` so that we can distinguish between it being passed with a value, without
+          // one, and not being passed at all.
+          skipValidation: true,
+          description:
+            'Resume a previous session. Use "latest" for most recent or index number (e.g. --resume 5)',
+          coerce: (value: string): string => {
+            // When --resume passed with a value (`gemini --resume 123`): value = "123" (string)
+            // When --resume passed without a value (`gemini --resume`): value = "" (string)
+            // When --resume not passed at all: this `coerce` function is not called at all, and
+            //   `yargsInstance.argv.resume` is undefined.
+            const trimmed = value.trim();
+            if (trimmed === '') {
+              return RESUME_LATEST;
+            }
+            return trimmed;
+          },
+        })
+        .option('session-file', {
+          type: 'string',
+          nargs: 1,
+          description: 'Load a session from a JSON file',
+        })
+        .option('session-id', {
+          type: 'string',
+          nargs: 1,
+          description: 'Start a new session with a manually provided UUID.',
+          coerce: (value: string): string => {
+            const trimmed = value.trim();
+            if (!trimmed) {
+              throw new Error('The --session-id option cannot be empty.');
+            }
+            if (!/^[a-zA-Z0-9-_]+$/.test(trimmed)) {
+              throw new Error(
+                'Invalid session ID "' +
+                  trimmed +
+                  '": Only alphanumeric characters, dashes, and underscores are allowed.',
+              );
+            }
+            return trimmed;
+          },
+        })
+        .option('list-sessions', {
+          type: 'boolean',
+          description:
+            'List available sessions for the current project and exit.',
+        })
+        .option('delete-session', {
+          type: 'string',
+          description:
+            'Delete a session by index number (use --list-sessions to see available sessions).',
+        })
+        .option('include-directories', {
+          type: 'array',
+          string: true,
+          nargs: 1,
+          description:
+            'Additional directories to include in the workspace (comma-separated or multiple --include-directories)',
+          coerce: coerceCommaSeparated,
+        })
+        .option('screen-reader', {
+          type: 'boolean',
+          description: 'Enable screen reader mode for accessibility.',
+        })
+        .option('output-format', {
+          alias: 'o',
+          type: 'string',
+          nargs: 1,
+          description: 'The format of the CLI output.',
+          choices: ['text', 'json', 'stream-json'],
+        })
+        .option('fake-responses', {
+          type: 'string',
+          description: 'Path to a file with fake model responses for testing.',
+          hidden: true,
+        })
+        .option('fake-responses-non-strict', {
+          type: 'string',
+          description:
+            'Path to a file with fake model responses for testing (non-strict mode).',
+          hidden: true,
+        })
+        .option('record-responses', {
+          type: 'string',
+          description: 'Path to a file to record model responses for testing.',
+          hidden: true,
+        })
+        .option('raw-output', {
+          type: 'boolean',
+          description:
+            'Disable sanitization of model output (e.g. allow ANSI escape sequences). WARNING: This can be a security risk if the model output is untrusted.',
+        })
+        .option('accept-raw-output-risk', {
+          type: 'boolean',
+          description: 'Suppress the security warning when using --raw-output.',
+        }),
     )
     .version(await getVersion()) // This will enable the --version flag based on package.json
     .alias('v', 'version')
@@ -709,8 +702,6 @@ export async function loadCliConfig(
 
   const includeDirectoryTree = settings.context?.includeDirectoryTree ?? true;
 
-  const ideMode = settings.ide?.enabled ?? false;
-
   const folderTrust =
     process.env['GEMINI_CLI_INTEGRATION_TEST'] === 'true' ||
     process.env['VITEST'] === 'true'
@@ -744,27 +735,6 @@ export async function loadCliConfig(
   const includeDirectories = (settings.context?.includeDirectories || [])
     .map(resolvePath)
     .concat((argv.includeDirectories || []).map(resolvePath));
-
-  // When running inside VSCode with multiple workspace folders,
-  // automatically add the other folders as include directories
-  // so Gemini has context of all open folders, not just the cwd.
-  const ideWorkspacePath = process.env['GEMINI_CLI_IDE_WORKSPACE_PATH'];
-  if (ideWorkspacePath) {
-    const realCwd = resolveToRealPath(cwd);
-    const ideFolders = ideWorkspacePath.split(path.delimiter).filter((p) => {
-      const trimmedPath = p.trim();
-      if (!trimmedPath) return false;
-      try {
-        return resolveToRealPath(trimmedPath) !== realCwd;
-      } catch (e) {
-        debugLogger.debug(
-          `[IDE] Skipping inaccessible workspace folder: ${trimmedPath} (${getErrorMessage(e)})`,
-        );
-        return false;
-      }
-    });
-    includeDirectories.push(...ideFolders);
-  }
 
   let extensionManager: ExtensionManager | undefined;
   if (!skipExtensions) {
@@ -1074,15 +1044,7 @@ export async function loadCliConfig(
 
   let clientName: string | undefined = undefined;
   if (isAcpMode) {
-    const ide = detectIdeFromEnv();
-    if (
-      ide &&
-      (ide.name !== 'vscode' || process.env['TERM_PROGRAM'] === 'vscode')
-    ) {
-      clientName = `acp-${ide.name}`;
-    } else {
-      clientName = 'acp';
-    }
+    clientName = 'acp';
   } else if (argv.isCommand) {
     clientName = 'cli-command';
   } else {
@@ -1215,7 +1177,6 @@ export async function loadCliConfig(
       settings.experimental?.topicUpdateNarration,
     noBrowser: !!process.env['NO_BROWSER'],
     summarizeToolOutput: settings.model?.summarizeToolOutput,
-    ideMode,
     disableLoopDetection: settings.model?.disableLoopDetection,
     compressionThreshold: settings.model?.compressionThreshold,
     folderTrust,

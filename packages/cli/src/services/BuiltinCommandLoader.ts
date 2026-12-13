@@ -37,7 +37,6 @@ import { shortcutsCommand } from '../ui/commands/shortcutsCommand.js';
 import { keysCommand } from '../ui/commands/keysCommand.js';
 import { rewindCommand } from '../ui/commands/rewindCommand.js';
 import { hooksCommand } from '../ui/commands/hooksCommand.js';
-import { ideCommand } from '../ui/commands/ideCommand.js';
 import { initCommand } from '../ui/commands/initCommand.js';
 import { mcpCommand } from '../ui/commands/mcpCommand.js';
 import { memoryCommand } from '../ui/commands/memoryCommand.js';
@@ -158,7 +157,6 @@ export class BuiltinCommandLoader implements ICommandLoader {
       keysCommand,
       ...(this.config?.getEnableHooksUI() ? [hooksCommand] : []),
       rewindCommand,
-      await ideCommand(),
       initCommand,
       ...(this.config?.getMcpEnabled() === false
         ? [

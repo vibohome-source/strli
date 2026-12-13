@@ -38,14 +38,6 @@ const rootDir = path.resolve(os.tmpdir(), 'gemini-cli-line-ending-test-root');
 // --- MOCKS ---
 vi.mock('../core/client.js');
 vi.mock('../utils/editCorrector.js');
-vi.mock('../ide/ide-client.js', () => ({
-  IdeClient: {
-    getInstance: vi.fn().mockResolvedValue({
-      openDiff: vi.fn(),
-      isDiffingEnabled: vi.fn().mockReturnValue(false),
-    }),
-  },
-}));
 
 let mockGeminiClientInstance: Mocked<GeminiClient>;
 let mockBaseLlmClientInstance: Mocked<BaseLlmClient>;
@@ -60,7 +52,6 @@ const mockConfigInternal = {
   getGeminiClient: vi.fn(),
   getBaseLlmClient: vi.fn(),
   getFileSystemService: () => fsService,
-  getIdeMode: vi.fn(() => false),
   getWorkspaceContext: () => new WorkspaceContext(rootDir),
   getApiKey: () => 'test-key',
   getModel: () => 'test-model',

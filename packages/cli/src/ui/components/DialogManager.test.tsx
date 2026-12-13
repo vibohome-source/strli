@@ -10,13 +10,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { Text } from 'ink';
 import { type UIState } from '../contexts/UIStateContext.js';
 import { type QuotaState } from '../contexts/QuotaContext.js';
-import { type RestartReason } from '../hooks/useIdeTrustListener.js';
-import { type IdeInfo } from '@google/gemini-cli-core';
 
 // Mock child components
-vi.mock('../IdeIntegrationNudge.js', () => ({
-  IdeIntegrationNudge: () => <Text>IdeIntegrationNudge</Text>,
-}));
 vi.mock('./LoopDetectionConfirmation.js', () => ({
   LoopDetectionConfirmation: () => <Text>LoopDetectionConfirmation</Text>,
 }));
@@ -58,9 +53,6 @@ vi.mock('./PermissionsModifyTrustDialog.js', () => ({
 vi.mock('./ModelDialog.js', () => ({
   ModelDialog: () => <Text>ModelDialog</Text>,
 }));
-vi.mock('./IdeTrustChangeDialog.js', () => ({
-  IdeTrustChangeDialog: () => <Text>IdeTrustChangeDialog</Text>,
-}));
 vi.mock('./AgentConfigDialog.js', () => ({
   AgentConfigDialog: () => <Text>AgentConfigDialog</Text>,
 }));
@@ -77,8 +69,6 @@ describe('DialogManager', () => {
     staticExtraHeight: 0,
     terminalWidth: 80,
     confirmUpdateExtensionRequests: [],
-    showIdeRestartPrompt: false,
-    shouldShowIdePrompt: false,
     isFolderTrustDialogOpen: false,
     loopDetectionConfirmationRequest: null,
     confirmationRequest: null,
@@ -109,20 +99,6 @@ describe('DialogManager', () => {
   });
 
   const testCases: Array<[Partial<UIState>, string, Partial<QuotaState>?]> = [
-    [
-      {
-        showIdeRestartPrompt: true,
-        ideTrustRestartReason: 'update' as RestartReason,
-      },
-      'IdeTrustChangeDialog',
-    ],
-    [
-      {
-        shouldShowIdePrompt: true,
-        currentIDE: { name: 'vscode', version: '1.0' } as unknown as IdeInfo,
-      },
-      'IdeIntegrationNudge',
-    ],
     [{ isFolderTrustDialogOpen: true }, 'FolderTrustDialog'],
     [
       { loopDetectionConfirmationRequest: { onComplete: vi.fn() } },
