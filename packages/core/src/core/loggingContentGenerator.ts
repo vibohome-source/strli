@@ -30,7 +30,7 @@ import {
   logApiRequest,
   logApiResponse,
 } from '../telemetry/loggers.js';
-import type { ContentGenerator } from './contentGenerator.js';
+import { AuthType, type ContentGenerator } from './contentGenerator.js';
 import { toContents } from '../utils/partUtils.js';
 import { loadStrliProviderConfig } from './strliProvider.js';
 import { isStructuredError } from '../utils/quotaErrorDetection.js';
@@ -159,6 +159,42 @@ export class LoggingContentGenerator implements ContentGenerator {
       Boolean(this.config.getTelemetryLogPromptsEnabled?.()) &&
       Boolean(this.config.getTelemetryTracesEnabled?.())
     );
+  }
+
+  private resolveTelemetryModel(
+    requestedModel: string,
+    responseModel?: string,
+  ): string {
+    if (responseModel) {
+      return responseModel;
+    }
+    const authType = this.config.getContentGeneratorConfig?.()?.authType;
+    if (authType !== AuthType.STRLI_API) {
+      return requestedModel;
+    }
+    const isInternalGeminiModel =
+      /^(?:models\/)?gemini-/i.test(requestedModel) ||
+      ['auto', 'pro', 'flash', 'flash-lite'].includes(requestedModel);
+    if (!isInternalGeminiModel) {
+      return requestedModel;
+    }
+    const configuredModel = this.config.getModel?.();
+    if (
+      configuredModel &&
+      !/^(?:models\/)?gemini-/i.test(configuredModel) &&
+      !['auto', 'pro', 'flash', 'flash-lite'].includes(configuredModel)
+    ) {
+      return configuredModel;
+    }
+    try {
+      const providerModel = loadStrliProviderConfig(false)?.model;
+      if (providerModel) {
+        return providerModel;
+      }
+    } catch {
+      // Ignore provider lookup errors during telemetry logging.
+    }
+    return requestedModel;
   }
 
   private logApiRequest(
@@ -347,7 +383,7 @@ export class LoggingContentGenerator implements ContentGenerator {
         tracesEnabled: this.config.getTelemetryTracesEnabled(),
         sessionId: this.config.getSessionId(),
         attributes: {
-          [GEN_AI_REQUEST_MODEL]: req.model,
+          [GEN_AI_REQUEST_MODEL]: this.resolveTelemetryModel(req.model),
           [GEN_AI_PROMPT_NAME]: userPromptId,
           [GEN_AI_SYSTEM_INSTRUCTIONS]: safeJsonStringify(
             req.config?.systemInstruction ?? [],
@@ -363,7 +399,7 @@ export class LoggingContentGenerator implements ContentGenerator {
         const serverDetails = this._getEndpointUrl(req, 'generateContent');
         this.logApiRequest(
           contents,
-          req.model,
+          this.resolveTelemetryModel(req.model),
           userPromptId,
           role,
           req.config,
@@ -385,7 +421,7 @@ export class LoggingContentGenerator implements ContentGenerator {
           this._logApiResponse(
             contents,
             durationMs,
-            response.modelVersion || req.model,
+            this.resolveTelemetryModel(req.model, response.modelVersion),
             userPromptId,
             role,
             response.responseId,
@@ -413,7 +449,7 @@ export class LoggingContentGenerator implements ContentGenerator {
           this._logApiError(
             durationMs,
             error,
-            req.model,
+            this.resolveTelemetryModel(req.model),
             userPromptId,
             contents,
             role,
@@ -438,7 +474,7 @@ export class LoggingContentGenerator implements ContentGenerator {
         tracesEnabled: this.config.getTelemetryTracesEnabled(),
         sessionId: this.config.getSessionId(),
         attributes: {
-          [GEN_AI_REQUEST_MODEL]: req.model,
+          [GEN_AI_REQUEST_MODEL]: this.resolveTelemetryModel(req.model),
           [GEN_AI_PROMPT_NAME]: userPromptId,
           [GEN_AI_SYSTEM_INSTRUCTIONS]: safeJsonStringify(
             req.config?.systemInstruction ?? [],
@@ -463,7 +499,7 @@ export class LoggingContentGenerator implements ContentGenerator {
 
         this.logApiRequest(
           toContents(req.contents),
-          req.model,
+          this.resolveTelemetryModel(req.model),
           userPromptId,
           role,
           req.config,
@@ -485,7 +521,7 @@ export class LoggingContentGenerator implements ContentGenerator {
           this._logApiError(
             durationMs,
             error,
-            req.model,
+            this.resolveTelemetryModel(req.model),
             userPromptId,
             toContents(req.contents),
             role,
@@ -533,7 +569,7 @@ export class LoggingContentGenerator implements ContentGenerator {
       this._logApiResponse(
         requestContents,
         durationMs,
-        responses[0]?.modelVersion || req.model,
+        this.resolveTelemetryModel(req.model, responses[0]?.modelVersion),
         userPromptId,
         role,
         responses[0]?.responseId,
@@ -568,7 +604,7 @@ export class LoggingContentGenerator implements ContentGenerator {
       this._logApiError(
         durationMs,
         error,
-        responses[0]?.modelVersion || req.model,
+        this.resolveTelemetryModel(req.model, responses[0]?.modelVersion),
         userPromptId,
         requestContents,
         role,

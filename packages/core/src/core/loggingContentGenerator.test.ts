@@ -34,7 +34,7 @@ import type {
   GenerateContentResponse,
   EmbedContentResponse,
 } from '@google/genai';
-import type { ContentGenerator } from './contentGenerator.js';
+import { AuthType, type ContentGenerator } from './contentGenerator.js';
 import {
   LoggingContentGenerator,
   estimateContextBreakdown,
@@ -822,6 +822,92 @@ describe('LoggingContentGenerator', () => {
     });
   });
 
+  describe('Strli internal model telemetry normalization', () => {
+    const createStrliConfig = (model: string): Config => {
+      const base = config as unknown as Record<string, unknown>;
+      return {
+        getGoogleAIConfig: base['getGoogleAIConfig'],
+        getVertexAIConfig: base['getVertexAIConfig'],
+        getTelemetryLogPromptsEnabled: base['getTelemetryLogPromptsEnabled'],
+        getTelemetryTracesEnabled: base['getTelemetryTracesEnabled'],
+        refreshUserQuotaIfStale: base['refreshUserQuotaIfStale'],
+        getSessionId: base['getSessionId'],
+        getContentGeneratorConfig: vi
+          .fn()
+          .mockReturnValue({ authType: AuthType.STRLI_API }),
+        getModel: vi.fn().mockReturnValue(model),
+      } as unknown as Config;
+    };
+
+    it('replaces internal gemini-* alias with configured Strli model for missing modelVersion, errors, and requests', async () => {
+      const strliConfig = createStrliConfig('qwen4-35b-a3b');
+      const generator = new LoggingContentGenerator(wrapped, strliConfig);
+
+      const internalReq = {
+        contents: [{ role: 'user', parts: [{ text: 'compress' }] }],
+        model: 'gemini-3-flash-preview',
+      };
+
+      vi.mocked(wrapped.generateContent).mockResolvedValueOnce({
+        candidates: [{ content: { parts: [{ text: 'ok' }] } }],
+      } as unknown as GenerateContentResponse);
+
+      await generator.generateContent(
+        internalReq,
+        'prompt-norm-1',
+        LlmRole.UTILITY_COMPRESSOR,
+      );
+
+      expect(logApiRequest).toHaveBeenCalledWith(
+        strliConfig,
+        expect.objectContaining({ model: 'qwen4-35b-a3b' }),
+      );
+      expect(logApiResponse).toHaveBeenCalledWith(
+        strliConfig,
+        expect.objectContaining({ model: 'qwen4-35b-a3b' }),
+      );
+
+      vi.mocked(wrapped.generateContent).mockRejectedValueOnce(
+        new Error('upstream timeout'),
+      );
+      await expect(
+        generator.generateContent(
+          internalReq,
+          'prompt-norm-2',
+          LlmRole.UTILITY_LOOP_DETECTOR,
+        ),
+      ).rejects.toThrow('upstream timeout');
+
+      expect(logApiError).toHaveBeenCalledWith(
+        strliConfig,
+        expect.objectContaining({ model: 'qwen4-35b-a3b' }),
+      );
+    });
+
+    it('preserves explicit response.modelVersion such as fallback local model', async () => {
+      const strliConfig = createStrliConfig('cloud-model');
+      const generator = new LoggingContentGenerator(wrapped, strliConfig);
+
+      vi.mocked(wrapped.generateContent).mockResolvedValueOnce({
+        candidates: [{ content: { parts: [{ text: 'ok' }] } }],
+        modelVersion: 'local-fallback-model',
+      } as unknown as GenerateContentResponse);
+
+      await generator.generateContent(
+        {
+          contents: [{ role: 'user', parts: [{ text: 'hi' }] }],
+          model: 'gemini-3-flash-preview',
+        },
+        'prompt-norm-3',
+        LlmRole.MAIN,
+      );
+
+      expect(logApiResponse).toHaveBeenCalledWith(
+        strliConfig,
+        expect.objectContaining({ model: 'local-fallback-model' }),
+      );
+    });
+  });
 });
 
 describe('estimateContextBreakdown', () => {

@@ -412,6 +412,7 @@ function chunk(
   finish?: string,
   metadata?: unknown,
   responseId?: string,
+  modelVersion?: string,
 ): GenerateContentResponse {
   const response = new GenerateContentResponse();
   response.candidates = [
@@ -423,6 +424,7 @@ function chunk(
   ];
   if (metadata) response.usageMetadata = usage(metadata);
   response.responseId = responseId;
+  if (modelVersion) response.modelVersion = modelVersion;
   return response;
 }
 
@@ -652,7 +654,11 @@ export class OpenAiContentGenerator implements ContentGenerator {
     request: GenerateContentParameters,
     stream: boolean,
     options: RequestOptions = {},
-  ): Promise<{ response: Response; names: Map<string, string> }> {
+  ): Promise<{
+    response: Response;
+    names: Map<string, string>;
+    model: string;
+  }> {
     const { body, names } = this.body(request, stream, this.provider, options);
     try {
       const response = await this.post(
@@ -661,7 +667,7 @@ export class OpenAiContentGenerator implements ContentGenerator {
         request.config?.abortSignal,
         this.provider,
       );
-      return { response, names };
+      return { response, names, model: this.provider.model };
     } catch (error) {
       if (request.config?.abortSignal?.aborted || !this.fallback) {
         throw error;
@@ -683,7 +689,7 @@ export class OpenAiContentGenerator implements ContentGenerator {
         request.config?.abortSignal,
         this.fallback,
       );
-      return { response, names: fallbackNames };
+      return { response, names: fallbackNames, model: this.fallback.model };
     }
   }
 
@@ -693,23 +699,23 @@ export class OpenAiContentGenerator implements ContentGenerator {
     role?: LlmRole,
   ): Promise<GenerateContentResponse> {
     try {
-      const { response, names } = await this.requestWithFallback(
+      const { response, names, model } = await this.requestWithFallback(
         request,
         false,
         { role },
       );
-      return this.envelope(await this.json(response), names);
+      return this.envelope(await this.json(response), names, model);
     } catch (error) {
       if (
         error instanceof UnknownToolCallError &&
         !request.config?.abortSignal?.aborted
       ) {
-        const { response, names } = await this.requestWithFallback(
+        const { response, names, model } = await this.requestWithFallback(
           request,
           false,
           { role, extraUserNotice: buildUnknownToolCorrectionNotice(error) },
         );
-        return this.envelope(await this.json(response), names);
+        return this.envelope(await this.json(response), names, model);
       }
       throw error;
     }
@@ -743,6 +749,7 @@ export class OpenAiContentGenerator implements ContentGenerator {
   private envelope(
     value: unknown,
     names: Map<string, string>,
+    model: string,
   ): GenerateContentResponse {
     const input = object(value);
     if (!Array.isArray(input['choices']) || !input['choices'].length)
@@ -775,6 +782,7 @@ export class OpenAiContentGenerator implements ContentGenerator {
       choice['finish_reason'],
       input['usage'],
       isString(input['id']) ? input['id'] : undefined,
+      model,
     );
   }
 
@@ -790,21 +798,26 @@ export class OpenAiContentGenerator implements ContentGenerator {
   private async *consumeStreamResult(
     response: Response,
     names: Map<string, string>,
+    model: string,
   ): AsyncGenerator<GenerateContentResponse> {
     if (!response.headers.get('content-type')?.includes('text/event-stream')) {
-      yield this.envelope(await this.json(response), names);
+      yield this.envelope(await this.json(response), names, model);
       return;
     }
-    yield* this.stream(response, names);
+    yield* this.stream(response, names, model);
   }
 
   private async *streamWithUnknownToolRetry(
     request: GenerateContentParameters,
-    initial: { response: Response; names: Map<string, string> },
+    initial: { response: Response; names: Map<string, string>; model: string },
     role?: LlmRole,
   ): AsyncGenerator<GenerateContentResponse> {
     try {
-      yield* this.consumeStreamResult(initial.response, initial.names);
+      yield* this.consumeStreamResult(
+        initial.response,
+        initial.names,
+        initial.model,
+      );
     } catch (error) {
       if (
         error instanceof UnknownToolCallError &&
@@ -814,7 +827,11 @@ export class OpenAiContentGenerator implements ContentGenerator {
           role,
           extraUserNotice: buildUnknownToolCorrectionNotice(error),
         });
-        yield* this.consumeStreamResult(retried.response, retried.names);
+        yield* this.consumeStreamResult(
+          retried.response,
+          retried.names,
+          retried.model,
+        );
         return;
       }
       throw error;
@@ -824,6 +841,7 @@ export class OpenAiContentGenerator implements ContentGenerator {
   private async *stream(
     response: Response,
     names: Map<string, string>,
+    model: string,
   ): AsyncGenerator<GenerateContentResponse> {
     const reader = response.body?.getReader();
     if (!reader) throw new Error('模型接口返回了空响应流。');
@@ -919,6 +937,7 @@ export class OpenAiContentGenerator implements ContentGenerator {
                 undefined,
                 undefined,
                 responseId,
+                model,
               );
             if (event.done) {
               if (
@@ -941,7 +960,7 @@ export class OpenAiContentGenerator implements ContentGenerator {
               );
               if (!sawContent && !parts.length)
                 throw new Error('模型服务没有返回正文或工具调用。');
-              yield chunk(parts, finish, metadata, responseId);
+              yield chunk(parts, finish, metadata, responseId, model);
               return;
             }
           }

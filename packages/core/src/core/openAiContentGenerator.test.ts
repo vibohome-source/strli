@@ -821,5 +821,52 @@ describe('OpenAI-compatible HTTP adapter', () => {
       expect(caughtMessage).not.toContain('secret-tok');
       fetchSpy.mockRestore();
     });
+
+    it('sets response.modelVersion to active provider or fallback model instead of internal gemini alias', async () => {
+      const internalRequest: GenerateContentParameters = {
+        ...request,
+        model: 'gemini-3-flash-preview',
+      };
+      const nonStream = await new OpenAiContentGenerator(
+        provider,
+      ).generateContent(internalRequest);
+      expect(nonStream.modelVersion).toBe('configured-model');
+
+      handler = (_incoming, response) => {
+        response.setHeader('Content-Type', 'text/event-stream');
+        response.end(
+          sse(delta({ content: 'hello ' })) +
+            sse(delta({}, 'stop')) +
+            'data: [DONE]\n\n',
+        );
+      };
+      const streamed = await collect(new OpenAiContentGenerator(provider), {
+        ...request,
+        model: 'gemini-2.5-flash-lite',
+      });
+      expect(streamed.length).toBeGreaterThan(0);
+      for (const item of streamed) {
+        expect(item.modelVersion).toBe('configured-model');
+      }
+
+      handler = (_incoming, response) => {
+        response.end(JSON.stringify(envelope({ content: 'FALLBACK-OK' })));
+      };
+      const unreachablePrimary: StrliProviderConfig = {
+        ...provider,
+        baseUrl: 'http://127.0.0.1:1/v1',
+        model: 'cloud-model',
+      };
+      const localFallback: StrliProviderConfig = {
+        ...provider,
+        model: 'local-fallback-model',
+      };
+      const fallbackResult = await new OpenAiContentGenerator(
+        unreachablePrimary,
+        localFallback,
+      ).generateContent(internalRequest);
+      expect(fallbackResult.text).toBe('FALLBACK-OK');
+      expect(fallbackResult.modelVersion).toBe('local-fallback-model');
+    });
   });
 });
