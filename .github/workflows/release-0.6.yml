@@ -1,7 +1,7 @@
 name: Publish Strli Agent 0.6.0
 on:
   push:
-    tags: ['v0.6.0-rc.1', 'v0.6.0']
+    tags: ['v0.6.0-rc.*', 'v0.6.0']
 permissions:
   contents: read
 jobs:
@@ -16,7 +16,6 @@ jobs:
         run: |
           npm install --global npm@11.21.3
           npm ci --ignore-scripts --no-audit --no-fund --@google:registry=https://registry.npmjs.org
-          npm run build --workspace @google/gemini-cli-core
           npm run build
           STRLI_AGENT_VERSION="${GITHUB_REF_NAME#v}" npm run bundle
           scripts/package-release.sh "${GITHUB_REF_NAME#v}" release-files
