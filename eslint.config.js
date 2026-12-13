@@ -275,18 +275,6 @@ export default tseslint.config(
     },
   },
   {
-    files: ['packages/sdk/src/**/*.{ts,tsx}'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          name: '@google/gemini-cli-sdk',
-          message: 'Please use relative imports within the @google/gemini-cli-sdk package.',
-        },
-      ],
-    },
-  },
-  {
     files: ['packages/*/src/**/*.test.{ts,tsx}', 'tools/**/*.test.ts'],
     plugins: {
       vitest,
@@ -394,20 +382,6 @@ export default tseslint.config(
       ],
     },
   },
-  {
-    files: ['packages/vscode-ide-companion/esbuild.js'],
-    languageOptions: {
-      globals: {
-        ...globals.node,
-        process: 'readonly',
-        console: 'readonly',
-      },
-    },
-    rules: {
-      'no-restricted-syntax': 'off',
-      '@typescript-eslint/no-require-imports': 'off',
-    },
-  },
   // Examples should have access to standard globals like fetch
   {
     files: ['packages/cli/src/commands/extensions/examples/**/*.js'],
@@ -416,21 +390,6 @@ export default tseslint.config(
         ...globals.node,
         fetch: 'readonly',
       },
-    },
-  },
-  // extra settings for scripts that we run directly with node
-  {
-    files: ['packages/vscode-ide-companion/scripts/**/*.js'],
-    languageOptions: {
-      globals: {
-        ...globals.node,
-        process: 'readonly',
-        console: 'readonly',
-      },
-    },
-    rules: {
-      'no-restricted-syntax': 'off',
-      '@typescript-eslint/no-require-imports': 'off',
     },
   },
   // Allow console logging for backend services (Cloud Logging)
