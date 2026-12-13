@@ -1,0 +1,11 @@
+Strli Agent is derived from Gemini CLI v0.72.0.
+Upstream: https://github.com/google-gemini/gemini-cli
+Upstream commit: 6b254d01e029c1e5bef86cd321f8abdd762e577f
+
+Gemini CLI source files retain their original Google LLC copyright notices
+and Apache-2.0 license headers. The full Apache-2.0 license accompanies this
+distribution. strliOS adds its launcher, distribution defaults, package build,
+application-name substitutions, private model configuration, and an
+OpenAI-compatible streaming and native function-call adapter. Google login is
+disabled in the strliOS distribution. This fork is maintained by strliOS and
+is not an official Google distribution.

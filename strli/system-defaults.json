@@ -1,0 +1,30 @@
+{
+  "context": {
+    "fileName": ["STRLI.md", "AGENTS.md"]
+  },
+  "general": {
+    "enableAutoUpdate": false,
+    "enableAutoUpdateNotification": false
+  },
+  "privacy": {
+    "usageStatisticsEnabled": false
+  },
+  "security": {
+    "auth": {
+      "selectedType": "strli-api"
+    }
+  },
+  "telemetry": {
+    "enabled": false
+  },
+  "tools": {
+    "shell": {
+      "backgroundCompletionBehavior": "notify"
+    }
+  },
+  "ui": {
+    "footer": {
+      "hideContextPercentage": false
+    }
+  }
+}

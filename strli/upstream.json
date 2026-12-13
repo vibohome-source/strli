@@ -1,0 +1,11 @@
+{
+  "product": "Strli Agent",
+  "source": "https://github.com/google-gemini/gemini-cli",
+  "tag": "v0.72.0",
+  "commit": "6b254d01e029c1e5bef86cd321f8abdd762e577f",
+  "license": "Apache-2.0",
+  "implementation": "Gemini CLI source fork with React/Ink UI, native tool loop and configurable OpenAI-compatible model API",
+  "google_login": false,
+  "model_api": "openai-compatible-chat-completions",
+  "legacy_agent_required": false
+}
