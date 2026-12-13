@@ -1,55 +1,36 @@
-# Gemini CLI model selection (`/model` command)
+# Strli Agent 模型选择 (`/model` 命令)
 
-Select your Gemini CLI model. The `/model` command lets you configure the model
-used by Gemini CLI, giving you more control over your results. Use **Pro**
-models for complex tasks and reasoning, **Flash** models for high speed results,
-or the (recommended) **Auto** setting to choose the best model for your tasks.
+选择 Strli Agent 使用的模型。`/model` 命令让你配置 Strli Agent 使用的模型，让你更好地控制结果。复杂任务和推理用 **Pro** 模型，高速结果用 **Flash** 模型，或使用（推荐的）**Auto** 设置自动为任务选择最佳模型。
 
 <!-- prettier-ignore -->
 > [!NOTE]
-> The `/model` command (and the `--model` flag) does not override the
-> model used by sub-agents. Consequently, even when using the `/model` flag you
-> may see other models used in your model usage reports.
+> `/model` 命令（和 `--model` 标志）不会覆盖子代理使用的模型。因此，即使使用 `/model` 标志，你在模型使用报告中也可能看到其他模型被使用。
 
-## How to use the `/model` command
+## 如何使用 `/model` 命令
 
-Use the following command in Gemini CLI:
+在 Strli Agent 中使用以下命令：
 
 ```
 /model
 ```
 
-Running this command will open a dialog with your options:
+运行此命令将打开一个包含选项的对话框：
 
-| Option            | Description                                                    | Models                                       |
-| ----------------- | -------------------------------------------------------------- | -------------------------------------------- |
-| Auto (Gemini 3)   | Let the system choose the best Gemini 3 model for your task.   | gemini-3-pro-preview, gemini-3-flash-preview |
-| Auto (Gemini 2.5) | Let the system choose the best Gemini 2.5 model for your task. | gemini-2.5-pro, gemini-2.5-flash             |
-| Manual            | Select a specific model.                                       | Any available model.                         |
+| 选项 | 说明 | 模型 |
+| ---- | ---- | ---- |
+| Auto (Strli Pro) | 让系统为你的任务选择最佳 Strli Pro 模型。 | strli-pro, strli-flash |
+| Manual | 选择特定模型。 | 任意可用模型。 |
 
-We recommend selecting one of the above **Auto** options. However, you can
-select **Manual** to select a specific model from those available.
+我们推荐选择上述 **Auto** 选项之一。不过，你也可以选择 **Manual** 从可用模型中选择特定模型。
 
-You can also use the `--model` flag to specify a particular Gemini model on
-startup. For more details, refer to the
-[configuration documentation](../reference/configuration.md).
+也可以使用 `--model` 标志在启动时指定特定模型。详情请参考 [配置文档](../reference/configuration.md)。
 
-Changes to these settings will be applied to all subsequent interactions with
-Gemini CLI.
+这些设置的更改将应用于与 Strli Agent 的所有后续交互。
 
-## Best practices for model selection
+## 模型选择最佳实践
 
-- **Default to Auto.** For most users, the _Auto_ option model provides a
-  balance between speed and performance, automatically selecting the correct
-  model based on the complexity of the task. Example: Developing a web
-  application could include a mix of complex tasks (building architecture and
-  scaffolding the project) and simple tasks (generating CSS).
+- **默认使用 Auto。** 对大多数用户，_Auto_ 选项在速度和性能间提供平衡，根据任务复杂度自动选择正确模型。例如：开发 Web 应用可能包含复杂任务（构建架构和脚手架）和简单任务（生成 CSS）的混合。
 
-- **Switch to Pro if you aren't getting the results you want.** If you think you
-  need your model to be a little "smarter," you can manually select Pro. Pro
-  will provide you with the highest levels of reasoning and creativity. Example:
-  A complex or multi-stage debugging task.
+- **结果不理想时切换到 Pro。** 如果你觉得模型需要更"聪明"，可以手动选择 Pro。Pro 提供最高级别的推理和创造力。例如：复杂或多阶段的调试任务。
 
-- **Switch to Flash or Flash-Lite if you need faster results.** If you need a
-  simple response quickly, Flash or Flash-Lite is the best option. Example:
-  Converting a JSON object to a YAML string.
+- **需要更快结果时切换到 Flash。** 如果需要快速获得简单响应，Flash 是最佳选择。例如：将 JSON 对象转换为 YAML 字符串。

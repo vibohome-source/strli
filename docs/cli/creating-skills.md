@@ -1,6 +1,6 @@
 # Creating Agent Skills
 
-Agent Skills let you extend Gemini CLI with specialized expertise, procedural
+Agent Skills let you extend Strli Agent with specialized expertise, procedural
 workflows, and task-specific resources. This guide walks you through both
 automated and manual methods for creating and organizing your skills.
 
@@ -10,7 +10,7 @@ The fastest way to create a new skill is to use the built-in `skill-creator`.
 This meta-skill guides you through designing, scaffolding, and validating your
 expertise.
 
-Simply ask Gemini CLI to create a skill for you:
+Simply ask Strli Agent to create a skill for you:
 
 > "Create a new skill called 'code-reviewer' that analyzes local files for
 > common errors and style violations."
@@ -23,7 +23,7 @@ Gemini will then:
 3.  Create the standard resource directories: `scripts/`, `references/`, and
     `assets/`.
 
-Once created, you can find your new skill in `.gemini/skills/code-reviewer/`.
+Once created, you can find your new skill in `.strli/skills/code-reviewer/`.
 
 ## Manual creation
 
@@ -38,19 +38,19 @@ scripts.
 **macOS/Linux**
 
 ```bash
-mkdir -p .gemini/skills/code-reviewer/scripts
+mkdir -p .strli/skills/code-reviewer/scripts
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
-New-Item -ItemType Directory -Force -Path ".gemini\skills\code-reviewer\scripts"
+New-Item -ItemType Directory -Force -Path ".strli\skills\code-reviewer\scripts"
 ```
 
 ### 2. Define the skill (`SKILL.md`)
 
 The `SKILL.md` file defines the skill's purpose and instructions for the agent.
-Create a file at `.gemini/skills/code-reviewer/SKILL.md`.
+Create a file at `.strli/skills/code-reviewer/SKILL.md`.
 
 ```markdown
 ---
@@ -76,10 +76,10 @@ skill is active, you MUST:
 ### 3. Add the tool logic
 
 Skills can bundle resources like scripts to perform deterministic tasks. Create
-a file at `.gemini/skills/code-reviewer/scripts/review.js`.
+a file at `.strli/skills/code-reviewer/scripts/review.js`.
 
 ```javascript
-// .gemini/skills/code-reviewer/scripts/review.js
+// .strli/skills/code-reviewer/scripts/review.js
 const file = process.argv[2];
 
 if (!file) {
@@ -96,14 +96,14 @@ setTimeout(() => {
 
 ### 4. Test the skill
 
-Gemini CLI automatically discovers skills in the `.gemini/skills` directory.
+Strli Agent automatically discovers skills in the `.strli/skills` directory.
 
 1.  Start a new session and ask a question that triggers the skill's
     description: "Can you review index.js"
 2.  Gemini identifies the request matches the `code-reviewer` description and
     asks for permission to activate it.
 3.  Once you approve, Gemini executes the bundled script:
-    `node .gemini/skills/code-reviewer/scripts/review.js index.js`
+    `node .strli/skills/code-reviewer/scripts/review.js index.js`
 
 To determine whether your skill has been correctly loaded, run the command:
 
@@ -115,12 +115,12 @@ To determine whether your skill has been correctly loaded, run the command:
 
 You can share your skills in several ways depending on your target audience.
 
-- **Workspace skills**: Commit your skill to a `.gemini/skills/` directory in
+- **Workspace skills**: Commit your skill to a `.strli/skills/` directory in
   your project repository.
 - **Extensions**: Bundle your skill within a
-  [Gemini CLI extension](../extensions/writing-extensions.md).
+  [Strli Agent extension](../extensions/writing-extensions.md).
 - **Git repositories**: Share the skill directory as a standalone Git repo and
-  install it using `gemini skills install <url>`.
+  install it using `strli skills install <url>`.
 
 ---
 
@@ -158,17 +158,17 @@ The `SKILL.md` file uses YAML frontmatter for metadata.
 
 ### Discovery tiers
 
-Gemini CLI discovers skills from several locations, following a specific order
+Strli Agent discovers skills from several locations, following a specific order
 of precedence (lowest to highest):
 
-1.  **Built-in Skills**: Included with Gemini CLI (pre-approved).
+1.  **Built-in Skills**: Included with Strli Agent (pre-approved).
 2.  **Extension Skills**: Bundled within [extensions](../extensions/).
-3.  **User Skills**: `~/.gemini/skills/` or the `~/.agents/skills/` alias.
-4.  **Workspace Skills**: `.gemini/skills/` or the `.agents/skills/` alias.
+3.  **User Skills**: `~/.strli/skills/` or the `~/.agents/skills/` alias.
+4.  **Workspace Skills**: `.strli/skills/` or the `.agents/skills/` alias.
 
 ### Discovery aliases
 
-You can use `.agents/skills` as an alternative to `.gemini/skills`. This alias
+You can use `.agents/skills` as an alternative to `.strli/skills`. This alias
 is compatible with other AI agent tools following the
 [Agent Skills](https://agentskills.io) standard.
 
@@ -194,7 +194,7 @@ If you are developing a skill in a separate directory, you can link it to your
 user skills directory for testing:
 
 ```bash
-gemini skills link .
+strli skills link .
 ```
 
 ## Next steps

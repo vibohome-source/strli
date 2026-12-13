@@ -1,7 +1,7 @@
 # Behavioral Evaluations & EDK Guide
 
 This guide introduces the **Eval Development Kit (EDK)** and details how to
-write, validate, run, and report on **behavioral evaluations** in the Gemini CLI
+write, validate, run, and report on **behavioral evaluations** in the Strli Agent
 codebase.
 
 ---
@@ -9,7 +9,7 @@ codebase.
 ## Overview
 
 Behavioral evaluations are automated tests designed to assert on the
-**behavior** of the Gemini CLI agent (e.g., verifying which tools are called,
+**behavior** of the Strli Agent agent (e.g., verifying which tools are called,
 checking call ordering, or avoiding destructive commands) rather than checking
 the final prose output.
 
@@ -175,7 +175,7 @@ To record nightly performance metrics across multiple models:
 
 1. Configure your workflow to run evaluations with the JSON reporter:
    ```bash
-   cross-env GEMINI_MODEL=gemini-2.5-pro npx vitest run --config evals/vitest.config.ts --reporter=json --outputFile="evals/logs/eval-logs-gemini-2.5-pro/report.json"
+   cross-env STRLI_MODEL=strli-2.5-pro npx vitest run --config evals/vitest.config.ts --reporter=json --outputFile="evals/logs/eval-logs-strli-2.5-pro/report.json"
    ```
 2. Aggregate all test runs using the reporting tool:
    ```bash

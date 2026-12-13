@@ -1,10 +1,10 @@
 # Remote Subagents
 
-Gemini CLI supports connecting to remote subagents using the Agent-to-Agent
-(A2A) protocol. This allows Gemini CLI to interact with other agents, expanding
+Strli Agent supports connecting to remote subagents using the Agent-to-Agent
+(A2A) protocol. This allows Strli Agent to interact with other agents, expanding
 its capabilities by delegating tasks to remote services.
 
-Gemini CLI can connect to any compliant A2A agent. You can find samples of A2A
+Strli Agent can connect to any compliant A2A agent. You can find samples of A2A
 agents in the following repositories:
 
 - [ADK Samples (Python)](https://github.com/google/adk-samples/tree/main/python)
@@ -12,7 +12,7 @@ agents in the following repositories:
 
 ## Proxy support
 
-Gemini CLI routes traffic to remote agents through an HTTP/HTTPS proxy if one is
+Strli Agent routes traffic to remote agents through an HTTP/HTTPS proxy if one is
 configured. It uses the `general.proxy` setting in your `settings.json` file or
 standard environment variables (`HTTP_PROXY`, `HTTPS_PROXY`).
 
@@ -29,8 +29,8 @@ standard environment variables (`HTTP_PROXY`, `HTTPS_PROXY`).
 Remote subagents are defined as Markdown files (`.md`) with YAML frontmatter.
 You can place them in:
 
-1.  **Project-level:** `.gemini/agents/*.md` (Shared with your team)
-2.  **User-level:** `~/.gemini/agents/*.md` (Personal agents)
+1.  **Project-level:** `.strli/agents/*.md` (Shared with your team)
+2.  **User-level:** `~/.strli/agents/*.md` (Personal agents)
 
 ### Configuration schema
 
@@ -163,14 +163,14 @@ agent_card_json:
 
 ## Authentication
 
-Many remote agents require authentication. Gemini CLI supports several
+Many remote agents require authentication. Strli Agent supports several
 authentication methods aligned with the
 [A2A security specification](https://a2a-protocol.org/latest/specification/#451-securityscheme).
 Add an `auth` block to your agent's frontmatter to configure credentials.
 
 ### Supported auth types
 
-Gemini CLI supports the following authentication types:
+Strli Agent supports the following authentication types:
 
 | Type                 | Description                                                                                    |
 | :------------------- | :--------------------------------------------------------------------------------------------- |
@@ -187,7 +187,7 @@ For `apiKey` and `http` auth types, secret values (`key`, `token`, `username`,
 | Format      | Description                                         | Example                    |
 | :---------- | :-------------------------------------------------- | :------------------------- |
 | `$ENV_VAR`  | Read from an environment variable.                  | `$MY_API_KEY`              |
-| `!command`  | Execute a shell command and use the trimmed output. | `!gcloud auth print-token` |
+| `!command`  | Execute a shell command and use the trimmed output. | `!strli auth print-token` |
 | literal     | Use the string as-is.                               | `sk-abc123`                |
 | `$$` / `!!` | Escape prefix. `$$FOO` becomes the literal `$FOO`.  | `$$NOT_AN_ENV_VAR`         |
 
@@ -279,8 +279,8 @@ auth:
 
 Uses
 [Google Application Default Credentials (ADC)](https://cloud.google.com/docs/authentication/application-default-credentials)
-to authenticate with Google Cloud services and Cloud Run endpoints. This is the
-recommended auth method for agents hosted on Google Cloud infrastructure.
+to authenticate with Strli Cloud services and Cloud Run endpoints. This is the
+recommended auth method for agents hosted on Strli Cloud infrastructure.
 
 | Field    | Type     | Required | Description                                                                 |
 | :------- | :------- | :------- | :-------------------------------------------------------------------------- |
@@ -304,7 +304,7 @@ host:
 
 | Host pattern       | Token type         | Use case                                    |
 | :----------------- | :----------------- | :------------------------------------------ |
-| `*.googleapis.com` | **Access token**   | Google APIs (Agent Engine, Vertex AI, etc.) |
+| `*.googleapis.com` | **Access token**   | Google APIs (Agent Engine, Strli Cloud, etc.) |
 | `*.run.app`        | **Identity token** | Cloud Run services                          |
 
 - **Access tokens** authorize API calls to Google services. They are scoped
@@ -320,10 +320,10 @@ Both token types are cached and automatically refreshed before expiry.
 `google-credentials` relies on ADC, which means your environment must have
 credentials configured. Common setups:
 
-- **Local development:** Run `gcloud auth application-default login` to
+- **Local development:** Run `strli auth application-default login` to
   authenticate with your Google account.
 - **CI / Cloud environments:** Use a service account. Set the
-  `GOOGLE_APPLICATION_CREDENTIALS` environment variable to the path of your
+  `STRLI_APPLICATION_CREDENTIALS` environment variable to the path of your
   service account key file, or use workload identity on GKE / Cloud Run.
 
 #### Allowed hosts
@@ -373,7 +373,7 @@ auth:
 ### OAuth 2.0 (`oauth`)
 
 Performs an interactive OAuth 2.0 Authorization Code flow with PKCE. On first
-use, Gemini CLI opens your browser for sign-in and persists the resulting tokens
+use, Strli Agent opens your browser for sign-in and persists the resulting tokens
 for subsequent requests.
 
 | Field               | Type     | Required | Description                                                                                                                                        |
@@ -405,7 +405,7 @@ Tokens are persisted to disk and refreshed automatically when they expire.
 
 ### Auth validation
 
-When Gemini CLI loads a remote agent, it validates your auth configuration
+When Strli Agent loads a remote agent, it validates your auth configuration
 against the agent card's declared `securitySchemes`. If the agent requires
 authentication that you haven't configured, you'll see an error describing
 what's needed.
@@ -422,7 +422,7 @@ is re-executed on retry to fetch a fresh key.
 
 ### Agent card fetching and auth
 
-When connecting to a remote agent, Gemini CLI first fetches the agent card
+When connecting to a remote agent, Strli Agent first fetches the agent card
 **without** authentication. If the card endpoint returns a `401` or `403`, it
 retries the fetch **with** the configured auth headers. This lets agents have
 publicly accessible cards while protecting their task endpoints, or to protect
@@ -430,7 +430,7 @@ both behind auth.
 
 ## Managing Subagents
 
-Users can manage subagents using the following commands within Gemini CLI:
+Users can manage subagents using the following commands within Strli Agent:
 
 - `/agents list`: Displays all available local and remote subagents.
 - `/agents reload`: Reloads the agent registry. Use this after adding or
@@ -440,7 +440,7 @@ Users can manage subagents using the following commands within Gemini CLI:
 
 <!-- prettier-ignore -->
 > [!TIP]
-> You can use the `@cli_help` agent within Gemini CLI for assistance
+> You can use the `@cli_help` agent within Strli Agent for assistance
 > with configuring subagents.
 
 ## Disabling remote agents

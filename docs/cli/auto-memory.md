@@ -1,6 +1,6 @@
 # Auto Memory
 
-Auto Memory is an experimental feature that mines your past Gemini CLI sessions
+Auto Memory is an experimental feature that mines your past Strli Agent sessions
 in the background and proposes durable memory updates and reusable
 [Agent Skills](./skills.md). You review each candidate before it becomes
 available to future sessions: apply memory updates, promote skills, or discard
@@ -12,7 +12,7 @@ anything you do not want.
 
 ## Overview
 
-Every session you run with Gemini CLI is recorded locally as a transcript. Auto
+Every session you run with Strli Agent is recorded locally as a transcript. Auto
 Memory scans those transcripts for durable facts, preferences, workflow
 constraints, and procedural patterns that recur across sessions. It can draft
 memory updates as unified diff `.patch` files and draft reusable procedures as
@@ -36,7 +36,7 @@ drafts, and never applies them without your approval.
 
 ## Prerequisites
 
-- Gemini CLI installed and authenticated.
+- Strli Agent installed and authenticated.
 - At least one idle project session with 10 or more user messages. Auto Memory
   ignores active, trivial, and sub-agent sessions.
 
@@ -44,8 +44,8 @@ drafts, and never applies them without your approval.
 
 Auto Memory is off by default. Enable it in your settings file:
 
-1.  Open your global settings file at `~/.gemini/settings.json`. If you only
-    want Auto Memory in one project, edit `.gemini/settings.json` in that
+1.  Open your global settings file at `~/.strli/settings.json`. If you only
+    want Auto Memory in one project, edit `.strli/settings.json` in that
     project instead.
 
 2.  Add the experimental flag:
@@ -58,7 +58,7 @@ Auto Memory is off by default. Enable it in your settings file:
     }
     ```
 
-3.  Restart Gemini CLI. The flag requires a restart because the extraction
+3.  Restart Strli Agent. The flag requires a restart because the extraction
     service starts during session boot.
 
 ## How Auto Memory works
@@ -67,7 +67,7 @@ Auto Memory runs as a background task on session startup. It does not block the
 UI, consume your interactive turns, or surface tool prompts.
 
 1.  **Eligibility scan.** The service indexes recent sessions from
-    `~/.gemini/tmp/<project>/chats/`. Sessions are eligible only if they have
+    `~/.strli/tmp/<project>/chats/`. Sessions are eligible only if they have
     been idle for at least three hours and contain at least 10 user messages.
 2.  **Lock acquisition.** A lock file in the project's memory directory
     coordinates across multiple CLI instances so extraction runs at most once at
@@ -80,11 +80,11 @@ UI, consume your interactive turns, or surface tool prompts.
     inbox items.
 4.  **Safety boundaries.** Auto Memory writes candidates to a review inbox. It
     cannot directly edit active memory files, settings, credentials, or project
-    `GEMINI.md` files.
+    `STRLI.md` files.
 5.  **Patch validation.** Skill update patches are parsed and dry-run before
     they are surfaced. Memory patches are parsed, target-allowlisted, and
     applied atomically only when you approve them from the inbox.
-6.  **Notification.** When a run produces new candidates, Gemini CLI surfaces an
+6.  **Notification.** When a run produces new candidates, Strli Agent surfaces an
     inline message telling you how many items are waiting.
 
 ## How to review extracted items
@@ -97,14 +97,14 @@ The dialog groups pending items into new skills, skill updates, and memory
 updates. From there you can:
 
 - **Read** the full `SKILL.md` body before deciding.
-- **Promote** a skill to your user (`~/.gemini/skills/`) or workspace
-  (`.gemini/skills/`) directory.
+- **Promote** a skill to your user (`~/.strli/skills/`) or workspace
+  (`.strli/skills/`) directory.
 - **Discard** a skill you do not want.
 - **Apply** or reject a `.patch` proposal against an existing skill.
 - **Review** memory diffs before they touch active files.
 - **Apply** or dismiss private and global memory patches. Private patches target
   the project memory directory; global patches target only your personal
-  `~/.gemini/GEMINI.md` file.
+  `~/.strli/STRLI.md` file.
 
 Promoted skills become discoverable in the next session and follow the standard
 [skill discovery precedence](./skills.md#skill-discovery-tiers). Applied memory
@@ -114,7 +114,7 @@ session.
 ## How to disable Auto Memory
 
 To turn off background extraction, set the flag back to `false` in your settings
-file and restart Gemini CLI:
+file and restart Strli Agent:
 
 ```json
 {
@@ -148,7 +148,7 @@ start. Existing inbox items remain on disk; you can either drain them with
   incidents.
 - Auto Memory does not extract memory or skills from the current session. It
   only considers sessions that have been idle for three hours or more.
-- Project or workspace shared instructions in project `GEMINI.md` files are not
+- Project or workspace shared instructions in project `STRLI.md` files are not
   auto-extractable. Auto Memory can propose private project memory, global
   personal memory, and skills.
 - Inbox items are stored per project. Skills extracted in one workspace are not
@@ -159,6 +159,6 @@ start. Existing inbox items remain on disk; you can either drain them with
 
 - Learn how skills are discovered and activated in [Agent Skills](./skills.md).
 - Explore the [memory management tutorial](./tutorials/memory-management.md) for
-  the complementary explicit-memory and `GEMINI.md` workflows.
+  the complementary explicit-memory and `STRLI.md` workflows.
 - Review the experimental settings catalog in
   [Settings](./settings.md#experimental).

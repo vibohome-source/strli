@@ -14,8 +14,8 @@ Learn more about [session management](./session-management.md).
 > feedback is invaluable as we refine this feature. If you have ideas,
 > suggestions, or encounter issues:
 >
-> - [Open an issue](https://github.com/google-gemini/gemini-cli/issues/new?template=bug_report.yml) on GitHub.
-> - Use the **/bug** command within Gemini CLI to file an issue.
+> - [Open an issue](https://github.com/google-strli/strli-cli/issues/new?template=bug_report.yml) on GitHub.
+> - Use the **/bug** command within Strli Agent to file an issue.
 
 Learn more in the official Git worktree
 [documentation](https://git-scm.com/docs/git-worktree).
@@ -44,17 +44,17 @@ Use the `--worktree` (`-w`) flag to create an isolated worktree and start Gemini
 CLI in it.
 
 - **Start with a specific name:** The value you pass becomes both the directory
-  name (within `.gemini/worktrees/`) and the branch name.
+  name (within `.strli/worktrees/`) and the branch name.
 
   ```bash
-  gemini --worktree feature-search
+  strli --worktree feature-search
   ```
 
 - **Start with a random name:** If you omit the name, Gemini generates a random
   one automatically (for example, `worktree-a1b2c3d4`).
 
   ```bash
-  gemini --worktree
+  strli --worktree
   ```
 
 <!-- prettier-ignore -->
@@ -81,11 +81,11 @@ manually remove the worktree if you no longer need it.
 ## Resuming work in a Git worktree
 
 To resume a session in a worktree, navigate to the worktree directory and start
-Gemini CLI with the `--resume` flag and the session ID:
+Strli Agent with the `--resume` flag and the session ID:
 
 ```bash
-cd .gemini/worktrees/feature-search
-gemini --resume <session_id>
+cd .strli/worktrees/feature-search
+strli --resume <session_id>
 ```
 
 ## Managing Git worktrees manually
@@ -95,13 +95,13 @@ a preserved worktree, you can use Git directly:
 
 - **Clean up a preserved Git worktree:**
   ```bash
-  git worktree remove .gemini/worktrees/feature-search --force
+  git worktree remove .strli/worktrees/feature-search --force
   git branch -D worktree-feature-search
   ```
 - **Create a Git worktree manually:**
   ```bash
   git worktree add ../project-feature-search -b feature-search
-  cd ../project-feature-search && gemini
+  cd ../project-feature-search && strli
   ```
 
-[Open an issue]: https://github.com/google-gemini/gemini-cli/issues
+[Open an issue]: https://github.com/google-strli/strli-cli/issues

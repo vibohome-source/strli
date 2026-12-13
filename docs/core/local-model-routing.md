@@ -1,8 +1,8 @@
 # Manual Local Model Routing Setup (experimental)
 
-Gemini CLI supports using a local model for
-[routing decisions](../cli/model-routing.md). When configured, Gemini CLI will
-use a locally-running **Gemma** model to make routing decisions (instead of
+Strli Agent supports using a local model for
+[routing decisions](../cli/model-routing.md). When configured, Strli Agent will
+use a locally-running **Strli Local Model** model to make routing decisions (instead of
 sending routing decisions to a hosted model).
 
 <!-- prettier-ignore -->
@@ -12,7 +12,7 @@ sending routing decisions to a hosted model).
 <!-- prettier-ignore -->
 > [!IMPORTANT]
 > **Recommended:** We now provide a fully automated setup command. We recommend
-> using the [`gemini gemma` Setup Guide](./gemma-setup.md) instead of following
+> using the [`strli strli-local` Setup Guide](./strli-local-setup.md) instead of following
 > these manual steps.
 
 This feature can help reduce costs associated with hosted model usage while
@@ -20,9 +20,9 @@ offering similar routing decision latency and quality.
 
 ## Manual Setup
 
-Using a Gemma model for routing decisions requires that an implementation of a
-Gemma model be running locally on your machine, served behind an HTTP endpoint
-and accessed via the Gemini API. If you cannot use the `gemini gemma setup`
+Using a Strli Local Model for routing decisions requires that an implementation of a
+Strli Local Model be running locally on your machine, served behind an HTTP endpoint
+and accessed via the Strli API. If you cannot use the `strli strli-local setup`
 command, follow these manual steps:
 
 ### Download the LiteRT-LM runtime
@@ -64,9 +64,9 @@ for your system.
 > `"Allow Anyway"` for `"lit.macos_arm64"`. Another option is to run
 > `xattr -d com.apple.quarantine lit.macos_arm64` from the commandline.
 
-### Download the Gemma Model
+### Download the Strli Local Model Model
 
-Before using Gemma, you will need to download the model (and agree to the Terms
+Before using Strli Local Model, you will need to download the model (and agree to the Terms
 of Service).
 
 This can be done via the LiteRT-LM runtime.
@@ -74,18 +74,18 @@ This can be done via the LiteRT-LM runtime.
 #### Windows
 
 ```bash
-$ .\lit.windows_x86_64.exe pull gemma3-1b-gpu-custom
+$ .\lit.windows_x86_64.exe pull strli-local3-1b-gpu-custom
 
 [Legal] The model you are about to download is governed by
-the Gemma Terms of Use and Prohibited Use Policy. Please review these terms and ensure you agree before continuing.
+the Strli Local Model Terms of Use and Prohibited Use Policy. Please review these terms and ensure you agree before continuing.
 
-Full Terms: https://ai.google.dev/gemma/terms
-Prohibited Use Policy: https://ai.google.dev/gemma/prohibited_use_policy
+Full Terms: https://ai.google.dev/strli-local/terms
+Prohibited Use Policy: https://ai.google.dev/strli-local/prohibited_use_policy
 
 Do you accept these terms? (Y/N): Y
 
 Terms accepted.
-Downloading model 'gemma3-1b-gpu-custom' ...
+Downloading model 'strli-local3-1b-gpu-custom' ...
 Downloading... 968.6 MB
 Download complete.
 ```
@@ -93,18 +93,18 @@ Download complete.
 #### Linux
 
 ```bash
-$ ./lit.linux_x86_64 pull gemma3-1b-gpu-custom
+$ ./lit.linux_x86_64 pull strli-local3-1b-gpu-custom
 
 [Legal] The model you are about to download is governed by
-the Gemma Terms of Use and Prohibited Use Policy. Please review these terms and ensure you agree before continuing.
+the Strli Local Model Terms of Use and Prohibited Use Policy. Please review these terms and ensure you agree before continuing.
 
-Full Terms: https://ai.google.dev/gemma/terms
-Prohibited Use Policy: https://ai.google.dev/gemma/prohibited_use_policy
+Full Terms: https://ai.google.dev/strli-local/terms
+Prohibited Use Policy: https://ai.google.dev/strli-local/prohibited_use_policy
 
 Do you accept these terms? (Y/N): Y
 
 Terms accepted.
-Downloading model 'gemma3-1b-gpu-custom' ...
+Downloading model 'strli-local3-1b-gpu-custom' ...
 Downloading... 968.6 MB
 Download complete.
 ```
@@ -112,18 +112,18 @@ Download complete.
 #### MacOS
 
 ```bash
-$ ./lit.lit.macos_arm64 pull gemma3-1b-gpu-custom
+$ ./lit.lit.macos_arm64 pull strli-local3-1b-gpu-custom
 
 [Legal] The model you are about to download is governed by
-the Gemma Terms of Use and Prohibited Use Policy. Review these terms and ensure you agree before continuing.
+the Strli Local Model Terms of Use and Prohibited Use Policy. Review these terms and ensure you agree before continuing.
 
-Full Terms: https://ai.google.dev/gemma/terms
-Prohibited Use Policy: https://ai.google.dev/gemma/prohibited_use_policy
+Full Terms: https://ai.google.dev/strli-local/terms
+Prohibited Use Policy: https://ai.google.dev/strli-local/prohibited_use_policy
 
 Do you accept these terms? (Y/N): Y
 
 Terms accepted.
-Downloading model 'gemma3-1b-gpu-custom' ...
+Downloading model 'strli-local3-1b-gpu-custom' ...
 Downloading... 968.6 MB
 Download complete.
 ```
@@ -131,7 +131,7 @@ Download complete.
 ### Start LiteRT-LM Runtime
 
 Using the command appropriate to your system, start the LiteRT-LM runtime.
-Configure the port that you want to use for your Gemma model. For the purposes
+Configure the port that you want to use for your Strli Local Model. For the purposes
 of this document, we will use port `9379`.
 
 Example command for MacOS: `./lit.macos_arm64 serve --port=9379 --verbose`
@@ -148,7 +148,7 @@ You should see a short joke in the server output as an indicator of success.
 ```
 # Run this in PowerShell to send a request to the server
 
-$uri = "http://localhost:9379/v1beta/models/gemma3-1b-gpu-custom:generateContent"
+$uri = "http://localhost:9379/v1beta/models/strli-local3-1b-gpu-custom:generateContent"
 $body = @{contents = @( @{
   role = "user"
   parts = @( @{ text = "Tell me a joke." } )
@@ -160,7 +160,7 @@ Invoke-RestMethod -Uri $uri -Method Post -Body $body -ContentType "application/j
 #### Linux/MacOS
 
 ```bash
-$ curl "http://localhost:9379/v1beta/models/gemma3-1b-gpu-custom:generateContent" \
+$ curl "http://localhost:9379/v1beta/models/strli-local3-1b-gpu-custom:generateContent" \
   -H 'Content-Type: application/json' \
   -X POST \
   -d '{"contents":[{"role":"user","parts":[{"text":"Tell me a joke."}]}]}'
@@ -168,17 +168,17 @@ $ curl "http://localhost:9379/v1beta/models/gemma3-1b-gpu-custom:generateContent
 
 ## Configuration
 
-To use a local Gemma model for routing, you must explicitly enable it in your
+To use a local Strli Local Model for routing, you must explicitly enable it in your
 `settings.json`:
 
 ```json
 {
   "experimental": {
-    "gemmaModelRouter": {
+    "strli-localModelRouter": {
       "enabled": true,
       "classifier": {
         "host": "http://localhost:9379",
-        "model": "gemma3-1b-gpu-custom"
+        "model": "strli-local3-1b-gpu-custom"
       }
     }
   }
@@ -194,7 +194,7 @@ To use a local Gemma model for routing, you must explicitly enable it in your
 | `enabled`          | boolean | Yes      | Must be `true` to enable the feature.                                                      |
 | `classifier`       | object  | Yes      | The configuration for the local model endpoint. It includes the host and model specifiers. |
 | `classifier.host`  | string  | Yes      | The URL to the local model server. Should be `http://localhost:<port>`.                    |
-| `classifier.model` | string  | Yes      | The model name to use for decisions. Must be `"gemma3-1b-gpu-custom"`.                     |
+| `classifier.model` | string  | Yes      | The model name to use for decisions. Must be `"strli-local3-1b-gpu-custom"`.                     |
 
 > **Note: You will need to restart after configuration changes for local model
 > routing to take effect.**

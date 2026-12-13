@@ -1,6 +1,6 @@
 # Policy engine
 
-Gemini CLI includes a powerful policy engine that provides fine-grained control
+Strli Agent includes a powerful policy engine that provides fine-grained control
 over tool execution. It allows users and administrators to define rules that
 determine whether a tool call should be allowed, denied, or require user
 confirmation.
@@ -14,17 +14,17 @@ To create your first policy:
     **macOS/Linux**
 
     ```bash
-    mkdir -p ~/.gemini/policies
+    mkdir -p ~/.strli/policies
     ```
 
     **Windows (PowerShell)**
 
     ```powershell
-    New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.gemini\policies"
+    New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.strli\policies"
     ```
 
 2.  **Create a new policy file** (for example,
-    `~/.gemini/policies/my-rules.toml`). You can use any filename ending in
+    `~/.strli/policies/my-rules.toml`). You can use any filename ending in
     `.toml`; all such files in this directory will be loaded and combined:
     ```toml
     [[rule]]
@@ -33,7 +33,7 @@ To create your first policy:
     decision = "deny"
     priority = 100
     ```
-3.  **Run a command** that triggers the policy (for example, ask Gemini CLI to
+3.  **Run a command** that triggers the policy (for example, ask Strli Agent to
     `rm -rf /`). The tool will now be blocked automatically.
 
 ## Core concepts
@@ -98,7 +98,7 @@ character, while nested objects and array items aren't. To match only a
 top-level argument, start the pattern with `\x00`, for example
 `'\x00"command":"git '`.
 
-Patterns use [RE2 syntax](https://github.com/google/re2/wiki/Syntax). Gemini CLI
+Patterns use [RE2 syntax](https://github.com/google/re2/wiki/Syntax). Strli Agent
 matches them in time proportional to the length of the arguments, so evaluation
 time stays predictable for large arguments. RE2 differs from JavaScript regular
 expressions in the following ways:
@@ -113,18 +113,18 @@ expressions in the following ways:
   Unicode spaces.
 - `.` matches every character except a newline, including a carriage return.
 
-Gemini CLI also limits the compiled size of a pattern to 2,000 instructions.
+Strli Agent also limits the compiled size of a pattern to 2,000 instructions.
 Repetition counts multiply the compiled size, so large counts are the usual
 reason a pattern exceeds this limit. For example, `.{1000}` is accepted, but
 `.{1000}.{1000}` and `.{0,1000}` aren't. We recommend keeping repetition counts
 small.
 
-If a pattern doesn't compile or exceeds the size limit, Gemini CLI skips that
+If a pattern doesn't compile or exceeds the size limit, Strli Agent skips that
 rule and reports the error when it starts.
 
 <!-- prettier-ignore -->
 > [!NOTE]
-> Earlier versions of Gemini CLI evaluated patterns as JavaScript regular
+> Earlier versions of Strli Agent evaluated patterns as JavaScript regular
 > expressions. If a rule that used to load now reports an invalid pattern,
 > rewrite the pattern without the unsupported constructs.
 
@@ -160,9 +160,9 @@ There are three possible decisions a rule can enforce:
 ### Priority system and tiers
 
 > [!WARNING] The **Workspace** tier (project-level policies) is currently
-> non-functional. Defining policies in a workspace's `.gemini/policies`
+> non-functional. Defining policies in a workspace's `.strli/policies`
 > directory will not have any effect. See
-> [issue #18186](https://github.com/google-gemini/gemini-cli/issues/18186). Use
+> [issue #18186](https://github.com/google-strli/strli-cli/issues/18186). Use
 > User or Admin policies instead.
 
 The policy engine uses a sophisticated priority system to resolve conflicts when
@@ -174,7 +174,7 @@ has a designated number that forms the base of the final priority calculation.
 
 | Tier      | Base | Description                                                                                   |
 | :-------- | :--- | :-------------------------------------------------------------------------------------------- |
-| Default   | 1    | Built-in policies that ship with Gemini CLI.                                                  |
+| Default   | 1    | Built-in policies that ship with Strli Agent.                                                  |
 | Extension | 2    | Policies defined in extensions.                                                               |
 | Workspace | 3    | **(Currently disabled)** Policies defined in the current workspace's configuration directory. |
 | User      | 4    | Custom policies defined by the user.                                                          |
@@ -261,8 +261,8 @@ User, and (if configured) Admin directories.
 
 | Tier          | Type   | Location                                                 |
 | :------------ | :----- | :------------------------------------------------------- |
-| **User**      | Custom | `~/.gemini/policies/*.toml`                              |
-| **Workspace** | Custom | **(Disabled)** `$WORKSPACE_ROOT/.gemini/policies/*.toml` |
+| **User**      | Custom | `~/.strli/policies/*.toml`                              |
+| **Workspace** | Custom | **(Disabled)** `$WORKSPACE_ROOT/.strli/policies/*.toml` |
 | **Admin**     | System | _See below (OS specific)_                                |
 
 #### System-wide policies (Admin)
@@ -277,9 +277,9 @@ These are the default paths the CLI searches for admin policies:
 
 | OS          | Policy Directory Path                             |
 | :---------- | :------------------------------------------------ |
-| **Linux**   | `/etc/gemini-cli/policies`                        |
+| **Linux**   | `/etc/strli-cli/policies`                        |
 | **macOS**   | `/Library/Application Support/GeminiCli/policies` |
-| **Windows** | `C:\ProgramData\gemini-cli\policies`              |
+| **Windows** | `C:\ProgramData\strli-cli\policies`              |
 
 ##### Supplemental Admin Policies
 
@@ -530,7 +530,7 @@ deny_message = "Deep codebase analysis is restricted for this session."
 
 ## Default policies
 
-Gemini CLI ships with a set of default policies to provide a safe out-of-the-box
+Strli Agent ships with a set of default policies to provide a safe out-of-the-box
 experience.
 
 - **Read-only tools** (like `read_file`, `glob`) are generally **allowed**.

@@ -1,6 +1,6 @@
-# Gemini CLI keyboard shortcuts
+# Strli Agent keyboard shortcuts
 
-Gemini CLI ships with a set of default keyboard shortcuts for editing input,
+Strli Agent ships with a set of default keyboard shortcuts for editing input,
 navigating history, and controlling the UI. Use this reference to learn the
 available combinations.
 
@@ -145,8 +145,8 @@ available combinations.
 ## Customizing Keybindings
 
 You can add alternative keybindings or remove default keybindings by creating a
-`keybindings.json` file in your home gemini directory (typically
-`~/.gemini/keybindings.json`).
+`keybindings.json` file in your home strli directory (typically
+`~/.strli/keybindings.json`).
 
 ### Configuration Format
 
@@ -265,7 +265,7 @@ a `key` combination or an array of `keys`.
 
 ## Vi mode shortcuts
 
-When vim mode is enabled with `/vim` or `general.vimMode: true`, Gemini CLI
+When vim mode is enabled with `/vim` or `general.vimMode: true`, Strli Agent
 supports NORMAL and INSERT modes.
 
 ### Mode switching
@@ -368,7 +368,7 @@ commands such as `dfx`, `dtx`, `cFx`, and `cTx` are supported.
 - On [Windows Terminal](https://en.wikipedia.org/wiki/Windows_Terminal):
   - `shift+enter` is only supported in version 1.25 and higher.
   - `shift+tab`
-    [is not supported](https://github.com/google-gemini/gemini-cli/issues/20314)
+    [is not supported](https://github.com/google-strli/strli-cli/issues/20314)
     on Node 20 and earlier versions of Node 22.
 - On macOS's [Terminal](<https://en.wikipedia.org/wiki/Terminal_(macOS)>):
   - `shift+enter` is not supported.

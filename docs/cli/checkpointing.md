@@ -1,6 +1,6 @@
 # Checkpointing
 
-Gemini CLI includes a Checkpointing feature that automatically saves a snapshot
+Strli Agent includes a Checkpointing feature that automatically saves a snapshot
 of your project's state before any file modifications are made by AI-powered
 tools. This lets you safely experiment with and apply code changes, knowing you
 can instantly revert back to the state before the tool was run.
@@ -12,7 +12,7 @@ When you approve a tool that modifies the file system (like `write_file` or
 includes:
 
 1.  **A Git snapshot:** A commit is made in a special, shadow Git repository
-    located in your home directory (`~/.gemini/history/<project_hash>`). This
+    located in your home directory (`~/.strli/history/<project_hash>`). This
     snapshot captures the complete state of your project files at that moment.
     It does **not** interfere with your own project's Git repository.
 2.  **Conversation history:** The entire conversation you've had with the agent
@@ -32,7 +32,7 @@ All checkpoint data, including the Git snapshot and conversation history, is
 stored locally on your machine. The Git snapshot is stored in the shadow
 repository while the conversation history and tool calls are saved in a JSON
 file in your project's temporary directory, typically located at
-`~/.gemini/tmp/<project_hash>/checkpoints`.
+`~/.strli/tmp/<project_hash>/checkpoints`.
 
 ## Enabling the feature
 

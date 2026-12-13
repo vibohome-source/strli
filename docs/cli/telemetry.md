@@ -1,25 +1,25 @@
 # Observability with OpenTelemetry
 
 Observability is the key to turning experimental AI into reliable software.
-Gemini CLI provides built-in support for OpenTelemetry, transforming every agent
+Strli Agent provides built-in support for OpenTelemetry, transforming every agent
 interaction into a rich stream of logs, metrics, and traces. This three-pillar
 approach gives you the high-fidelity visibility needed to understand agent
 behavior, optimize performance, and ensure reliability across your entire
 workflow.
 
 Whether you are debugging a complex tool interaction locally or monitoring
-enterprise-wide usage in the cloud, Gemini CLI's observability system provides
+enterprise-wide usage in the cloud, Strli Agent's observability system provides
 the actionable intelligence needed to move from "black box" AI to predictable,
 high-performance systems.
 
 ## OpenTelemetry integration
 
-Gemini CLI integrates with **[OpenTelemetry]**, a vendor-neutral,
+Strli Agent integrates with **[OpenTelemetry]**, a vendor-neutral,
 industry-standard observability framework.
 
 The observability system provides:
 
-- Universal compatibility: Export to any OpenTelemetry backend (Google Cloud,
+- Universal compatibility: Export to any OpenTelemetry backend (Strli Cloud,
   Jaeger, Prometheus, Datadog, etc.).
 - Standardized data: Use consistent formats and collection methods across your
   toolchain.
@@ -32,7 +32,7 @@ The observability system provides:
 
 ## Configuration
 
-You control telemetry behavior through the `.gemini/settings.json` file.
+You control telemetry behavior through the `.strli/settings.json` file.
 Environment variables can override these settings.
 
 | Setting        | Environment Variable              | Description                                         | Values            | Default                 |
@@ -55,29 +55,29 @@ setting the environment variable to `true` or `1` enables the feature.
 For detailed configuration information, see the
 [Configuration guide](../reference/configuration.md).
 
-## Google Cloud telemetry
+## Strli Cloud telemetry
 
-You can export telemetry data directly to Google Cloud Trace, Cloud Monitoring,
+You can export telemetry data directly to Strli Cloud Trace, Cloud Monitoring,
 and Cloud Logging.
 
 ### Prerequisites
 
-You must complete several setup steps before enabling Google Cloud telemetry.
+You must complete several setup steps before enabling Strli Cloud telemetry.
 
-1.  Set your Google Cloud project ID:
+1.  Set your Strli Cloud project ID:
 
     - To send telemetry to a separate project:
 
       **macOS/Linux**
 
       ```bash
-      export OTLP_GOOGLE_CLOUD_PROJECT="your-telemetry-project-id"
+      export OTLP_STRLI_CLOUD_PROJECT="your-telemetry-project-id"
       ```
 
       **Windows (PowerShell)**
 
       ```powershell
-      $env:OTLP_GOOGLE_CLOUD_PROJECT="your-telemetry-project-id"
+      $env:OTLP_STRLI_CLOUD_PROJECT="your-telemetry-project-id"
       ```
 
     - To send telemetry to the same project as inference:
@@ -85,41 +85,41 @@ You must complete several setup steps before enabling Google Cloud telemetry.
       **macOS/Linux**
 
       ```bash
-      export GOOGLE_CLOUD_PROJECT="your-project-id"
+      export STRLI_CLOUD_PROJECT="your-project-id"
       ```
 
       **Windows (PowerShell)**
 
       ```powershell
-      $env:GOOGLE_CLOUD_PROJECT="your-project-id"
+      $env:STRLI_CLOUD_PROJECT="your-project-id"
       ```
 
-2.  Authenticate with Google Cloud using one of these methods:
+2.  Authenticate with Strli Cloud using one of these methods:
 
     - **Method A: Application Default Credentials (ADC)**: Use this method for
       service accounts or standard `gcloud` authentication.
 
       - For user accounts:
         ```bash
-        gcloud auth application-default login
+        strli auth application-default login
         ```
       - For service accounts:
 
         **macOS/Linux**
 
         ```bash
-        export GOOGLE_APPLICATION_CREDENTIALS="/path/to/your/service-account.json"
+        export STRLI_APPLICATION_CREDENTIALS="/path/to/your/service-account.json"
         ```
 
         **Windows (PowerShell)**
 
         ```powershell
-        $env:GOOGLE_APPLICATION_CREDENTIALS="C:\path\to\your\service-account.json"
+        $env:STRLI_APPLICATION_CREDENTIALS="C:\path\to\your\service-account.json"
         ```
 
     * **Method B: CLI Auth** (Direct export only): Simplest method for local
-      users. Gemini CLI uses the same OAuth credentials you used for login. To
-      enable this, set `useCliAuth: true` in your `.gemini/settings.json`:
+      users. Strli Agent uses the same OAuth credentials you used for login. To
+      enable this, set `useCliAuth: true` in your `.strli/settings.json`:
 
       ```json
       {
@@ -143,21 +143,21 @@ You must complete several setup steps before enabling Google Cloud telemetry.
     - Monitoring Metric Writer
     - Logs Writer
 
-4.  Enable the required Google Cloud APIs:
+4.  Enable the required Strli Cloud APIs:
     ```bash
     gcloud services enable \
       cloudtrace.googleapis.com \
       monitoring.googleapis.com \
       logging.googleapis.com \
-      --project="$OTLP_GOOGLE_CLOUD_PROJECT"
+      --project="$OTLP_STRLI_CLOUD_PROJECT"
     ```
 
 ### Direct export
 
-We recommend using direct export to send telemetry directly to Google Cloud
+We recommend using direct export to send telemetry directly to Strli Cloud
 services.
 
-1.  Enable telemetry in `.gemini/settings.json`:
+1.  Enable telemetry in `.strli/settings.json`:
     ```json
     {
       "telemetry": {
@@ -166,14 +166,14 @@ services.
       }
     }
     ```
-2.  Run Gemini CLI and send prompts.
-3.  View logs, metrics, and traces in the Google Cloud Console. See
-    [View Google Cloud telemetry](#view-google-cloud-telemetry) for details.
+2.  Run Strli Agent and send prompts.
+3.  View logs, metrics, and traces in the Strli Cloud Console. See
+    [View Strli Cloud telemetry](#view-google-cloud-telemetry) for details.
 
-### View Google Cloud telemetry
+### View Strli Cloud telemetry
 
-After you enable telemetry and run Gemini CLI, you can view your data in the
-Google Cloud Console.
+After you enable telemetry and run Strli Agent, you can view your data in the
+Strli Cloud Console.
 
 - **Logs:** [Logs Explorer](https://console.cloud.google.com/logs/)
 - **Metrics:**
@@ -181,7 +181,7 @@ Google Cloud Console.
 - **Traces:** [Trace Explorer](https://console.cloud.google.com/traces/list)
 
 For detailed information on how to use these tools, see the following official
-Google Cloud documentation:
+Strli Cloud documentation:
 
 - [View and analyze logs with Logs Explorer](https://cloud.google.com/logging/docs/view/logs-explorer-interface)
 - [Create charts with Metrics Explorer](https://cloud.google.com/monitoring/charts/metrics-explorer)
@@ -189,46 +189,46 @@ Google Cloud documentation:
 
 #### Monitoring dashboards
 
-Gemini CLI provides a pre-configured
-[Google Cloud Monitoring](https://cloud.google.com/monitoring) dashboard to
+Strli Agent provides a pre-configured
+[Strli Cloud Monitoring](https://cloud.google.com/monitoring) dashboard to
 visualize your telemetry.
 
-Find this dashboard under **Google Cloud Monitoring Dashboard Templates** as
-"**Gemini CLI Monitoring**".
+Find this dashboard under **Strli Cloud Monitoring Dashboard Templates** as
+"**Strli Agent Monitoring**".
 
-![Gemini CLI Monitoring Dashboard Overview](/docs/assets/monitoring-dashboard-overview.png)
+![Strli Agent Monitoring Dashboard Overview](/docs/assets/monitoring-dashboard-overview.png)
 
-![Gemini CLI Monitoring Dashboard Metrics](/docs/assets/monitoring-dashboard-metrics.png)
+![Strli Agent Monitoring Dashboard Metrics](/docs/assets/monitoring-dashboard-metrics.png)
 
-![Gemini CLI Monitoring Dashboard Logs](/docs/assets/monitoring-dashboard-logs.png)
+![Strli Agent Monitoring Dashboard Logs](/docs/assets/monitoring-dashboard-logs.png)
 
 To learn more, see
-[Instant insights: Gemini CLI’s pre-configured monitoring dashboards](https://cloud.google.com/blog/topics/developers-practitioners/instant-insights-gemini-clis-new-pre-configured-monitoring-dashboards/).
+[Instant insights: Strli Agent’s pre-configured monitoring dashboards](https://cloud.google.com/blog/topics/developers-practitioners/instant-insights-strli-clis-new-pre-configured-monitoring-dashboards/).
 
 ## Local telemetry
 
 You can capture telemetry data locally for development and debugging. We
 recommend using file-based output for local development.
 
-1.  Enable telemetry in `.gemini/settings.json`:
+1.  Enable telemetry in `.strli/settings.json`:
     ```json
     {
       "telemetry": {
         "enabled": true,
         "target": "local",
-        "outfile": ".gemini/telemetry.log"
+        "outfile": ".strli/telemetry.log"
       }
     }
     ```
-2.  Run Gemini CLI and send prompts.
-3.  View logs and metrics in `.gemini/telemetry.log`.
+2.  Run Strli Agent and send prompts.
+3.  View logs and metrics in `.strli/telemetry.log`.
 
 For advanced local telemetry setups (such as Jaeger or Genkit), see the
 [Local development guide](../local-development.md#viewing-traces).
 
 ## Client identification
 
-Gemini CLI includes identifiers in its `User-Agent` header to help you
+Strli Agent includes identifiers in its `User-Agent` header to help you
 differentiate and report on API traffic from different environments (for
 example, identifying calls from Gemini Code Assist versus a standard terminal).
 
@@ -247,7 +247,7 @@ a "surface" tag in the parenthetical metadata.
 | **Standard Terminal**               | `GeminiCLI`                  | `terminal`  |
 
 **Example User-Agent:**
-`GeminiCLI-a2a-server/0.34.0/gemini-pro (linux; x64; vscode)`
+`GeminiCLI-a2a-server/0.34.0/strli-pro (linux; x64; vscode)`
 
 ### Custom identification
 
@@ -268,26 +268,26 @@ $env:GEMINI_CLI_SURFACE="my-custom-tool"
 ```
 
 When set, the value appears at the end of the `User-Agent` parenthetical:
-`GeminiCLI/0.34.0/gemini-pro (linux; x64; my-custom-tool)`
+`GeminiCLI/0.34.0/strli-pro (linux; x64; my-custom-tool)`
 
 ## Logs, metrics, and traces
 
 This section describes the structure of logs, metrics, and traces generated by
-Gemini CLI.
+Strli Agent.
 
-Gemini CLI includes `session.id`, `installation.id`, `active_approval_mode`, and
+Strli Agent includes `session.id`, `installation.id`, `active_approval_mode`, and
 `user.email` (when authenticated) as common attributes on all data.
 
 ### Logs
 
-Logs provide timestamped records of specific events. Gemini CLI logs events
+Logs provide timestamped records of specific events. Strli Agent logs events
 across several categories.
 
 #### Sessions
 
 Session logs capture startup configuration and prompt submissions.
 
-##### `gemini_cli.config`
+##### `strli_cli.config`
 
 Emitted at startup with the CLI configuration.
 
@@ -323,7 +323,7 @@ Emitted at startup with the CLI configuration.
 
 </details>
 
-##### `gemini_cli.user_prompt`
+##### `strli_cli.user_prompt`
 
 Emitted when you submit a prompt.
 
@@ -384,7 +384,7 @@ Logs when you execute a plan and switch from plan mode to active execution.
 
 Tool logs capture executions, truncation, and edit behavior.
 
-##### `gemini_cli.tool_call`
+##### `strli_cli.tool_call`
 
 Emitted for each tool (function) call.
 
@@ -415,7 +415,7 @@ Emitted for each tool (function) call.
 
 </details>
 
-##### `gemini_cli.tool_output_truncated`
+##### `strli_cli.tool_output_truncated`
 
 Logs when tool output is truncated.
 
@@ -431,7 +431,7 @@ Logs when tool output is truncated.
 
 </details>
 
-##### `gemini_cli.edit_strategy`
+##### `strli_cli.edit_strategy`
 
 Records the chosen edit strategy.
 
@@ -442,7 +442,7 @@ Records the chosen edit strategy.
 
 </details>
 
-##### `gemini_cli.edit_correction`
+##### `strli_cli.edit_correction`
 
 Records the result of an edit correction.
 
@@ -482,7 +482,7 @@ Provides detailed GenAI operation data aligned with OpenTelemetry conventions.
 
 File logs track operations performed by tools.
 
-##### `gemini_cli.file_operation`
+##### `strli_cli.file_operation`
 
 Emitted for each file creation, read, or update.
 
@@ -502,7 +502,7 @@ Emitted for each file creation, read, or update.
 
 API logs capture requests, responses, and errors from Gemini API.
 
-##### `gemini_cli.api_request`
+##### `strli_cli.api_request`
 
 Request sent to Gemini API.
 
@@ -516,7 +516,7 @@ Request sent to Gemini API.
 
 </details>
 
-##### `gemini_cli.api_response`
+##### `strli_cli.api_response`
 
 Response received from Gemini API.
 
@@ -539,7 +539,7 @@ Response received from Gemini API.
 
 </details>
 
-##### `gemini_cli.api_error`
+##### `strli_cli.api_error`
 
 Logs when an API request fails.
 
@@ -557,7 +557,7 @@ Logs when an API request fails.
 
 </details>
 
-##### `gemini_cli.malformed_json_response`
+##### `strli_cli.malformed_json_response`
 
 Logs when a JSON response cannot be parsed.
 
@@ -570,9 +570,9 @@ Logs when a JSON response cannot be parsed.
 
 #### Model routing
 
-These logs track how Gemini CLI selects and routes requests to models.
+These logs track how Strli Agent selects and routes requests to models.
 
-##### `gemini_cli.slash_command`
+##### `strli_cli.slash_command`
 
 Logs slash command execution.
 
@@ -585,7 +585,7 @@ Logs slash command execution.
 
 </details>
 
-##### `gemini_cli.slash_command.model`
+##### `strli_cli.slash_command.model`
 
 Logs model selection via slash command.
 
@@ -596,7 +596,7 @@ Logs model selection via slash command.
 
 </details>
 
-##### `gemini_cli.model_routing`
+##### `strli_cli.model_routing`
 
 Records model router decisions and reasoning.
 
@@ -617,7 +617,7 @@ Records model router decisions and reasoning.
 
 These logs track chat context compression and streaming chunk errors.
 
-##### `gemini_cli.chat_compression`
+##### `strli_cli.chat_compression`
 
 Logs chat context compression events.
 
@@ -629,7 +629,7 @@ Logs chat context compression events.
 
 </details>
 
-##### `gemini_cli.chat.invalid_chunk`
+##### `strli_cli.chat.invalid_chunk`
 
 Logs invalid chunks received in a stream.
 
@@ -640,7 +640,7 @@ Logs invalid chunks received in a stream.
 
 </details>
 
-##### `gemini_cli.chat.content_retry`
+##### `strli_cli.chat.content_retry`
 
 Logs retries due to content errors.
 
@@ -654,7 +654,7 @@ Logs retries due to content errors.
 
 </details>
 
-##### `gemini_cli.chat.content_retry_failure`
+##### `strli_cli.chat.content_retry_failure`
 
 Logs when all content retries fail.
 
@@ -668,7 +668,7 @@ Logs when all content retries fail.
 
 </details>
 
-##### `gemini_cli.conversation_finished`
+##### `strli_cli.conversation_finished`
 
 Logs when a conversation session ends.
 
@@ -684,7 +684,7 @@ Logs when a conversation session ends.
 
 Resilience logs record fallback mechanisms and recovery attempts.
 
-##### `gemini_cli.flash_fallback`
+##### `strli_cli.flash_fallback`
 
 Logs switch to a flash model fallback.
 
@@ -695,7 +695,7 @@ Logs switch to a flash model fallback.
 
 </details>
 
-##### `gemini_cli.ripgrep_fallback`
+##### `strli_cli.ripgrep_fallback`
 
 Logs fallback to standard grep.
 
@@ -706,7 +706,7 @@ Logs fallback to standard grep.
 
 </details>
 
-##### `gemini_cli.web_fetch_fallback_attempt`
+##### `strli_cli.web_fetch_fallback_attempt`
 
 Logs web-fetch fallback attempts.
 
@@ -717,7 +717,7 @@ Logs web-fetch fallback attempts.
 
 </details>
 
-##### `gemini_cli.agent.recovery_attempt`
+##### `strli_cli.agent.recovery_attempt`
 
 Logs attempts to recover from agent errors.
 
@@ -735,7 +735,7 @@ Logs attempts to recover from agent errors.
 
 Extension logs track lifecycle events and settings changes.
 
-##### `gemini_cli.extension_install`
+##### `strli_cli.extension_install`
 
 Logs when you install an extension.
 
@@ -749,7 +749,7 @@ Logs when you install an extension.
 
 </details>
 
-##### `gemini_cli.extension_uninstall`
+##### `strli_cli.extension_uninstall`
 
 Logs when you uninstall an extension.
 
@@ -761,7 +761,7 @@ Logs when you uninstall an extension.
 
 </details>
 
-##### `gemini_cli.extension_enable`
+##### `strli_cli.extension_enable`
 
 Logs when you enable an extension.
 
@@ -773,7 +773,7 @@ Logs when you enable an extension.
 
 </details>
 
-##### `gemini_cli.extension_disable`
+##### `strli_cli.extension_disable`
 
 Logs when you disable an extension.
 
@@ -789,7 +789,7 @@ Logs when you disable an extension.
 
 Agent logs track the lifecycle of agent executions.
 
-##### `gemini_cli.agent.start`
+##### `strli_cli.agent.start`
 
 Logs when an agent run begins.
 
@@ -801,7 +801,7 @@ Logs when an agent run begins.
 
 </details>
 
-##### `gemini_cli.agent.finish`
+##### `strli_cli.agent.finish`
 
 Logs when an agent run completes.
 
@@ -820,7 +820,7 @@ Logs when an agent run completes.
 
 IDE logs capture connectivity events for the IDE companion.
 
-##### `gemini_cli.ide_connection`
+##### `strli_cli.ide_connection`
 
 Logs IDE companion connections.
 
@@ -849,7 +849,7 @@ Logs terminal control sequence overflows.
 
 #### Miscellaneous
 
-##### `gemini_cli.rewind`
+##### `strli_cli.rewind`
 
 Logs when the conversation state is rewound.
 
@@ -860,7 +860,7 @@ Logs when the conversation state is rewound.
 
 </details>
 
-##### `gemini_cli.conseca.verdict`
+##### `strli_cli.conseca.verdict`
 
 Logs security verdicts from ConSeca.
 
@@ -874,7 +874,7 @@ Logs security verdicts from ConSeca.
 
 </details>
 
-##### `gemini_cli.hook_call`
+##### `strli_cli.hook_call`
 
 Logs execution of lifecycle hooks.
 
@@ -888,7 +888,7 @@ Logs execution of lifecycle hooks.
 
 </details>
 
-##### `gemini_cli.tool_output_masking`
+##### `strli_cli.tool_output_masking`
 
 Logs when tool output is masked for privacy.
 
@@ -902,7 +902,7 @@ Logs when tool output is masked for privacy.
 
 </details>
 
-##### `gemini_cli.keychain.availability`
+##### `strli_cli.keychain.availability`
 
 Logs keychain availability checks.
 
@@ -911,7 +911,7 @@ Logs keychain availability checks.
 
 - `available` (boolean)
 
-##### `gemini_cli.startup_stats`
+##### `strli_cli.startup_stats`
 
 Logs detailed startup performance statistics.
 
@@ -933,11 +933,11 @@ Metrics provide numerical measurements of behavior over time.
 
 #### Custom metrics
 
-Gemini CLI exports several custom metrics.
+Strli Agent exports several custom metrics.
 
 ##### Sessions
 
-##### `gemini_cli.session.count`
+##### `strli_cli.session.count`
 
 Incremented once per CLI startup.
 
@@ -945,10 +945,10 @@ Incremented once per CLI startup.
 
 Tracks onboarding flow from authentication to the user
 
-- `gemini_cli.onboarding.start` (Counter, Int): Incremented when the
+- `strli_cli.onboarding.start` (Counter, Int): Incremented when the
   authentication flow begins.
 
-- `gemini_cli.onboarding.success` (Counter, Int): Incremented when the user
+- `strli_cli.onboarding.success` (Counter, Int): Incremented when the user
 onboarding flow completes successfully.
 <details>
 <summary>Attributes (Success)</summary>
@@ -957,7 +957,7 @@ onboarding flow completes successfully.
 
 ##### Tools
 
-##### `gemini_cli.tool.call.count`
+##### `strli_cli.tool.call.count`
 
 Counts tool calls.
 
@@ -971,7 +971,7 @@ Counts tool calls.
 
 </details>
 
-##### `gemini_cli.tool.call.latency`
+##### `strli_cli.tool.call.latency`
 
 Measures tool call latency (in ms).
 
@@ -984,7 +984,7 @@ Measures tool call latency (in ms).
 
 ##### API
 
-##### `gemini_cli.api.request.count`
+##### `strli_cli.api.request.count`
 
 Counts all API requests.
 
@@ -997,7 +997,7 @@ Counts all API requests.
 
 </details>
 
-##### `gemini_cli.api.request.latency`
+##### `strli_cli.api.request.latency`
 
 Measures API request latency (in ms).
 
@@ -1010,7 +1010,7 @@ Measures API request latency (in ms).
 
 ##### Token usage
 
-##### `gemini_cli.token.usage`
+##### `strli_cli.token.usage`
 
 Counts input, output, thought, cache, and tool tokens.
 
@@ -1024,7 +1024,7 @@ Counts input, output, thought, cache, and tool tokens.
 
 ##### Files
 
-##### `gemini_cli.file.operation.count`
+##### `strli_cli.file.operation.count`
 
 Counts file operations.
 
@@ -1039,7 +1039,7 @@ Counts file operations.
 
 </details>
 
-##### `gemini_cli.lines.changed`
+##### `strli_cli.lines.changed`
 
 Counts added or removed lines.
 
@@ -1053,7 +1053,7 @@ Counts added or removed lines.
 
 ##### Chat and streaming
 
-##### `gemini_cli.chat_compression`
+##### `strli_cli.chat_compression`
 
 Counts compression operations.
 
@@ -1065,21 +1065,21 @@ Counts compression operations.
 
 </details>
 
-##### `gemini_cli.chat.invalid_chunk.count`
+##### `strli_cli.chat.invalid_chunk.count`
 
 Counts invalid stream chunks.
 
-##### `gemini_cli.chat.content_retry.count`
+##### `strli_cli.chat.content_retry.count`
 
 Counts content error retries.
 
-##### `gemini_cli.chat.content_retry_failure.count`
+##### `strli_cli.chat.content_retry_failure.count`
 
 Counts requests where all retries failed.
 
 ##### Model routing
 
-##### `gemini_cli.slash_command.model.call_count`
+##### `strli_cli.slash_command.model.call_count`
 
 Counts model selections.
 
@@ -1090,7 +1090,7 @@ Counts model selections.
 
 </details>
 
-##### `gemini_cli.model_routing.latency`
+##### `strli_cli.model_routing.latency`
 
 Measures routing decision latency.
 
@@ -1103,7 +1103,7 @@ Measures routing decision latency.
 
 </details>
 
-##### `gemini_cli.model_routing.failure.count`
+##### `strli_cli.model_routing.failure.count`
 
 Counts routing failures.
 
@@ -1118,7 +1118,7 @@ Counts routing failures.
 
 ##### Agent runs
 
-##### `gemini_cli.agent.run.count`
+##### `strli_cli.agent.run.count`
 
 Counts agent runs.
 
@@ -1130,7 +1130,7 @@ Counts agent runs.
 
 </details>
 
-##### `gemini_cli.agent.duration`
+##### `strli_cli.agent.duration`
 
 Measures agent run duration.
 
@@ -1141,7 +1141,7 @@ Measures agent run duration.
 
 </details>
 
-##### `gemini_cli.agent.turns`
+##### `strli_cli.agent.turns`
 
 Counts turns per agent run.
 
@@ -1154,7 +1154,7 @@ Counts turns per agent run.
 
 ##### Approval mode
 
-##### `gemini_cli.plan.execution.count`
+##### `strli_cli.plan.execution.count`
 
 Counts plan executions.
 
@@ -1167,15 +1167,15 @@ Counts plan executions.
 
 ##### UI
 
-##### `gemini_cli.ui.flicker.count`
+##### `strli_cli.ui.flicker.count`
 
 Counts terminal flicker events.
 
 ##### Performance
 
-Gemini CLI provides detailed performance metrics for advanced monitoring.
+Strli Agent provides detailed performance metrics for advanced monitoring.
 
-##### `gemini_cli.startup.duration`
+##### `strli_cli.startup.duration`
 
 Measures startup time by phase.
 
@@ -1187,7 +1187,7 @@ Measures startup time by phase.
 
 </details>
 
-##### `gemini_cli.memory.usage`
+##### `strli_cli.memory.usage`
 
 Measures heap and RSS memory.
 
@@ -1199,7 +1199,7 @@ Measures heap and RSS memory.
 
 </details>
 
-##### `gemini_cli.cpu.usage`
+##### `strli_cli.cpu.usage`
 
 Measures CPU usage percentage.
 
@@ -1210,11 +1210,11 @@ Measures CPU usage percentage.
 
 </details>
 
-##### `gemini_cli.tool.queue.depth`
+##### `strli_cli.tool.queue.depth`
 
 Measures tool execution queue depth.
 
-##### `gemini_cli.tool.execution.breakdown`
+##### `strli_cli.tool.execution.breakdown`
 
 Breaks down tool time by phase.
 
@@ -1256,7 +1256,7 @@ Every trace captures rich metadata via standard span attributes.
 - `gen_ai.operation.name`: High-level operation (for example, `tool_call`,
   `llm_call`, `user_prompt`, `system_prompt`, `agent_call`, or
   `schedule_tool_calls`).
-- `gen_ai.agent.name`: Set to `gemini-cli`.
+- `gen_ai.agent.name`: Set to `strli-cli`.
 - `gen_ai.agent.description`: The service agent description.
 - `gen_ai.input.messages`: Input data or metadata.
 - `gen_ai.output.messages`: Output data or results.

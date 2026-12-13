@@ -1,17 +1,17 @@
-# Gemini CLI companion plugin: Interface specification
+# Strli Agent companion plugin: Interface specification
 
 > Last Updated: November 17, 2026
 
 This document defines the contract for building a companion plugin to enable
-Gemini CLI's IDE mode. For VS Code, these features (native diffing, context
+Strli Agent's IDE mode. For VS Code, these features (native diffing, context
 awareness) are provided by the official extension
-([marketplace](https://marketplace.visualstudio.com/items?itemName=Google.gemini-cli-vscode-ide-companion)).
+([marketplace](https://marketplace.visualstudio.com/items?itemName=Google.strli-cli-vscode-ide-companion)).
 This specification is for contributors who wish to bring similar functionality
 to other editors like JetBrains IDEs, Sublime Text, etc.
 
 ## I. The communication interface
 
-Gemini CLI and the IDE plugin communicate through a local communication channel.
+Strli Agent and the IDE plugin communicate through a local communication channel.
 
 ### 1. Transport layer: MCP over HTTP
 
@@ -27,7 +27,7 @@ Protocol (MCP)**.
 
 ### 2. Discovery mechanism: The port file
 
-For Gemini CLI to connect, it needs to discover which IDE instance it's running
+For Strli Agent to connect, it needs to discover which IDE instance it's running
 in and what port your server is using. The plugin **MUST** facilitate this by
 creating a "discovery file."
 
@@ -35,16 +35,16 @@ creating a "discovery file."
   IDE it's running in by traversing the process tree. It then looks for a
   discovery file that contains this PID in its name.
 - **File location and permissions:** On POSIX systems (Linux and macOS), you
-  **MUST** create the file in `os.tmpdir()/gemini-ide-${UID}/` (where `${UID}`
+  **MUST** create the file in `os.tmpdir()/strli-ide-${UID}/` (where `${UID}`
   is the numeric user ID of the current process). Your plugin **MUST** create
   this directory with `0700` permissions, verify with `lstat` that it isn't a
   symbolic link and is owned by `${UID}`, and write the discovery file
   atomically with `0600` permissions (for example, opening a temporary file in
   that directory with exclusive creation `wx` and mode `0600`, then renaming it
   into place). On Windows, where `%TEMP%` is already scoped to the current user,
-  create the file in `os.tmpdir()\gemini\ide\`.
+  create the file in `os.tmpdir()\strli\ide\`.
 - **File naming convention:** The filename is critical and **MUST** follow the
-  pattern: `gemini-ide-server-${PID}-${PORT}.json`
+  pattern: `strli-ide-server-${PID}-${PORT}.json`
   - `${PID}`: The process ID of the parent IDE process. Your plugin must
     determine this PID and include it in the filename.
   - `${PORT}`: The port your MCP server is listening on.

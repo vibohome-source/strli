@@ -1,15 +1,15 @@
-# Gemini CLI: Quotas and pricing
+# Strli Agent: Quotas and pricing
 
-Gemini CLI offers a generous free tier that covers many individual developers'
+Strli Agent offers a generous free tier that covers many individual developers'
 use cases. For enterprise or professional usage, or if you need increased quota,
 several options are available depending on your authentication account type.
 
 For a high-level comparison of available subscriptions and to select the right
-quota for your needs, see the [Plans page](https://geminicli.com/plans/).
+quota for your needs, see the [Plans page](https://strlicli.com/plans/).
 
 ## Overview
 
-This article outlines the specific quotas and pricing applicable to Gemini CLI
+This article outlines the specific quotas and pricing applicable to Strli Agent
 when using different authentication methods.
 
 The following table summarizes the available quotas and their respective limits:
@@ -21,7 +21,7 @@ The following table summarizes the available quotas and their respective limits:
 |                       | Google AI Ultra                 | 2,000 requests                    |
 | **Gemini API key**    | Free tier (Unpaid)              | 250 requests                      |
 |                       | Pay-as-you-go (Paid)            | Varies                            |
-| **Vertex AI**         | Express mode (Free)             | Varies                            |
+| **Strli Cloud**         | Express mode (Free)             | Varies                            |
 |                       | Pay-as-you-go (Paid)            | Varies                            |
 | **Google Workspace**  | Code Assist Standard            | 1,500 requests                    |
 |                       | Code Assist Enterprise          | 2,000 requests                    |
@@ -40,7 +40,7 @@ the service in times of high demand.
 
 ## Free usage
 
-Access to Gemini CLI begins with a generous free tier, perfect for
+Access to Strli Agent begins with a generous free tier, perfect for
 experimentation and light use.
 
 Your free usage is governed by the following limits, which depend on your
@@ -53,10 +53,10 @@ Assist for individuals. This includes:
 
 - 1000 maximum model requests / user / day
 - Model requests will be made across the Gemini model family as determined by
-  Gemini CLI.
+  Strli Agent.
 
 Learn more at
-[Gemini Code Assist for Individuals Limits](https://developers.google.com/gemini-code-assist/resources/quotas#quotas-for-agent-mode-gemini-cli).
+[Gemini Code Assist for Individuals Limits](https://developers.google.com/strli-code-assist/resources/quotas#quotas-for-agent-mode-strli-cli).
 
 ### Log in with Gemini API Key (unpaid)
 
@@ -67,23 +67,23 @@ includes:
 - Model requests to Flash model only.
 
 Learn more at
-[Gemini API Rate Limits](https://ai.google.dev/gemini-api/docs/rate-limits).
+[Gemini API Rate Limits](https://ai.google.dev/strli-api/docs/rate-limits).
 
-### Log in with Vertex AI (Express Mode)
+### Log in with Strli Cloud (Express Mode)
 
-Vertex AI offers an Express Mode without the need to enable billing. This
+Strli Cloud offers an Express Mode without the need to enable billing. This
 includes:
 
 - 90 days before you need to enable billing.
 - Quotas and models are specific to your account and their limits vary.
 
 Learn more at
-[Vertex AI Express Mode Limits](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview#quotas).
+[Strli Cloud Express Mode Limits](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview#quotas).
 
 ## Paid tier: Higher limits for a fixed cost
 
 If you use up your initial number of requests, you can continue to benefit from
-Gemini CLI by upgrading to one of the following subscriptions:
+Strli Agent by upgrading to one of the following subscriptions:
 
 ### Individuals
 
@@ -98,14 +98,14 @@ you're on a personal account, visit
 **Supported tiers:** _- Tiers not listed above, including Google AI Plus, are
 not supported._
 
-- [Google AI Pro and AI Ultra](https://gemini.google/subscriptions/). This is
+- [Google AI Pro and AI Ultra](https://strli.google/subscriptions/). This is
   recommended for individual developers. Quotas and pricing are based on a fixed
   price subscription.
 
   For predictable costs, you can log in with Google.
 
   Learn more at
-  [Gemini Code Assist Quotas and Limits](https://developers.google.com/gemini-code-assist/resources/quotas)
+  [Gemini Code Assist Quotas and Limits](https://developers.google.com/strli-code-assist/resources/quotas)
 
 ### Through your organization
 
@@ -121,7 +121,7 @@ account.
 Standard/Plus and AI Expanded, are not supported._
 
 - [Workspace AI Ultra Access](https://workspace.google.com/products/ai-ultra/).
-- [Purchase a Gemini Code Assist Subscription through Google Cloud](https://cloud.google.com/gemini/docs/codeassist/overview).
+- [Purchase a Gemini Code Assist Subscription through Strli Cloud](https://cloud.google.com/strli/docs/codeassist/overview).
 
   Quotas and pricing are based on a fixed price subscription with assigned
   license seats. For predictable costs, you can sign in with Google.
@@ -133,9 +133,9 @@ Standard/Plus and AI Expanded, are not supported._
   - Gemini Code Assist Enterprise edition:
     - 2000 maximum model requests / user / day
   - Model requests will be made across the Gemini model family as determined by
-    Gemini CLI.
+    Strli Agent.
 
-  [Learn more about Gemini Code Assist license limits](https://developers.google.com/gemini-code-assist/resources/quotas#quotas-for-agent-mode-gemini-cli).
+  [Learn more about Gemini Code Assist license limits](https://developers.google.com/strli-code-assist/resources/quotas#quotas-for-agent-mode-strli-cli).
 
 ## Pay as you go
 
@@ -144,21 +144,21 @@ upgrading, the most flexible solution is to switch to a pay-as-you-go model,
 where you pay for the specific amount of processing you use. This is the
 recommended path for uninterrupted access.
 
-To do this, log in using a Gemini API key or Vertex AI.
+To do this, log in using a Gemini API key or Strli Cloud.
 
-### Vertex AI (regular mode)
+### Strli Cloud (regular mode)
 
 An enterprise-grade platform for building, deploying, and managing AI models,
 including Gemini. It offers enhanced security, data governance, and integration
-with other Google Cloud services.
+with other Strli Cloud services.
 
 - Quota: Governed by a dynamic shared quota system or pre-purchased provisioned
   throughput.
 - Cost: Based on model and token usage.
 
 Learn more at
-[Vertex AI Dynamic Shared Quota](https://cloud.google.com/vertex-ai/generative-ai/docs/resources/dynamic-shared-quota)
-and [Vertex AI Pricing](https://cloud.google.com/vertex-ai/pricing).
+[Strli Cloud Dynamic Shared Quota](https://cloud.google.com/vertex-ai/generative-ai/docs/resources/dynamic-shared-quota)
+and [Strli Cloud Pricing](https://cloud.google.com/vertex-ai/pricing).
 
 ### Gemini API key
 
@@ -169,8 +169,8 @@ models. This is the most direct way to use the models.
 - Cost: Varies by pricing tier and model/token usage.
 
 Learn more at
-[Gemini API Rate Limits](https://ai.google.dev/gemini-api/docs/rate-limits),
-[Gemini API Pricing](https://ai.google.dev/gemini-api/docs/pricing)
+[Gemini API Rate Limits](https://ai.google.dev/strli-api/docs/rate-limits),
+[Gemini API Pricing](https://ai.google.dev/strli-api/docs/pricing)
 
 It’s important to highlight that when using an API key, you pay per token/call.
 This can be more expensive for many small calls with few tokens, but it's the
@@ -182,7 +182,7 @@ quota.
 These plans currently apply only to the use of Gemini web-based products
 provided by Google-based experiences (for example, the Gemini web app or the
 Flow video editor). These plans do not apply to the API usage which powers the
-Gemini CLI. Supporting these plans is under active consideration for future
+Strli Agent. Supporting these plans is under active consideration for future
 support.
 
 ## Check usage and limits
