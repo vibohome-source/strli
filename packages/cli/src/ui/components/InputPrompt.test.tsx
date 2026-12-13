@@ -5558,6 +5558,22 @@ describe('InputPrompt', () => {
       unmount();
     });
   });
+
+  it('does not insert text into the buffer when Ctrl+Q (TOGGLE_YOLO_PRO) is pressed', async () => {
+    const { stdin, unmount } = await renderWithProviders(
+      <TestInputPrompt {...props} />,
+      { uiActions },
+    );
+
+    await act(async () => {
+      stdin.write('\x11'); // Ctrl+Q
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    expect(mockBuffer.handleInput).not.toHaveBeenCalled();
+    expect(mockBuffer.text).toBe('');
+    unmount();
+  });
 });
 
 function clean(str: string | undefined): string {

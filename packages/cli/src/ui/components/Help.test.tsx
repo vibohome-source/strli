@@ -81,6 +81,17 @@ describe('Help Component', () => {
     unmount();
   });
 
+  it('should render YOLO Pro shortcut', async () => {
+    const { lastFrame, unmount } = await render(
+      <Help commands={mockCommands} />,
+    );
+    const output = lastFrame() ?? '';
+
+    expect(output).toContain('Ctrl+Q');
+    expect(output).toContain('Toggle YOLO Pro mode');
+    unmount();
+  });
+
   it('should omit geminicli.com shortcuts link in strli distribution', async () => {
     vi.stubEnv('STRLI_AGENT_DISTRIBUTION', '1');
     const { lastFrame, unmount } = await render(

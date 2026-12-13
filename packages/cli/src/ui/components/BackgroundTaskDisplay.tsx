@@ -32,7 +32,10 @@ import {
   RadioButtonSelect,
   type RadioSelectItem,
 } from './shared/RadioButtonSelect.js';
-import { useKeyMatchers, useKeyBindingConfig } from '../hooks/useKeyMatchers.js';
+import {
+  useKeyMatchers,
+  useKeyBindingConfig,
+} from '../hooks/useKeyMatchers.js';
 
 interface BackgroundTaskDisplayProps {
   shells: Map<number, BackgroundTask>;
@@ -153,6 +156,15 @@ export const BackgroundTaskDisplay = ({
         // We only handle special keys not consumed by RadioButtonSelect or overriding them if needed
         // RadioButtonSelect handles Enter -> onSelect
 
+        if (
+          keyMatchers[Command.UNFOCUS_BACKGROUND_SHELL_LIST](key) ||
+          keyMatchers[Command.UNFOCUS_SHELL_INPUT](key)
+        ) {
+          setIsBackgroundTaskListOpen(false);
+          setEmbeddedShellFocused(false);
+          return true;
+        }
+
         if (keyMatchers[Command.BACKGROUND_SHELL_ESCAPE](key)) {
           setIsBackgroundTaskListOpen(false);
           return true;
@@ -178,6 +190,14 @@ export const BackgroundTaskDisplay = ({
 
       if (keyMatchers[Command.TOGGLE_BACKGROUND_SHELL](key)) {
         return false;
+      }
+
+      if (
+        keyMatchers[Command.UNFOCUS_SHELL_INPUT](key) ||
+        keyMatchers[Command.UNFOCUS_BACKGROUND_SHELL](key)
+      ) {
+        setEmbeddedShellFocused(false);
+        return true;
       }
 
       if (keyMatchers[Command.BACKGROUND_SHELL_ESCAPE](key)) {
@@ -215,7 +235,7 @@ export const BackgroundTaskDisplay = ({
     { label: 'Kill', command: Command.KILL_BACKGROUND_SHELL },
     { label: 'List', command: Command.TOGGLE_BACKGROUND_SHELL_LIST },
     ...(isFocused
-      ? [{ label: 'Chat', command: Command.BACKGROUND_SHELL_ESCAPE }]
+      ? [{ label: 'Chat', command: Command.UNFOCUS_SHELL_INPUT }]
       : [{ label: 'Focus', command: Command.FOCUS_SHELL_INPUT }]),
   ];
 

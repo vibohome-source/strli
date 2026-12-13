@@ -82,7 +82,7 @@ describe('Focus Hint', () => {
 
       // Now it SHOULD contain the focus hint
       expect(lastFrame()).toMatchSnapshot('after-delay-no-output');
-      expect(lastFrame()).toContain('(Tab to focus)');
+      expect(lastFrame()).toContain('(Ctrl+X to focus)');
       unmount();
     });
 
@@ -102,7 +102,7 @@ describe('Focus Hint', () => {
       await waitUntilReady();
 
       expect(lastFrame()).toMatchSnapshot('after-delay-with-output');
-      expect(lastFrame()).toContain('(Tab to focus)');
+      expect(lastFrame()).toContain('(Ctrl+X to focus)');
       unmount();
     });
   });
@@ -125,7 +125,7 @@ describe('Focus Hint', () => {
 
     // The focus hint should be visible
     expect(lastFrame()).toMatchSnapshot('long-description');
-    expect(lastFrame()).toContain('(Tab to focus)');
+    expect(lastFrame()).toContain('(Ctrl+X to focus)');
     // The name should still be visible
     expect(lastFrame()).toContain(SHELL_COMMAND_NAME);
     unmount();

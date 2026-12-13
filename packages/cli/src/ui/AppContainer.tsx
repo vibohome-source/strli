@@ -191,7 +191,8 @@ import {
   useVisibilityToggle,
   APPROVAL_MODE_REVEAL_DURATION_MS,
 } from './hooks/useVisibilityToggle.js';
-import { useKeyMatchers } from './hooks/useKeyMatchers.js';
+import { useKeyMatchers, useKeyBindingConfig } from './hooks/useKeyMatchers.js';
+import { formatCommand } from './key/keybindingUtils.js';
 
 import { InputContext } from './contexts/InputContext.js';
 
@@ -324,6 +325,7 @@ function refreshStdoutSize(stream: NodeJS.WriteStream): void {
 export const AppContainer = (props: AppContainerProps) => {
   const isHelpDismissKey = useIsHelpDismissKey();
   const keyMatchers = useKeyMatchers();
+  const keyBindingConfig = useKeyBindingConfig();
   const { config, initializationResult, resumedSessionData } = props;
   const settings = useSettings();
   const { reset } = useOverflowActions()!;
@@ -2125,6 +2127,15 @@ export const AppContainer = (props: AppContainerProps) => {
         }
         return true;
       } else if (
+        embeddedShellFocused &&
+        (keyMatchers[Command.UNFOCUS_SHELL_INPUT](key) ||
+          keyMatchers[Command.UNFOCUS_BACKGROUND_SHELL](key))
+      ) {
+        if (tabFocusTimeoutRef.current)
+          clearTimeout(tabFocusTimeoutRef.current);
+        setEmbeddedShellFocused(false);
+        return true;
+      } else if (
         (keyMatchers[Command.FOCUS_SHELL_INPUT](key) ||
           keyMatchers[Command.UNFOCUS_BACKGROUND_SHELL_LIST](key)) &&
         (activePtyId || (isBackgroundTaskVisible && backgroundTasks.size > 0))
@@ -2138,7 +2149,7 @@ export const AppContainer = (props: AppContainerProps) => {
               setEmbeddedShellFocused(false);
             } else {
               showTransientMessage({
-                text: 'Use Shift+Tab to unfocus',
+                text: `Use ${formatCommand(Command.UNFOCUS_SHELL_INPUT, keyBindingConfig)} to unfocus`,
                 type: TransientMessageType.Warning,
               });
             }
@@ -2159,15 +2170,6 @@ export const AppContainer = (props: AppContainerProps) => {
 
         setEmbeddedShellFocused(true);
         return true;
-      } else if (
-        keyMatchers[Command.UNFOCUS_SHELL_INPUT](key) ||
-        keyMatchers[Command.UNFOCUS_BACKGROUND_SHELL](key)
-      ) {
-        if (embeddedShellFocused) {
-          setEmbeddedShellFocused(false);
-          return true;
-        }
-        return false;
       } else if (keyMatchers[Command.TOGGLE_BACKGROUND_SHELL](key)) {
         if (activePtyId) {
           backgroundCurrentExecution();
@@ -2217,6 +2219,7 @@ export const AppContainer = (props: AppContainerProps) => {
       showErrorDetails,
       triggerExpandHint,
       keyMatchers,
+      keyBindingConfig,
       isHelpDismissKey,
       historyManager.history,
       pendingHistoryItems,

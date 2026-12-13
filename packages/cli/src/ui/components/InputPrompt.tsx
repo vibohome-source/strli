@@ -688,7 +688,7 @@ export const InputPrompt: React.FC<InputPromptProps> = ({
         return false;
       }
 
-      // Legacy terminals deliver Alt+letter as an insertable key. Let the
+      // Legacy terminals deliver Alt+letter/digit as an insertable key. Let the
       // approval-mode handler consume its shortcut before the text buffer.
       if (keyMatchers[Command.TOGGLE_YOLO_PRO](key)) return false;
 
@@ -1311,15 +1311,6 @@ export const InputPrompt: React.FC<InputPromptProps> = ({
       if (keyMatchers[Command.OPEN_EXTERNAL_EDITOR](key)) {
         // eslint-disable-next-line @typescript-eslint/no-floating-promises
         buffer.openInExternalEditor();
-        return true;
-      }
-
-      if (keyMatchers[Command.DEPRECATED_OPEN_EXTERNAL_EDITOR](key)) {
-        const cmdKey = formatCommand(Command.OPEN_EXTERNAL_EDITOR);
-        appEvents.emit(AppEvent.TransientMessage, {
-          message: `Use ${cmdKey} to open the external editor.`,
-          type: TransientMessageType.Hint,
-        });
         return true;
       }
 

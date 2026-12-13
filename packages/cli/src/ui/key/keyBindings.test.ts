@@ -452,12 +452,22 @@ describe('Strli distribution keybinding defaults and persistence', () => {
       new KeyBinding('shift+tab'),
     ]);
     expect(effective.get(Command.FOCUS_SHELL_INPUT)).toEqual([
-      new KeyBinding('f3'),
-      new KeyBinding('alt+t'),
+      new KeyBinding('ctrl+x'),
+    ]);
+    expect(defaultKeyBindingConfig.get(Command.FOCUS_SHELL_INPUT)).toEqual([
+      new KeyBinding('ctrl+x'),
+    ]);
+    expect(effective.get(Command.UNFOCUS_SHELL_INPUT)).toEqual([
+      new KeyBinding('ctrl+x'),
+    ]);
+    expect(defaultKeyBindingConfig.get(Command.UNFOCUS_SHELL_INPUT)).toEqual([
+      new KeyBinding('ctrl+x'),
+    ]);
+    expect(effective.get(Command.UNFOCUS_BACKGROUND_SHELL)).toEqual([
+      new KeyBinding('ctrl+x'),
     ]);
     expect(effective.get(Command.UNFOCUS_BACKGROUND_SHELL_LIST)).toEqual([
-      new KeyBinding('f3'),
-      new KeyBinding('alt+t'),
+      new KeyBinding('ctrl+x'),
     ]);
     expect(effective.get(Command.TOGGLE_BACKGROUND_SHELL)).toEqual([
       new KeyBinding('alt+b'),
@@ -466,13 +476,19 @@ describe('Strli distribution keybinding defaults and persistence', () => {
       new KeyBinding('ctrl+left'),
       new KeyBinding('alt+left'),
     ]);
-    expect(defaultKeyBindingConfig.get(Command.TOGGLE_BACKGROUND_SHELL)).toEqual(
-      [new KeyBinding('ctrl+b')],
-    );
+    expect(
+      defaultKeyBindingConfig.get(Command.TOGGLE_BACKGROUND_SHELL),
+    ).toEqual([new KeyBinding('ctrl+b')]);
     expect(defaultKeyBindingConfig.get(Command.MOVE_WORD_LEFT)).toEqual([
       new KeyBinding('ctrl+left'),
       new KeyBinding('alt+left'),
       new KeyBinding('alt+b'),
+    ]);
+    expect(defaultKeyBindingConfig.get(Command.TOGGLE_YOLO_PRO)).toEqual([
+      new KeyBinding('ctrl+q'),
+    ]);
+    expect(effective.get(Command.TOGGLE_YOLO_PRO)).toEqual([
+      new KeyBinding('ctrl+q'),
     ]);
   });
 

@@ -45,6 +45,7 @@ type Phase = 'list' | 'edit' | 'manual';
 const FEATURED_COMMANDS: readonly Command[] = [
   Command.CYCLE_APPROVAL_MODE,
   Command.TOGGLE_YOLO,
+  Command.TOGGLE_YOLO_PRO,
   Command.SUBMIT,
   Command.NEWLINE,
   Command.CLEAR_SCREEN,
@@ -63,6 +64,7 @@ const FEATURED_COMMANDS: readonly Command[] = [
 const ZH_LABELS: Partial<Record<Command, string>> = {
   [Command.CYCLE_APPROVAL_MODE]: '切换审批 / Plan 模式',
   [Command.TOGGLE_YOLO]: '切换 YOLO 自动批准模式',
+  [Command.TOGGLE_YOLO_PRO]: '切换 YOLO Pro 模式',
   [Command.SUBMIT]: '发送消息',
   [Command.NEWLINE]: '输入框换行',
   [Command.CLEAR_SCREEN]: '清屏并重绘界面',
@@ -76,6 +78,7 @@ const ZH_LABELS: Partial<Record<Command, string>> = {
   [Command.TOGGLE_MARKDOWN]: '切换 Markdown 渲染',
   [Command.TOGGLE_BACKGROUND_SHELL]: '切换后台终端显示',
   [Command.FOCUS_SHELL_INPUT]: '聚焦终端 / 后台面板',
+  [Command.UNFOCUS_SHELL_INPUT]: '切出终端 / 后台面板',
   [Command.ESCAPE]: '取消 / 退出面板',
   [Command.QUIT]: '中断或退出程序',
 };
@@ -460,7 +463,8 @@ export function KeybindingsDialog({ onClose }: Props) {
             {commandDescriptions[selectedCommand]}
           </Text>
           <Text color={theme.text.secondary}>
-            当前绑定：{formatBindingsDisplay(keyBindingConfig.get(selectedCommand))}
+            当前绑定：
+            {formatBindingsDisplay(keyBindingConfig.get(selectedCommand))}
             {' · '}默认：
             {formatBindingsDisplay(defaultConfig.get(selectedCommand))}
           </Text>
@@ -480,13 +484,15 @@ export function KeybindingsDialog({ onClose }: Props) {
             <Box marginTop={1}>
               <Text color={theme.status.warning}>
                 ! 快捷键 {formatPatternDisplay(pendingPattern)} 已被「
-                {conflictWith}」使用；按 Enter 确认覆盖保存，按其他键重新录制，或按 Esc 取消。
+                {conflictWith}」使用；按 Enter
+                确认覆盖保存，按其他键重新录制，或按 Esc 取消。
               </Text>
             </Box>
           )}
           <Box marginTop={1}>
             <Text color={theme.text.secondary}>
-              Ctrl+T 切换手动文本输入（SSH 备用） · Ctrl+R 恢复此项默认 · Esc 返回列表
+              Ctrl+T 切换手动文本输入（SSH 备用） · Ctrl+R 恢复此项默认 · Esc
+              返回列表
             </Text>
           </Box>
         </Box>
@@ -498,7 +504,8 @@ export function KeybindingsDialog({ onClose }: Props) {
             手动输入快捷键 · {commandTitle(selectedCommand)} ({selectedCommand})
           </Text>
           <Text color={theme.text.secondary}>
-            多个快捷键用逗号分隔（例如 f2 或 tab, shift+tab），留空并回车恢复默认
+            多个快捷键用逗号分隔（例如 f2 或 tab,
+            shift+tab），留空并回车恢复默认
           </Text>
           <Box
             marginTop={1}

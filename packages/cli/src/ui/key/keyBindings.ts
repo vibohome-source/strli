@@ -81,7 +81,6 @@ export enum Command {
   QUEUE_MESSAGE = 'input.queueMessage',
   NEWLINE = 'input.newline',
   OPEN_EXTERNAL_EDITOR = 'input.openExternalEditor',
-  DEPRECATED_OPEN_EXTERNAL_EDITOR = 'input.deprecatedOpenExternalEditor',
   PASTE_CLIPBOARD = 'input.paste',
 
   // App Controls
@@ -386,7 +385,6 @@ export const defaultKeyBindingConfig: KeyBindingConfig = new Map([
     Command.OPEN_EXTERNAL_EDITOR,
     [new KeyBinding('ctrl+g'), new KeyBinding('ctrl+shift+g')],
   ],
-  [Command.DEPRECATED_OPEN_EXTERNAL_EDITOR, [new KeyBinding('ctrl+x')]],
   [
     Command.PASTE_CLIPBOARD,
     [
@@ -403,12 +401,12 @@ export const defaultKeyBindingConfig: KeyBindingConfig = new Map([
   [Command.TOGGLE_COPY_MODE, [new KeyBinding('f9')]],
   [Command.TOGGLE_MOUSE_MODE, [new KeyBinding('ctrl+s')]],
   [Command.TOGGLE_YOLO, [new KeyBinding('ctrl+y')]],
-  [Command.TOGGLE_YOLO_PRO, [new KeyBinding('alt+y')]],
+  [Command.TOGGLE_YOLO_PRO, [new KeyBinding('ctrl+q')]],
   [Command.CYCLE_APPROVAL_MODE, [new KeyBinding('shift+tab')]],
   [Command.SHOW_MORE_LINES, [new KeyBinding('ctrl+o')]],
   [Command.EXPAND_PASTE, [new KeyBinding('ctrl+o')]],
-  [Command.FOCUS_SHELL_INPUT, [new KeyBinding('tab')]],
-  [Command.UNFOCUS_SHELL_INPUT, [new KeyBinding('shift+tab')]],
+  [Command.FOCUS_SHELL_INPUT, [new KeyBinding('ctrl+x')]],
+  [Command.UNFOCUS_SHELL_INPUT, [new KeyBinding('ctrl+x')]],
   [Command.CLEAR_SCREEN, [new KeyBinding('ctrl+l')]],
   [Command.RESTART_APP, [new KeyBinding('r'), new KeyBinding('shift+r')]],
   [Command.SUSPEND_APP, [new KeyBinding('ctrl+z')]],
@@ -421,8 +419,8 @@ export const defaultKeyBindingConfig: KeyBindingConfig = new Map([
   [Command.TOGGLE_BACKGROUND_SHELL, [new KeyBinding('ctrl+b')]],
   [Command.TOGGLE_BACKGROUND_SHELL_LIST, [new KeyBinding('ctrl+l')]],
   [Command.KILL_BACKGROUND_SHELL, [new KeyBinding('ctrl+k')]],
-  [Command.UNFOCUS_BACKGROUND_SHELL, [new KeyBinding('shift+tab')]],
-  [Command.UNFOCUS_BACKGROUND_SHELL_LIST, [new KeyBinding('tab')]],
+  [Command.UNFOCUS_BACKGROUND_SHELL, [new KeyBinding('ctrl+x')]],
+  [Command.UNFOCUS_BACKGROUND_SHELL_LIST, [new KeyBinding('ctrl+x')]],
   [Command.SHOW_BACKGROUND_SHELL_UNFOCUS_WARNING, [new KeyBinding('tab')]],
 
   // Extension Controls
@@ -525,7 +523,6 @@ export const commandCategories: readonly CommandCategory[] = [
       Command.QUEUE_MESSAGE,
       Command.NEWLINE,
       Command.OPEN_EXTERNAL_EDITOR,
-      Command.DEPRECATED_OPEN_EXTERNAL_EDITOR,
       Command.PASTE_CLIPBOARD,
     ],
   },
@@ -645,8 +642,6 @@ export const commandDescriptions: Readonly<Record<Command, string>> = {
   [Command.NEWLINE]: 'Insert a newline without submitting.',
   [Command.OPEN_EXTERNAL_EDITOR]:
     'Open the current prompt or the plan in an external editor.',
-  [Command.DEPRECATED_OPEN_EXTERNAL_EDITOR]:
-    'Deprecated command to open external editor.',
   [Command.PASTE_CLIPBOARD]: 'Paste from the clipboard.',
 
   // App Controls
@@ -755,14 +750,6 @@ export function getEffectiveDefaultKeyBindingConfig(): KeyBindingConfig {
   config.set(Command.CYCLE_APPROVAL_MODE, [
     new KeyBinding('tab'),
     new KeyBinding('shift+tab'),
-  ]);
-  config.set(Command.FOCUS_SHELL_INPUT, [
-    new KeyBinding('f3'),
-    new KeyBinding('alt+t'),
-  ]);
-  config.set(Command.UNFOCUS_BACKGROUND_SHELL_LIST, [
-    new KeyBinding('f3'),
-    new KeyBinding('alt+t'),
   ]);
   config.set(Command.TOGGLE_BACKGROUND_SHELL, [new KeyBinding('alt+b')]);
   config.set(Command.MOVE_WORD_LEFT, [

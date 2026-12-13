@@ -2,13 +2,13 @@
 
 exports[`ShortcutsHelp > renders correctly in 'narrow' mode on 'linux' 1`] = `
 "────────────────────────────────────────
- Shortcuts See /help for more
+ Shortc… See /keys to customize · /help…
  ! shell mode
  @ select file or folder
  Double Esc clear & rewind
- Tab focus UI
+ Ctrl+X focus UI
  Ctrl+Y YOLO mode
- Shift+Tab cycle mode
+ Tab cycle mode
  Ctrl+V paste images
  Alt+M raw markdown mode
  Ctrl+R reverse-search history
@@ -18,13 +18,13 @@ exports[`ShortcutsHelp > renders correctly in 'narrow' mode on 'linux' 1`] = `
 
 exports[`ShortcutsHelp > renders correctly in 'narrow' mode on 'mac' 1`] = `
 "────────────────────────────────────────
- Shortcuts See /help for more
+ Shortc… See /keys to customize · /help…
  ! shell mode
  @ select file or folder
  Double Esc clear & rewind
- Tab focus UI
+ Ctrl+X focus UI
  Ctrl+Y YOLO mode
- Shift+Tab cycle mode
+ Tab cycle mode
  Ctrl+V paste images
  Option+M raw markdown mode
  Ctrl+R reverse-search history
@@ -34,20 +34,20 @@ exports[`ShortcutsHelp > renders correctly in 'narrow' mode on 'mac' 1`] = `
 
 exports[`ShortcutsHelp > renders correctly in 'wide' mode on 'linux' 1`] = `
 "────────────────────────────────────────────────────────────────────────────────────────────────────
- Shortcuts See /help for more
- ! shell mode                    Shift+Tab cycle mode            Ctrl+V paste images
+ Shortcuts See /keys to customize · /help for more
+ ! shell mode                    Tab cycle mode                  Ctrl+V paste images
  @ select file or folder         Ctrl+Y YOLO mode                Alt+M raw markdown mode
  Double Esc clear & rewind       Ctrl+R reverse-search history   Ctrl+G open external editor
- Tab focus UI
+ Ctrl+X focus UI
 "
 `;
 
 exports[`ShortcutsHelp > renders correctly in 'wide' mode on 'mac' 1`] = `
 "────────────────────────────────────────────────────────────────────────────────────────────────────
- Shortcuts See /help for more
- ! shell mode                    Shift+Tab cycle mode            Ctrl+V paste images
+ Shortcuts See /keys to customize · /help for more
+ ! shell mode                    Tab cycle mode                  Ctrl+V paste images
  @ select file or folder         Ctrl+Y YOLO mode                Option+M raw markdown mode
  Double Esc clear & rewind       Ctrl+R reverse-search history   Ctrl+G open external editor
- Tab focus UI
+ Ctrl+X focus UI
 "
 `;

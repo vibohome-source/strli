@@ -44,14 +44,16 @@ available combinations.
 
 #### Scrolling
 
-| Command           | Action                   | Keys                          |
-| ----------------- | ------------------------ | ----------------------------- |
-| `scroll.up`       | Scroll content up.       | `Shift+Up`                    |
-| `scroll.down`     | Scroll content down.     | `Shift+Down`                  |
-| `scroll.home`     | Scroll to the top.       | `Ctrl+Home`<br />`Shift+Home` |
-| `scroll.end`      | Scroll to the bottom.    | `Ctrl+End`<br />`Shift+End`   |
-| `scroll.pageUp`   | Scroll up by one page.   | `Page Up`                     |
-| `scroll.pageDown` | Scroll down by one page. | `Page Down`                   |
+| Command             | Action                                      | Keys                          |
+| ------------------- | ------------------------------------------- | ----------------------------- |
+| `scroll.up`         | Scroll content up.                          | `Shift+Up`                    |
+| `scroll.down`       | Scroll content down.                        | `Shift+Down`                  |
+| `scroll.outputUp`   | Scroll latest command/tool output box up.   | `Alt+Up`<br />`Ctrl+Up`       |
+| `scroll.outputDown` | Scroll latest command/tool output box down. | `Alt+Down`<br />`Ctrl+Down`   |
+| `scroll.home`       | Scroll to the top.                          | `Ctrl+Home`<br />`Shift+Home` |
+| `scroll.end`        | Scroll to the bottom.                       | `Ctrl+End`<br />`Shift+End`   |
+| `scroll.pageUp`     | Scroll up by one page.                      | `Page Up`                     |
+| `scroll.pageDown`   | Scroll down by one page.                    | `Page Down`                   |
 
 #### History & Search
 
@@ -86,14 +88,13 @@ available combinations.
 
 #### Text Input
 
-| Command                              | Action                                                                    | Keys                                                                                |
-| ------------------------------------ | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `input.submit`                       | Submit the current prompt.                                                | `Enter`                                                                             |
-| `input.queueMessage`                 | Queue the current prompt to be processed after the current task finishes. | `Tab`                                                                               |
-| `input.newline`                      | Insert a newline without submitting.                                      | `Ctrl+Enter`<br />`Cmd/Win+Enter`<br />`Alt+Enter`<br />`Shift+Enter`<br />`Ctrl+J` |
-| `input.openExternalEditor`           | Open the current prompt or the plan in an external editor.                | `Ctrl+G`<br />`Ctrl+Shift+G`                                                        |
-| `input.deprecatedOpenExternalEditor` | Deprecated command to open external editor.                               | `Ctrl+X`                                                                            |
-| `input.paste`                        | Paste from the clipboard.                                                 | `Ctrl+V`<br />`Cmd/Win+V`<br />`Alt+V`                                              |
+| Command                    | Action                                                                    | Keys                                                                                |
+| -------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `input.submit`             | Submit the current prompt.                                                | `Enter`                                                                             |
+| `input.queueMessage`       | Queue the current prompt to be processed after the current task finishes. | `Tab`                                                                               |
+| `input.newline`            | Insert a newline without submitting.                                      | `Ctrl+Enter`<br />`Cmd/Win+Enter`<br />`Alt+Enter`<br />`Shift+Enter`<br />`Ctrl+J` |
+| `input.openExternalEditor` | Open the current prompt or the plan in an external editor.                | `Ctrl+G`<br />`Ctrl+Shift+G`                                                        |
+| `input.paste`              | Paste from the clipboard.                                                 | `Ctrl+V`<br />`Cmd/Win+V`<br />`Alt+V`                                              |
 
 #### App Controls
 
@@ -101,16 +102,16 @@ available combinations.
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | `app.showErrorDetails`        | Toggle the debug console for detailed error information.                                                                                           | `F12`              |
 | `app.showFullTodos`           | Toggle the full TODO list.                                                                                                                         | `Ctrl+T`           |
-| `app.showIdeContextDetail`    | Show IDE context details.                                                                                                                          | `F4`               |
 | `app.toggleMarkdown`          | Toggle Markdown rendering.                                                                                                                         | `Alt+M`            |
 | `app.toggleCopyMode`          | Toggle copy mode when in alternate buffer mode.                                                                                                    | `F9`               |
 | `app.toggleMouseMode`         | Toggle mouse mode (scrolling and clicking).                                                                                                        | `Ctrl+S`           |
 | `app.toggleYolo`              | Toggle YOLO (auto-approval) mode for tool calls.                                                                                                   | `Ctrl+Y`           |
+| `app.toggleYoloPro`           | Toggle YOLO Pro (full auto-approval except ask_user) mode for tool calls.                                                                          | `Ctrl+Q`           |
 | `app.cycleApprovalMode`       | Cycle through approval modes: default (prompt), auto_edit (auto-approve edits), and plan (read-only). Plan mode is skipped when the agent is busy. | `Shift+Tab`        |
 | `app.showMoreLines`           | Expand and collapse blocks of content when not in alternate buffer mode.                                                                           | `Ctrl+O`           |
 | `app.expandPaste`             | Expand or collapse a paste placeholder when cursor is over placeholder.                                                                            | `Ctrl+O`           |
-| `app.focusShellInput`         | Move focus from Strli Agent to the active shell.                                                                                                   | `Tab`              |
-| `app.unfocusShellInput`       | Move focus from the shell back to Strli Agent.                                                                                                     | `Shift+Tab`        |
+| `app.focusShellInput`         | Move focus from Strli Agent to the active shell.                                                                                                   | `Ctrl+X`           |
+| `app.unfocusShellInput`       | Move focus from the shell back to Strli Agent.                                                                                                     | `Ctrl+X`           |
 | `app.clearScreen`             | Clear the terminal screen and redraw the UI.                                                                                                       | `Ctrl+L`           |
 | `app.restart`                 | Restart the application.                                                                                                                           | `R`<br />`Shift+R` |
 | `app.suspend`                 | Suspend the CLI and move it to the background.                                                                                                     | `Ctrl+Z`           |
@@ -119,19 +120,19 @@ available combinations.
 
 #### Background Shell Controls
 
-| Command                     | Action                                                             | Keys        |
-| --------------------------- | ------------------------------------------------------------------ | ----------- |
-| `background.escape`         | Dismiss background shell list.                                     | `Esc`       |
-| `background.select`         | Confirm selection in background shell list.                        | `Enter`     |
-| `background.toggle`         | Toggle current background shell visibility.                        | `Ctrl+B`    |
-| `background.toggleList`     | Toggle background shell list.                                      | `Ctrl+L`    |
-| `background.kill`           | Kill the active background shell.                                  | `Ctrl+K`    |
-| `background.unfocus`        | Move focus from background shell to Strli Agent.                   | `Shift+Tab` |
-| `background.unfocusList`    | Move focus from background shell list to Strli Agent.              | `Tab`       |
-| `background.unfocusWarning` | Show warning when trying to move focus away from background shell. | `Tab`       |
-| `app.dumpFrame`             | Dump the current frame as a snapshot.                              | `F8`        |
-| `app.startRecording`        | Start recording the session.                                       | `F6`        |
-| `app.stopRecording`         | Stop recording the session.                                        | `F7`        |
+| Command                     | Action                                                             | Keys     |
+| --------------------------- | ------------------------------------------------------------------ | -------- |
+| `background.escape`         | Dismiss background shell list.                                     | `Esc`    |
+| `background.select`         | Confirm selection in background shell list.                        | `Enter`  |
+| `background.toggle`         | Toggle current background shell visibility.                        | `Ctrl+B` |
+| `background.toggleList`     | Toggle background shell list.                                      | `Ctrl+L` |
+| `background.kill`           | Kill the active background shell.                                  | `Ctrl+K` |
+| `background.unfocus`        | Move focus from background shell to Strli Agent.                   | `Ctrl+X` |
+| `background.unfocusList`    | Move focus from background shell list to Strli Agent.              | `Ctrl+X` |
+| `background.unfocusWarning` | Show warning when trying to move focus away from background shell. | `Tab`    |
+| `app.dumpFrame`             | Dump the current frame as a snapshot.                              | `F8`     |
+| `app.startRecording`        | Start recording the session.                                       | `F6`     |
+| `app.stopRecording`         | Stop recording the session.                                        | `F7`     |
 
 #### Extension Controls
 

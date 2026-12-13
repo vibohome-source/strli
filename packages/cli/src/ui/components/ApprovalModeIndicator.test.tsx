@@ -46,6 +46,7 @@ describe('ApprovalModeIndicator', () => {
       <ApprovalModeIndicator approvalMode={ApprovalMode.YOLO_PRO} />,
     );
     expect(lastFrame()).toContain('YOLO PRO');
+    expect(lastFrame()).toContain('Ctrl+Q');
   });
 
   it('renders correctly for DEFAULT mode', async () => {

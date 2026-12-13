@@ -299,7 +299,7 @@ describe('useApprovalModeIndicator', () => {
   });
 
   describe('YOLO Pro mode', () => {
-    it('should toggle YOLO Pro with Alt+Y', async () => {
+    it('should toggle YOLO Pro with Ctrl+Q', async () => {
       mockConfigInstance.getApprovalMode.mockReturnValue(ApprovalMode.DEFAULT);
       const mockAddItem = vi.fn();
       const { result } = await renderHook(() =>
@@ -310,7 +310,7 @@ describe('useApprovalModeIndicator', () => {
       );
 
       act(() => {
-        capturedUseKeypressHandler({ name: 'y', alt: true } as Key);
+        capturedUseKeypressHandler({ name: 'q', ctrl: true } as Key);
       });
 
       expect(mockConfigInstance.setApprovalMode).toHaveBeenCalledWith(
@@ -323,7 +323,7 @@ describe('useApprovalModeIndicator', () => {
       );
     });
 
-    it('should exit YOLO Pro to DEFAULT with Alt+Y', async () => {
+    it('should exit YOLO Pro to DEFAULT with Ctrl+Q', async () => {
       mockConfigInstance.getApprovalMode.mockReturnValue(ApprovalMode.YOLO_PRO);
       const { result } = await renderHook(() =>
         useApprovalModeIndicator({
@@ -333,12 +333,30 @@ describe('useApprovalModeIndicator', () => {
       );
 
       act(() => {
-        capturedUseKeypressHandler({ name: 'y', alt: true } as Key);
+        capturedUseKeypressHandler({ name: 'q', ctrl: true } as Key);
       });
 
       expect(mockConfigInstance.setApprovalMode).toHaveBeenCalledWith(
         ApprovalMode.DEFAULT,
       );
+      expect(result.current).toBe(ApprovalMode.DEFAULT);
+    });
+
+    it('should not toggle YOLO Pro with Alt+Y or Alt+0', async () => {
+      mockConfigInstance.getApprovalMode.mockReturnValue(ApprovalMode.DEFAULT);
+      const { result } = await renderHook(() =>
+        useApprovalModeIndicator({
+          config: mockConfigInstance as unknown as ActualConfigType,
+          addItem: vi.fn(),
+        }),
+      );
+
+      act(() => {
+        capturedUseKeypressHandler({ name: 'y', alt: true } as Key);
+        capturedUseKeypressHandler({ name: '0', alt: true } as Key);
+      });
+
+      expect(mockConfigInstance.setApprovalMode).not.toHaveBeenCalled();
       expect(result.current).toBe(ApprovalMode.DEFAULT);
     });
 
@@ -372,7 +390,7 @@ describe('useApprovalModeIndicator', () => {
       );
 
       act(() => {
-        capturedUseKeypressHandler({ name: 'y', alt: true } as Key);
+        capturedUseKeypressHandler({ name: 'q', ctrl: true } as Key);
       });
 
       expect(mockConfigInstance.setApprovalMode).toHaveBeenCalledWith(

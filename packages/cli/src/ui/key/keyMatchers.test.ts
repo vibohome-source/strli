@@ -336,11 +336,6 @@ describe('keyMatchers', () => {
       negative: [createKey('g'), createKey('c', { ctrl: true })],
     },
     {
-      command: Command.DEPRECATED_OPEN_EXTERNAL_EDITOR,
-      positive: [createKey('x', { ctrl: true })],
-      negative: [createKey('x'), createKey('c', { ctrl: true })],
-    },
-    {
       command: Command.PASTE_CLIPBOARD,
       positive: [createKey('v', { ctrl: true })],
       negative: [createKey('v'), createKey('c', { ctrl: true })],
@@ -426,13 +421,39 @@ describe('keyMatchers', () => {
     },
     {
       command: Command.FOCUS_SHELL_INPUT,
-      positive: [createKey('tab')],
-      negative: [createKey('f6'), createKey('f', { ctrl: true })],
+      positive: [createKey('x', { ctrl: true })],
+      negative: [
+        createKey('f3'),
+        createKey('tab'),
+        createKey('t', { alt: true }),
+        createKey('f6'),
+        createKey('f', { ctrl: true }),
+      ],
+    },
+    {
+      command: Command.UNFOCUS_SHELL_INPUT,
+      positive: [createKey('x', { ctrl: true })],
+      negative: [
+        createKey('f3'),
+        createKey('tab', { shift: true }),
+        createKey('tab'),
+        createKey('t', { alt: true }),
+      ],
     },
     {
       command: Command.TOGGLE_YOLO,
       positive: [createKey('y', { ctrl: true })],
       negative: [createKey('y'), createKey('y', { alt: true })],
+    },
+    {
+      command: Command.TOGGLE_YOLO_PRO,
+      positive: [createKey('q', { ctrl: true })],
+      negative: [
+        createKey('q'),
+        createKey('q', { alt: true }),
+        createKey('y', { alt: true }),
+        createKey('0', { alt: true }),
+      ],
     },
     {
       command: Command.CYCLE_APPROVAL_MODE,

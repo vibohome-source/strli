@@ -15,6 +15,9 @@ import { formatDuration } from '../utils/formatters.js';
 import { useTerminalSize } from '../hooks/useTerminalSize.js';
 import { isNarrowWidth } from '../utils/isNarrowWidth.js';
 import { INTERACTIVE_SHELL_WAITING_PHRASE } from '../hooks/usePhraseCycler.js';
+import { useKeyBindingConfig } from '../hooks/useKeyMatchers.js';
+import { Command } from '../key/keyBindings.js';
+import { formatCommand } from '../key/keybindingUtils.js';
 
 interface LoadingIndicatorProps {
   currentLoadingPhrase?: string;
@@ -53,6 +56,11 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = React.memo(
     const streamingState = useStreamingContext();
     const { columns: terminalWidth } = useTerminalSize();
     const isNarrow = isNarrowWidth(terminalWidth);
+    const keyBindingConfig = useKeyBindingConfig();
+    const focusShellKey = formatCommand(
+      Command.FOCUS_SHELL_INPUT,
+      keyBindingConfig,
+    );
 
     if (
       streamingState === StreamingState.Idle &&
@@ -115,7 +123,7 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = React.memo(
               {primaryText === INTERACTIVE_SHELL_WAITING_PHRASE && (
                 <Text color={theme.ui.active} italic>
                   {' '}
-                  (press tab to focus)
+                  {`(press ${focusShellKey} to focus)`}
                 </Text>
               )}
             </Box>
@@ -159,7 +167,7 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = React.memo(
                 {primaryText === INTERACTIVE_SHELL_WAITING_PHRASE && (
                   <Text color={theme.ui.active} italic>
                     {' '}
-                    (press tab to focus)
+                    {`(press ${focusShellKey} to focus)`}
                   </Text>
                 )}
               </Box>

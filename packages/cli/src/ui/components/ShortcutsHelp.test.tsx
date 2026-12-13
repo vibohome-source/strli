@@ -54,10 +54,10 @@ describe('ShortcutsHelp', () => {
     },
   );
 
-  it('always shows Tab focus UI shortcut', async () => {
+  it('always shows Ctrl+X focus UI shortcut', async () => {
     const rendered = await renderWithProviders(<ShortcutsHelp />);
 
-    expect(rendered.lastFrame()).toContain('Tab focus UI');
+    expect(rendered.lastFrame()).toContain('Ctrl+X focus UI');
     rendered.unmount();
   });
 });

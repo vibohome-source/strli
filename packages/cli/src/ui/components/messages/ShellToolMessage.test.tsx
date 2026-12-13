@@ -111,7 +111,7 @@ describe('<ShellToolMessage />', () => {
 
       // Verify it is initially focused
       await waitUntilReady();
-      expect(lastFrame()).toContain('(Shift+Tab to unfocus)');
+      expect(lastFrame()).toContain('(Ctrl+X to unfocus)');
 
       // Now update status to Success
       await act(async () => {
@@ -121,7 +121,7 @@ describe('<ShellToolMessage />', () => {
       // Should call setEmbeddedShellFocused(false) because isThisShellFocused became false
       await waitFor(() => {
         expect(mockSetEmbeddedShellFocused).toHaveBeenCalledWith(false);
-        expect(lastFrame()).not.toContain('(Shift+Tab to unfocus)');
+        expect(lastFrame()).not.toContain('(Ctrl+X to unfocus)');
       });
       unmount();
     });

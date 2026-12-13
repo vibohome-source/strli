@@ -238,7 +238,31 @@ describe('ShellInputPrompt', () => {
     unmount();
   });
 
-  it('ignores Command.UNFOCUS_SHELL (Shift+Tab) to allow focus navigation', async () => {
+  it('ignores Command.UNFOCUS_SHELL (Ctrl+X) to allow focus navigation', async () => {
+    const { waitUntilReady, unmount } = await render(
+      <ShellInputPrompt activeShellPtyId={1} focus={true} />,
+    );
+
+    const handler = mockUseKeypress.mock.calls[0][0];
+
+    let result: boolean | undefined;
+    await act(async () => {
+      result = handler({
+        name: 'x',
+        shift: false,
+        alt: false,
+        ctrl: true,
+        cmd: false,
+      });
+    });
+    await waitUntilReady();
+
+    expect(result).toBe(false);
+    expect(mockWriteToPty).not.toHaveBeenCalled();
+    unmount();
+  });
+
+  it('does not ignore deprecated Shift+Tab as unfocus key', async () => {
     const { waitUntilReady, unmount } = await render(
       <ShellInputPrompt activeShellPtyId={1} focus={true} />,
     );
@@ -257,8 +281,8 @@ describe('ShellInputPrompt', () => {
     });
     await waitUntilReady();
 
-    expect(result).toBe(false);
-    expect(mockWriteToPty).not.toHaveBeenCalled();
+    expect(result).toBe(true);
+    expect(mockWriteToPty).toHaveBeenCalledWith(1, '\t');
     unmount();
   });
 });

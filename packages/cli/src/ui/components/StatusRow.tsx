@@ -18,6 +18,9 @@ import { useInputState } from '../contexts/InputContext.js';
 import { theme } from '../semantic-colors.js';
 import { GENERIC_WORKING_LABEL } from '../textConstants.js';
 import { INTERACTIVE_SHELL_WAITING_PHRASE } from '../hooks/usePhraseCycler.js';
+import { useKeyBindingConfig } from '../hooks/useKeyMatchers.js';
+import { Command } from '../key/keyBindings.js';
+import { formatCommand } from '../key/keybindingUtils.js';
 import { LoadingIndicator } from './LoadingIndicator.js';
 import { StatusDisplay } from './StatusDisplay.js';
 import { ContextUsageDisplay } from './ContextUsageDisplay.js';
@@ -186,6 +189,11 @@ export const StatusRow: React.FC<StatusRowProps> = React.memo(
       modeContentObj,
       showMinimalContext,
     } = useComposerStatus();
+    const keyBindingConfig = useKeyBindingConfig();
+    const focusShellKey = formatCommand(
+      Command.FOCUS_SHELL_INPUT,
+      keyBindingConfig,
+    );
 
     const [statusWidth, setStatusWidth] = useState(0);
     const [tipWidth, setTipWidth] = useState(0);
@@ -356,7 +364,7 @@ export const StatusRow: React.FC<StatusRowProps> = React.memo(
               ) : isInteractiveShellWaiting ? (
                 <Box width="100%" marginLeft={LAYOUT.INDICATOR_LEFT_MARGIN}>
                   <Text color={theme.status.warning}>
-                    {INTERACTIVE_SHELL_WAITING_PHRASE}
+                    {`${INTERACTIVE_SHELL_WAITING_PHRASE} (${focusShellKey} to focus)`}
                   </Text>
                 </Box>
               ) : (

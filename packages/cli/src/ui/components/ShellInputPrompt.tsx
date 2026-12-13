@@ -44,7 +44,7 @@ export const ShellInputPrompt: React.FC<ShellInputPromptProps> = ({
         return false;
       }
 
-      // Allow Shift+Tab to bubble up for focus navigation
+      // Allow the unfocus keybinding to bubble up for focus navigation
       if (keyMatchers[Command.UNFOCUS_SHELL_INPUT](key)) {
         return false;
       }

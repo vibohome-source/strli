@@ -18,12 +18,14 @@ import { Box } from 'ink';
 const mockDismissBackgroundTask = vi.fn();
 const mockSetActiveBackgroundTaskPid = vi.fn();
 const mockSetIsBackgroundTaskListOpen = vi.fn();
+const mockSetEmbeddedShellFocused = vi.fn();
 
 vi.mock('../contexts/UIActionsContext.js', () => ({
   useUIActions: () => ({
     dismissBackgroundTask: mockDismissBackgroundTask,
     setActiveBackgroundTaskPid: mockSetActiveBackgroundTaskPid,
     setIsBackgroundTaskListOpen: mockSetIsBackgroundTaskListOpen,
+    setEmbeddedShellFocused: mockSetEmbeddedShellFocused,
   }),
 }));
 
@@ -34,6 +36,7 @@ vi.mock('@google/gemini-cli-core', async (importOriginal) => {
     ...actual,
     ShellExecutionService: {
       resizePty: vi.fn(),
+      writeToPty: vi.fn(),
       subscribe: vi.fn(() => vi.fn()),
       getLogFilePath: vi.fn(
         (pid) => `~/.gemini/tmp/background-processes/background-${pid}.log`,
@@ -402,6 +405,31 @@ describe('<BackgroundTaskDisplay />', () => {
     );
 
     expect(lastFrame()).toMatchSnapshot();
+    unmount();
+  });
+
+  it('unfocuses background shell when Ctrl+X (UNFOCUS_SHELL_INPUT) is pressed', async () => {
+    const width = 80;
+    const { unmount } = await render(
+      <ScrollProvider>
+        <BackgroundTaskDisplay
+          shells={mockShells}
+          activePid={shell1.pid}
+          width={width}
+          height={24}
+          isFocused={true}
+          isListOpenProp={false}
+        />
+      </ScrollProvider>,
+      width,
+    );
+
+    await act(async () => {
+      simulateKey({ name: 'x', ctrl: true });
+    });
+
+    expect(mockSetEmbeddedShellFocused).toHaveBeenCalledWith(false);
+    expect(ShellExecutionService.writeToPty).not.toHaveBeenCalled();
     unmount();
   });
 });

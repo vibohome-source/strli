@@ -14,6 +14,7 @@ exports[`<ShellToolMessage /> > Height Constraints > defaults to ACTIVE_SHELL_MA
 │ Line 98                                                                      │
 │ Line 99                                                                      │
 │ Line 100                                                                   █ │
+│ 共 100 行（已折叠）· Alt+Up/Alt+Down 滑动回显 · Ctrl+O 展开全部              │
 "
 `;
 
@@ -134,6 +135,7 @@ exports[`<ShellToolMessage /> > Height Constraints > respects availableTerminalH
 │ Line 98                                                                      │
 │ Line 99                                                                      │
 │ Line 100                                                                   █ │
+│ 共 100 行（已折叠）· Alt+Up/Alt+Down 滑动回显 · Ctrl+O 展开全部              │
 "
 `;
 
@@ -168,12 +170,13 @@ exports[`<ShellToolMessage /> > Height Constraints > uses ACTIVE_SHELL_MAX_LINES
 │ Line 98                                                                      │
 │ Line 99                                                                      │
 │ Line 100                                                                   █ │
+│ 共 100 行（已折叠）· Alt+Up/Alt+Down 滑动回显 · Ctrl+O 展开全部              │
 "
 `;
 
 exports[`<ShellToolMessage /> > Height Constraints > uses full availableTerminalHeight when focused in alternate buffer mode 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ ⊶  Shell Command A shell command                      (Shift+Tab to unfocus) │
+│ ⊶  Shell Command A shell command                         (Ctrl+X to unfocus) │
 │                                                                              │
 │ Line 5                                                                       │
 │ Line 6                                                                       │
@@ -276,7 +279,7 @@ exports[`<ShellToolMessage /> > Height Constraints > uses full availableTerminal
 
 exports[`<ShellToolMessage /> > Snapshots > renders in Alternate Buffer mode while focused 1`] = `
 "╭──────────────────────────────────────────────────────────────────────────────╮
-│ ⊶  Shell Command A shell command                      (Shift+Tab to unfocus) │
+│ ⊶  Shell Command A shell command                         (Ctrl+X to unfocus) │
 │                                                                              │
 │ Test result                                                                  │
 "
