@@ -12,15 +12,11 @@
             "label": "Authentication",
             "slug": "docs/get-started/authentication"
           },
-          { "label": "CLI cheatsheet", "slug": "docs/cli/cli-reference" },
-          {
-            "label": "Gemini 3 on Gemini CLI",
-            "slug": "docs/get-started/gemini-3"
-          }
+          { "label": "CLI cheatsheet", "slug": "docs/cli/cli-reference" }
         ]
       },
       {
-        "label": "Use Gemini CLI",
+        "label": "Use Strli Agent",
         "items": [
           {
             "label": "File management",
@@ -45,11 +41,6 @@
           {
             "label": "Plan tasks with todos",
             "slug": "docs/cli/tutorials/task-planning"
-          },
-          {
-            "label": "Use Plan Mode with model steering",
-            "badge": "🔬",
-            "slug": "docs/cli/tutorials/plan-mode-steering"
           },
           {
             "label": "Web search and fetch",
@@ -118,11 +109,7 @@
               }
             ]
           },
-          {
-            "label": "Auto Memory",
-            "badge": "🔬",
-            "slug": "docs/cli/auto-memory"
-          },
+          { "label": "Auto Memory", "badge": "🔬", "slug": "docs/cli/auto-memory" },
           { "label": "Checkpointing", "slug": "docs/cli/checkpointing" },
           { "label": "Headless mode", "slug": "docs/cli/headless" },
           {
@@ -194,16 +181,16 @@
             "slug": "docs/cli/enterprise"
           },
           {
-            "label": "Ignore files (.geminiignore)",
-            "slug": "docs/cli/gemini-ignore"
+            "label": "Ignore files (.strliignore)",
+            "slug": "docs/cli/strli-ignore"
           },
           {
             "label": "Model configuration",
             "slug": "docs/cli/generation-settings"
           },
           {
-            "label": "Project context (GEMINI.md)",
-            "slug": "docs/cli/gemini-md"
+            "label": "Project context (STRLI.md)",
+            "slug": "docs/cli/strli-md"
           },
           { "label": "Settings", "slug": "docs/cli/settings" },
           {

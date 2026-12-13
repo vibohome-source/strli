@@ -1,201 +1,130 @@
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-# Gemini CLI installation, execution, and releases
+# Strli Agent 安装、运行与版本发布
 
-This document provides an overview of Gemini CLI's system requirements,
-installation methods, and release types.
+本文档概述 Strli Agent 的系统要求、安装方法和版本类型。
 
-## Recommended system specifications
+## 推荐系统规格
 
-- **Operating System:**
+- **操作系统：**
   - macOS 15+
   - Windows 11 24H2+
   - Ubuntu 20.04+
-- **Hardware:**
-  - "Casual" usage: 4GB+ RAM (short sessions, common tasks and edits)
-  - "Power" usage: 16GB+ RAM (long sessions, large codebases, deep context)
-- **Runtime:** Node.js 20.0.0+
-- **Shell:** Bash, Zsh, or PowerShell
-- **Location:**
-  [Gemini Code Assist supported locations](https://developers.google.com/gemini-code-assist/resources/available-locations#americas)
-- **Internet connection required**
+- **硬件：**
+  - "日常使用"：4GB+ 内存（短会话、常规任务和编辑）
+  - "重度使用"：16GB+ 内存（长会话、大型代码库、深度上下文）
+- **运行时：** Node.js 20.0.0+
+- **Shell：** Bash、Zsh 或 PowerShell
+- **网络连接：** 必需
 
-## Install Gemini CLI
+## 安装 Strli Agent
 
-We recommend most users install Gemini CLI using one of the following
-installation methods. Note that Gemini CLI comes pre-installed on
-[**Cloud Shell**](https://docs.cloud.google.com/shell/docs) and
-[**Cloud Workstations**](https://cloud.google.com/workstations).
+推荐大多数用户使用以下方法之一安装 Strli Agent。
 
 <Tabs>
   <TabItem label="npm">
-
-  Install globally with npm:
-
+  全局安装：
   ```bash
-  npm install -g @google/gemini-cli
+  npm install -g @strli/strli-agent
   ```
-
   </TabItem>
   <TabItem label="Homebrew (macOS/Linux)">
-
-  Install globally with Homebrew:
-
   ```bash
-  brew install gemini-cli
+  brew install strli-agent
   ```
-
   </TabItem>
   <TabItem label="MacPorts (macOS)">
-
-  Install globally with MacPorts:
-
   ```bash
-  sudo port install gemini-cli
+  sudo port install strli-agent
   ```
-
   </TabItem>
   <TabItem label="Anaconda">
-
-  Install with Anaconda (for restricted environments):
-
+  受限环境下使用 Anaconda：
   ```bash
-  # Create and activate a new environment
-  conda create -y -n gemini_env -c conda-forge nodejs
-  conda activate gemini_env
+  # 创建并激活新环境
+  conda create -y -n strli_env -c conda-forge nodejs
+  conda activate strli_env
 
-  # Install Gemini CLI globally via npm (inside the environment)
-  npm install -g @google/gemini-cli
+  # 在环境中通过 npm 全局安装
+  npm install -g @strli/strli-agent
   ```
-
   </TabItem>
 </Tabs>
 
-## Run Gemini CLI
+## 运行 Strli Agent
 
-For most users, we recommend running Gemini CLI with the `gemini` command:
+大多数用户推荐使用 `strli` 命令运行：
 
 ```bash
-gemini
+strli
 ```
 
-For a list of options and additional commands, see the
-[CLI cheatsheet](../cli/cli-reference.md).
+更多选项和命令请参考 [CLI 速查表](../cli/cli-reference.md)。
 
-You can also run Gemini CLI using one of the following advanced methods:
+进阶运行方式：
 
 <Tabs>
   <TabItem label="npx">
-
-  Run instantly with npx. You can run Gemini CLI without permanent installation.
-
+  无需永久安装即可运行：
   ```bash
-  # Using npx (no installation required)
-  npx @google/gemini-cli
+  npx @strli/strli-agent
   ```
-
-  You can also execute the CLI directly from the main branch on GitHub, which is
-  helpful for testing features still in development:
-
+  也可直接从 GitHub 主分支运行（测试开发中功能）：
   ```bash
-  npx https://github.com/google-gemini/gemini-cli
+  npx https://github.com/vibohome-source/strli
   ```
-
   </TabItem>
-  <TabItem label="Docker/Podman Sandbox">
-
-  For security and isolation, Gemini CLI can be run inside a container. This is
-  the default way that the CLI executes tools that might have side effects.
-
-  - **Directly from the registry:** You can run the published sandbox image
-    directly. This is useful for environments where you only have Docker and want
-    to run the CLI.
-    ```bash
-    # Run the published sandbox image for a specified CLI version
-    docker run --rm -it us-docker.pkg.dev/gemini-code-dev/gemini-cli/sandbox:0.42.0-nightly.20260428.g59b2dea0e
-    ```
-  - **Using the `--sandbox` flag:** If you have Gemini CLI installed locally
-    (using the standard installation described above), you can instruct it to run
-    inside the sandbox container.
-    ```bash
-    gemini --sandbox -y -p "your prompt here"
-    ```
-
+  <TabItem label="Docker/Podman 沙箱">
+  安全隔离运行：
+  ```bash
+  # 直接运行发布的沙箱镜像
+  docker run --rm -it strli/strli-agent:sandbox-0.72.0
+  ```
+  使用 `--sandbox` 标志（已本地安装时）：
+  ```bash
+  strli --sandbox -y -p "your prompt here"
+  ```
   </TabItem>
-  <TabItem label="From source">
-
-  Contributors to the project will want to run the CLI directly from the source
-  code.
-
-  - **Development mode:** This method provides hot-reloading and is useful for
-    active development.
+  <TabItem label="从源码运行">
+  贡献者从源码运行：
+  - **开发模式：** 热重载，适合活跃开发
     ```bash
-    # From the root of the repository
     npm run start
     ```
-  - **Production mode (React optimizations):** This method runs the CLI with React
-    production mode enabled, which is useful for testing performance without
-    development overhead.
+  - **生产模式：** React 生产优化
     ```bash
-    # From the root of the repository
     npm run start:prod
     ```
-  - **Production-like mode (linked package):** This method simulates a global
-    installation by linking your local package. It's useful for testing a local
-    build in a production workflow.
-
+  - **类生产模式 (linked package)：** 模拟全局安装
     ```bash
-    # Link the local cli package to your global node_modules
     npm link packages/cli
-
-    # Now you can run your local version using the `gemini` command
-    gemini
+    strli
     ```
-
   </TabItem>
 </Tabs>
 
-## Releases
+## 版本发布渠道
 
-Gemini CLI has three release channels: stable, preview, and nightly. For most
-users, we recommend the stable release, which is the default installation.
+Strli Agent 有三个发布渠道：稳定版、预览版、每夜构建。大多数用户推荐稳定版（默认）。
 
 <Tabs>
-  <TabItem label="Stable">
-
-  Stable releases are published each week. A stable release is created from the
-  previous week's preview release along with any bug fixes. The stable release
-  uses the `latest` tag. Omitting the tag also installs the latest stable
-  release by default.
-
+  <TabItem label="稳定版 (Stable)">
+  每周发布。基于上周预览版 + Bug 修复。使用 `latest` 标签。
   ```bash
-  # Both commands install the latest stable release.
-  npm install -g @google/gemini-cli
-  npm install -g @google/gemini-cli@latest
+  npm install -g @strli/strli-agent
+  npm install -g @strli/strli-agent@latest
   ```
-
   </TabItem>
-  <TabItem label="Preview">
-
-  New preview releases will be published each week. These releases are not fully
-  vetted and may contain regressions or other outstanding issues. Try out the
-  preview release by using the `preview` tag:
-
+  <TabItem label="预览版 (Preview)">
+  每周发布，未完全验证，可能有回归问题：
   ```bash
-  npm install -g @google/gemini-cli@preview
+  npm install -g @strli/strli-agent@preview
   ```
-
   </TabItem>
-  <TabItem label="Nightly">
-
-  Nightly releases are published every day. The nightly release includes all
-  changes from the main branch at time of release. It should be assumed there are
-  pending validations and issues. You can help test the latest changes by
-  installing with the `nightly` tag:
-
+  <TabItem label="每夜构建 (Nightly)">
+  每日发布，包含主分支最新变更，可能有待验证问题：
   ```bash
-  npm install -g @google/gemini-cli@nightly
+  npm install -g @strli/strli-agent@nightly
   ```
-
   </TabItem>
 </Tabs>

@@ -1,80 +1,63 @@
-# Get started with Gemini CLI
+# Strli Agent 快速入门
 
-Welcome to Gemini CLI! This guide will help you install, configure, and start
-using Gemini CLI to enhance your workflow right from your terminal.
+欢迎使用 Strli Agent！本指南将帮助你安装、配置并开始使用 Strli Agent，直接在终端中提升你的工作效率。
 
-## Quickstart: Install, authenticate, configure, and use Gemini CLI
+## 快速开始：安装、认证、配置、使用
 
-Gemini CLI brings the power of advanced language models directly to your command
-line interface. As an AI-powered assistant, Gemini CLI can help you with a
-variety of tasks, from understanding and generating code to reviewing and
-editing documents.
+Strli Agent 将强大的大语言模型能力直接带入你的命令行界面。作为 AI 编程助手，Strli Agent 可以帮助你完成各种任务，从理解和生成代码到审查和编辑文档。
 
-## Install
+## 安装
 
-The standard method to install and run Gemini CLI uses `npm`:
+标准安装方法使用 `npm`：
 
 ```bash
-npm install -g @google/gemini-cli
+npm install -g @strli/strli-agent
 ```
 
-Once Gemini CLI is installed, run Gemini CLI from your command line:
+安装完成后，从命令行运行 Strli Agent：
 
 ```bash
-gemini
+strli
 ```
 
-For more installation options, see
-[Gemini CLI Installation](./installation.mdx).
+更多安装选项请参考 [Strli Agent 安装指南](./installation.md)。
 
-## Authenticate
+## 认证
 
-To begin using Gemini CLI, you must authenticate with a Google service. In most
-cases, you can log in with your existing Google account:
+开始使用 Strli Agent 前，你需要进行认证。大多数情况下，你可以使用现有的账号登录：
 
-1. Run Gemini CLI after installation:
+1. 安装后运行 Strli Agent：
 
    ```bash
-   gemini
+   strli
    ```
 
-2. When asked "How would you like to authenticate for this project?" select **1.
-   Sign in with Google**.
+2. 当提示 "How would you like to authenticate for this project?" 时，选择 **1. Sign in with Strli**。
 
-3. Select your Google account.
+3. 选择你的账号。
 
-4. Click on **Sign in**.
+4. 点击 **Sign in**。
 
-Certain account types may require you to configure a Google Cloud project. For
-more information, including other authentication methods, see
-[Gemini CLI Authentication Setup](./authentication.mdx).
+某些账号类型可能需要配置云项目。更多信息（包括其他认证方法）请参考 [Strli Agent 认证设置](./authentication.md)。
 
-## Configure
+## 配置
 
-Gemini CLI offers several ways to configure its behavior, including environment
-variables, command-line arguments, and settings files.
+Strli Agent 提供多种配置方式，包括环境变量、命令行参数和设置文件。
 
-To explore your configuration options, see
-[Gemini CLI Configuration](../reference/configuration.md).
+探索配置选项请参考 [Strli Agent 配置参考](../reference/configuration.md)。
 
-## Use
+## 使用
 
-Once installed and authenticated, you can start using Gemini CLI by issuing
-commands and prompts in your terminal. Ask it to generate code, explain files,
-and more.
+安装并认证后，你可以在终端中直接发出命令和提示词开始使用 Strli Agent。让它生成代码、解释文件等。
 
-<!-- prettier-ignore -->
 > [!NOTE]
-> These examples demonstrate potential capabilities. Your actual
-> results can vary based on the model used and your project environment.
+> 这些示例演示潜在能力。实际结果可能因所用模型和项目环境而异。
 
-### Rename your photographs based on content
+### 基于内容重命名照片
 
-You can use Gemini CLI to automate file management tasks that require visual
-analysis. In this example, Gemini CLI renames images based on their actual
-subject matter.
+你可以使用 Strli Agent 自动化需要视觉分析的文件管理任务。本例中，Strli Agent 根据照片实际内容重命名文件。
 
-Scenario: You have a folder containing the following files:
+场景：你有一个包含以下文件的文件夹：
 
 ```bash
 photos/photo1.png
@@ -82,15 +65,15 @@ photos/photo2.png
 photos/photo3.png
 ```
 
-Give Gemini the following prompt:
+给 Strli Agent 以下提示词：
 
 ```cli
 Rename the photos in my "photos" directory based on their contents.
 ```
 
-Result: Gemini asks for permission to rename your files.
+结果：Strli Agent 会请求重命名文件的权限。
 
-Select **Allow once** and your files are renamed:
+选择 **Allow once**，文件将被重命名：
 
 ```bash
 photos/yellow_flowers.png
@@ -98,28 +81,25 @@ photos/antique_dresser.png
 photos/green_android_robot.png
 ```
 
-### Explain a repository by reading its code
+### 通过阅读代码解释仓库
 
-Gemini CLI is effective for rapid codebase exploration. The following example
-shows how to ask Gemini CLI to fetch, analyze, and summarize a remote project.
+Strli Agent 擅长快速探索代码库。以下示例展示如何让 Strli Agent 获取、分析并总结一个远程项目。
 
-Scenario: You want to understand how a popular open-source utility works by
-inspecting its code, not just its README.
+场景：你想通过检查源代码（而不仅是 README）来理解一个流行的开源工具。
 
-Give Gemini CLI the following prompt:
+给 Strli Agent 以下提示词：
 
 ```cli
 Clone the 'chalk' repository from https://github.com/chalk/chalk, read its key source files, and explain how it works.
 ```
 
-Result: Gemini performs a sequence of actions to answer your request.
+结果：Strli Agent 执行一系列操作来回答你的请求。
 
-1.  First, it asks for permission to run `git clone` to download the repository.
-2.  Next, it finds the important source files and asks for permission to read
-    them.
-3.  Finally, after analyzing the code, it provides a summary.
+1. 首先，它请求运行 `git clone` 下载仓库的权限。
+2. 接着，它找到重要源文件并请求读取权限。
+3. 最后，分析代码后提供总结。
 
-Gemini CLI returns an explanation based on the actual source code:
+Strli Agent 基于实际源代码返回解释：
 
 ```markdown
 The `chalk` library is a popular npm package for styling terminal output with
@@ -140,22 +120,19 @@ colors. After analyzing the source code, here's how it works:
   terminal can render.
 ```
 
-### Combine two spreadsheets into one spreadsheet
+### 合并两个电子表格
 
-Gemini CLI can process and transform data across multiple files. Use this
-capability to merge reports or reformat data sets without manual copying.
+Strli Agent 可以处理和转换跨多个文件的数据。用此能力合并报告或重新格式化数据集，无需手动复制。
 
-Scenario: You have two .csv files: `Revenue - 2023.csv` and
-`Revenue - 2024.csv`. Each file contains monthly revenue figures.
+场景：你有两个 .csv 文件：`Revenue - 2023.csv` 和 `Revenue - 2024.csv`。每个文件包含月度收入数据。
 
-Give Gemini CLI the following prompt:
+给 Strli Agent 以下提示词：
 
 ```cli
 Combine the two .csv files into a single .csv file, with each year a different column.
 ```
 
-Result: Gemini CLI reads each file and then asks for permission to write a new
-file. Provide your permission and Gemini CLI provides the combined data:
+结果：Strli Agent 读取每个文件并请求写入新文件的权限。授权后提供合并数据：
 
 ```csv
 Month,2023,2024
@@ -173,37 +150,27 @@ November,3400,1800
 December,2100,9000
 ```
 
-### Run unit tests
+### 运行单元测试
 
-Gemini CLI can generate boilerplate code and tests based on your existing
-implementation. This example demonstrates how to request code coverage for a
-JavaScript component.
+Strli Agent 可以基于你的现有实现生成样板代码和测试。本例演示如何为 JavaScript 组件请求代码覆盖。
 
-Scenario: You've written a simple login page. You wish to write unit tests to
-ensure that your login page has code coverage.
+场景：你写了一个简单的登录页。想编写单元测试确保代码覆盖率。
 
-Give Gemini CLI the following prompt:
+给 Strli Agent 以下提示词：
 
 ```cli
 Write unit tests for Login.js.
 ```
 
-Result: Gemini CLI asks for permission to write a new file and creates a test
-for your login page.
+结果：Strli Agent 请求写入新文件权限并为你的登录页创建测试。
 
-## Check usage and quota
+## 查看使用量和配额
 
-You can check your current token usage and quota information using the
-`/stats model` command. This command provides a snapshot of your current
-session's token usage, as well as your overall quota and usage for the supported
-models.
+使用 `/stats model` 命令查看当前 token 使用量和配额信息。该命令提供当前会话的 token 使用快照，以及支持模型的总体配额和使用情况。
 
-For more information on the `/stats` command and its subcommands, see the
-[Command Reference](../reference/commands.md#stats).
+更多关于 `/stats` 命令及其子命令的信息，请参考 [命令参考](../reference/commands.md#stats)。
 
-## Next steps
+## 后续步骤
 
-- Follow the [File management](../cli/tutorials/file-management.md) guide to
-  start working with your codebase.
-- See [Shell commands](../cli/tutorials/shell-commands.md) to learn about
-  terminal integration.
+- 参考 [文件管理](../cli/tutorials/file-management.md) 指南开始操作代码库
+- 参考 [Shell 命令](../cli/tutorials/shell-commands.md) 了解终端集成
