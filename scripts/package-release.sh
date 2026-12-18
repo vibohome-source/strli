@@ -14,7 +14,9 @@ runtime="$stage/strli-agent"
 mkdir -p "$runtime/bin" "$runtime/node_modules/@lydell"
 cp -a bundle strli LICENSE "$runtime/"
 cp -a node_modules/@lydell/node-pty node_modules/@lydell/node-pty-linux-x64 "$runtime/node_modules/@lydell/"
-cp docs/releases/v0.6.0.md "$runtime/README.zh-CN.md"
+notes_file="docs/releases/v${version%%-*}.md"
+if [[ ! -f "$notes_file" ]]; then notes_file="docs/releases/v0.6.0.md"; fi
+cp "$notes_file" "$runtime/README.zh-CN.md"
 ln -s ../strli/launcher.mjs "$runtime/bin/strli"
 node --input-type=module - "$runtime" "$version" "$(git rev-parse HEAD)" <<'JS'
 import { writeFileSync } from 'node:fs';
