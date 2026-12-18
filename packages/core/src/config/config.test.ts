@@ -3449,3 +3449,26 @@ describe('ADKSettings', () => {
     expect(config.getAgentSessionNoninteractiveEnabled()).toBe(true);
   });
 });
+
+describe('ModelSteering', () => {
+  const baseParams: ConfigParameters = {
+    sessionId: 'test',
+    targetDir: '.',
+    debugMode: false,
+    model: 'test-model',
+    cwd: '.',
+  };
+
+  it('should default modelSteering to true', () => {
+    const config = new Config(baseParams);
+    expect(config.isModelSteeringEnabled()).toBe(true);
+  });
+
+  it('should honor explicit modelSteering: false', () => {
+    const config = new Config({
+      ...baseParams,
+      modelSteering: false,
+    });
+    expect(config.isModelSteeringEnabled()).toBe(false);
+  });
+});
