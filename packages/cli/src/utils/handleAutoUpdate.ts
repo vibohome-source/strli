@@ -113,6 +113,17 @@ export function handleAutoUpdate(
     return;
   }
 
+  if (
+    info.update?.name === 'strli-agent' ||
+    process.env['STRLI_AGENT_DISTRIBUTION'] === '1'
+  ) {
+    updateEventEmitter.emit('update-received', {
+      ...info,
+      isUpdating: false,
+    });
+    return;
+  }
+
   const installationInfo = getInstallationInfo(
     projectRoot,
     settings.merged.general.enableAutoUpdate,

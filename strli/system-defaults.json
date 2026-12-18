@@ -4,7 +4,7 @@
   },
   "general": {
     "enableAutoUpdate": false,
-    "enableAutoUpdateNotification": false
+    "enableAutoUpdateNotification": true
   },
   "privacy": {
     "usageStatisticsEnabled": false

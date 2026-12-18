@@ -19,6 +19,7 @@ import {
   strliModelsCommand,
 } from '../commands/strliConfig.js';
 import { strliSearchCommand } from '../commands/strliSearch.js';
+import { strliUpdateCommand } from '../commands/strliUpdate.js';
 import { defer } from '../deferred.js';
 import {
   setGeminiMdFilename as setServerGeminiMdFilename,
@@ -201,6 +202,7 @@ export async function parseArguments(
         strliConfigCommand,
         strliModelsCommand,
         strliSearchCommand,
+        strliUpdateCommand,
       ];
 
       const subcommands = commandModules.flatMap((mod) => {
@@ -302,6 +304,7 @@ export async function parseArguments(
   yargsInstance.command(defer(strliConfigCommand, 'config'));
   yargsInstance.command(defer(strliModelsCommand, 'models'));
   yargsInstance.command(defer(strliSearchCommand, 'search'));
+  yargsInstance.command(defer(strliUpdateCommand, 'update'));
 
   yargsInstance
     .command('$0 [query..]', 'Launch Strli Agent', (yargsInstance) =>

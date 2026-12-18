@@ -6,8 +6,9 @@
 
 import type semver from 'semver';
 import type { LoadedSettings } from '../../config/settings.js';
+import { checkStrliUpdate } from '../../services/strliUpdater.js';
 
-export const FETCH_TIMEOUT_MS = 2000;
+export const FETCH_TIMEOUT_MS = 3000;
 
 export interface UpdateInfo {
   latest: string;
@@ -23,9 +24,38 @@ export interface UpdateObject {
 }
 
 export async function checkForUpdates(
-  _settings: LoadedSettings,
+  settings: LoadedSettings,
 ): Promise<UpdateObject | null> {
-  // Strli Agent is updated through its OS package repository, never replaced
-  // by an upstream npm release.
-  return null;
+  const env = process.env;
+  if (
+    settings.merged.general?.enableAutoUpdateNotification === false ||
+    env['STRLI_DISABLE_UPDATE_CHECK'] === '1' ||
+    env['DEV'] === 'true'
+  ) {
+    return null;
+  }
+
+  try {
+    const result = await checkStrliUpdate({ timeoutMs: FETCH_TIMEOUT_MS });
+    if (!result.hasUpdate) {
+      return null;
+    }
+
+    const actionHint =
+      result.installContext.mode === 'tarball-writable' || !result.manualCommand
+        ? '输入 /update 立即在线更新'
+        : `输入 /update 查看详情，或运行: ${result.manualCommand}`;
+
+    return {
+      message: `发现 Strli Agent 新版本: ${result.currentVersion} → ${result.latestDisplayVersion}\n${actionHint}`,
+      update: {
+        current: result.currentVersion,
+        latest: result.latestVersion,
+        name: 'strli-agent',
+      },
+      isUpdating: false,
+    };
+  } catch {
+    return null;
+  }
 }

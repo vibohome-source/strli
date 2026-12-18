@@ -816,6 +816,28 @@ describe('handleAutoUpdate', () => {
     });
     expect(mockSpawn).not.toHaveBeenCalled();
   });
+
+  it('emits update-received without spawning npm for strli-agent updates', () => {
+    const strliUpdateInfo: UpdateObject = {
+      update: {
+        latest: '0.6.1',
+        current: '0.6.0',
+        name: 'strli-agent',
+      },
+      message:
+        '发现 Strli Agent 新版本: 0.6.0 → 0.6.1~strli1\n输入 /update 立即在线更新',
+      isUpdating: false,
+    };
+
+    handleAutoUpdate(strliUpdateInfo, mockSettings, '/root', false, mockSpawn);
+
+    expect(mockGetInstallationInfo).not.toHaveBeenCalled();
+    expect(mockSpawn).not.toHaveBeenCalled();
+    expect(updateEventEmitter.emit).toHaveBeenCalledWith('update-received', {
+      ...strliUpdateInfo,
+      isUpdating: false,
+    });
+  });
 });
 
 describe('setUpdateHandler', () => {

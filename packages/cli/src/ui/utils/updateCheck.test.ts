@@ -4,51 +4,24 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { checkForUpdates } from './updateCheck.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LoadedSettings } from '../../config/settings.js';
+import { checkStrliUpdate } from '../../services/strliUpdater.js';
+import { checkForUpdates, FETCH_TIMEOUT_MS } from './updateCheck.js';
 
-const getPackageJson = vi.hoisted(() => vi.fn());
-const debugLogger = vi.hoisted(() => ({
-  warn: vi.fn(),
-}));
-vi.mock('@google/gemini-cli-core', () => ({
-  getPackageJson,
-  debugLogger,
-  ReleaseChannel: {
-    NIGHTLY: 'nightly',
-    PREVIEW: 'preview',
-    STABLE: 'stable',
-  },
-  getChannelFromVersion: (version: string) => {
-    if (!version || version.includes('nightly')) {
-      return 'nightly';
-    }
-    if (version.includes('preview')) {
-      return 'preview';
-    }
-    return 'stable';
-  },
-  RELEASE_CHANNEL_STABILITY: {
-    nightly: 0,
-    preview: 1,
-    stable: 2,
-  },
+vi.mock('../../services/strliUpdater.js', () => ({
+  checkStrliUpdate: vi.fn(),
 }));
 
-const latestVersion = vi.hoisted(() => vi.fn());
-vi.mock('latest-version', () => ({
-  default: latestVersion,
-}));
+const mockCheckStrliUpdate = vi.mocked(checkStrliUpdate);
 
 describe('checkForUpdates', () => {
   let mockSettings: LoadedSettings;
 
   beforeEach(() => {
-    vi.useFakeTimers();
-    vi.resetAllMocks();
-    // Clear DEV environment variable before each test
+    vi.clearAllMocks();
     delete process.env['DEV'];
+    vi.stubEnv('STRLI_DISABLE_UPDATE_CHECK', '');
 
     mockSettings = {
       merged: {
@@ -60,188 +33,109 @@ describe('checkForUpdates', () => {
   });
 
   afterEach(() => {
+    delete process.env['DEV'];
     vi.unstubAllEnvs();
-    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
-  it('does not query upstream npm updates for a distribution build', async () => {
-    vi.stubEnv('STRLI_AGENT_DISTRIBUTION', '1');
-    const result = await checkForUpdates(mockSettings);
-    expect(result).toBeNull();
-    expect(getPackageJson).not.toHaveBeenCalled();
-    expect(latestVersion).not.toHaveBeenCalled();
-  });
-
-  it('should return null if enableAutoUpdateNotification is false', async () => {
+  it('returns null when enableAutoUpdateNotification is false', async () => {
     mockSettings.merged.general.enableAutoUpdateNotification = false;
     const result = await checkForUpdates(mockSettings);
     expect(result).toBeNull();
-    expect(getPackageJson).not.toHaveBeenCalled();
-    expect(latestVersion).not.toHaveBeenCalled();
+    expect(mockCheckStrliUpdate).not.toHaveBeenCalled();
   });
 
-  it('should return null when running from source (DEV=true)', async () => {
+  it('returns null when STRLI_DISABLE_UPDATE_CHECK=1', async () => {
+    vi.stubEnv('STRLI_DISABLE_UPDATE_CHECK', '1');
+    expect(await checkForUpdates(mockSettings)).toBeNull();
+    expect(mockCheckStrliUpdate).not.toHaveBeenCalled();
+  });
+
+  it('returns null when DEV=true', async () => {
     process.env['DEV'] = 'true';
-    getPackageJson.mockResolvedValue({
-      name: 'test-package',
-      version: '1.0.0',
-    });
-    latestVersion.mockResolvedValue('1.1.0');
-    const result = await checkForUpdates(mockSettings);
-    expect(result).toBeNull();
-    expect(getPackageJson).not.toHaveBeenCalled();
-    expect(latestVersion).not.toHaveBeenCalled();
+    expect(await checkForUpdates(mockSettings)).toBeNull();
+    expect(mockCheckStrliUpdate).not.toHaveBeenCalled();
   });
 
-  it('should return null if package.json is missing', async () => {
-    getPackageJson.mockResolvedValue(null);
-    const result = await checkForUpdates(mockSettings);
-    expect(result).toBeNull();
-  });
-
-  it('should return null if there is no update', async () => {
-    getPackageJson.mockResolvedValue({
-      name: 'test-package',
-      version: '1.0.0',
+  it('returns null when no newer version is published', async () => {
+    mockCheckStrliUpdate.mockResolvedValue({
+      currentVersion: '0.6.0',
+      latestVersion: '0.6.0',
+      latestDisplayVersion: '0.6.0~strli1',
+      hasUpdate: false,
+      source: 'strlios',
+      baseUrl: 'https://zx.strli.com',
+      artifact: null,
+      installContext: {
+        mode: 'tarball-writable',
+        installRoot: '/home/user/.local/lib/strli-agent',
+      },
     });
-    latestVersion.mockResolvedValue('1.0.0');
-    const result = await checkForUpdates(mockSettings);
-    expect(result).toBeNull();
-  });
-
-  it('should return a message if a newer version is available', async () => {
-    getPackageJson.mockResolvedValue({
-      name: 'test-package',
-      version: '1.0.0',
-    });
-    latestVersion.mockResolvedValue('1.1.0');
-
-    const result = await checkForUpdates(mockSettings);
-    expect(result?.message).toContain('1.0.0 → 1.1.0');
-    expect(result?.update.current).toEqual('1.0.0');
-    expect(result?.update.latest).toEqual('1.1.0');
-    expect(result?.update.name).toEqual('test-package');
-  });
-
-  it('should return null if the latest version is the same as the current version', async () => {
-    getPackageJson.mockResolvedValue({
-      name: 'test-package',
-      version: '1.0.0',
-    });
-    latestVersion.mockResolvedValue('1.0.0');
-    const result = await checkForUpdates(mockSettings);
-    expect(result).toBeNull();
-  });
-
-  it('should return null if the latest version is older than the current version', async () => {
-    getPackageJson.mockResolvedValue({
-      name: 'test-package',
-      version: '1.1.0',
-    });
-    latestVersion.mockResolvedValue('1.0.0');
-    const result = await checkForUpdates(mockSettings);
-    expect(result).toBeNull();
-  });
-
-  it('should return null if latestVersion rejects', async () => {
-    getPackageJson.mockResolvedValue({
-      name: 'test-package',
-      version: '1.0.0',
-    });
-    latestVersion.mockRejectedValue(new Error('Timeout'));
 
     const result = await checkForUpdates(mockSettings);
     expect(result).toBeNull();
+    expect(mockCheckStrliUpdate).toHaveBeenCalledWith({
+      timeoutMs: FETCH_TIMEOUT_MS,
+    });
   });
 
-  it('should handle errors gracefully', async () => {
-    getPackageJson.mockRejectedValue(new Error('test error'));
+  it('returns UpdateObject with /update hint for writable installs', async () => {
+    mockCheckStrliUpdate.mockResolvedValue({
+      currentVersion: '0.6.0',
+      latestVersion: '0.6.1',
+      latestDisplayVersion: '0.6.1~strli1',
+      hasUpdate: true,
+      source: 'strlios',
+      baseUrl: 'https://zx.strli.com',
+      artifact: {
+        filename: 'strli-agent_0.6.1~strli1_amd64.tar.gz',
+        version: '0.6.1~strli1',
+        sha256: 'a'.repeat(64),
+        downloadUrl:
+          'https://zx.strli.com/static/packages/strli-agent_0.6.1~strli1_amd64.tar.gz',
+      },
+      installContext: {
+        mode: 'tarball-writable',
+        installRoot: '/home/user/.local/lib/strli-agent',
+      },
+    });
+
+    const result = await checkForUpdates(mockSettings);
+    expect(result).toEqual({
+      message: expect.stringContaining('0.6.0 → 0.6.1~strli1'),
+      update: {
+        current: '0.6.0',
+        latest: '0.6.1',
+        name: 'strli-agent',
+      },
+      isUpdating: false,
+    });
+    expect(result?.message).toContain('/update');
+  });
+
+  it('includes manual command hint for readonly installs', async () => {
+    mockCheckStrliUpdate.mockResolvedValue({
+      currentVersion: '0.6.0',
+      latestVersion: '0.6.1',
+      latestDisplayVersion: '0.6.1~strli1',
+      hasUpdate: true,
+      source: 'strlios',
+      baseUrl: 'https://zx.strli.com',
+      artifact: null,
+      installContext: {
+        mode: 'tarball-readonly',
+        installRoot: '/usr/local/lib/strli-agent',
+      },
+      manualCommand: 'sudo strli update',
+    });
+
+    const result = await checkForUpdates(mockSettings);
+    expect(result?.message).toContain('sudo strli update');
+  });
+
+  it('swallows network/check errors and returns null', async () => {
+    mockCheckStrliUpdate.mockRejectedValue(new Error('Network timeout'));
     const result = await checkForUpdates(mockSettings);
     expect(result).toBeNull();
-  });
-
-  describe('nightly updates', () => {
-    it('should notify for a newer nightly version when current is nightly', async () => {
-      getPackageJson.mockResolvedValue({
-        name: 'test-package',
-        version: '1.2.3-nightly.1',
-      });
-
-      latestVersion.mockImplementation(async (name, options) => {
-        if (options?.version === 'nightly') {
-          return '1.2.3-nightly.2';
-        }
-        return '1.2.3';
-      });
-
-      const result = await checkForUpdates(mockSettings);
-      expect(result?.message).toContain('1.2.3-nightly.1 → 1.2.3-nightly.2');
-      expect(result?.update.latest).toBe('1.2.3-nightly.2');
-    });
-  });
-
-  describe('channel stability', () => {
-    it('should NOT offer nightly update to a stable user even if tagged as latest', async () => {
-      getPackageJson.mockResolvedValue({
-        name: 'test-package',
-        version: '1.0.0',
-      });
-      // latest points to a nightly that is semver-greater
-      latestVersion.mockResolvedValue('1.1.0-nightly.1');
-
-      const result = await checkForUpdates(mockSettings);
-      expect(result).toBeNull();
-    });
-
-    it('should NOT offer preview update to a stable user even if tagged as latest', async () => {
-      getPackageJson.mockResolvedValue({
-        name: 'test-package',
-        version: '1.0.0',
-      });
-      // latest points to a preview that is semver-greater
-      latestVersion.mockResolvedValue('1.1.0-preview.1');
-
-      const result = await checkForUpdates(mockSettings);
-      expect(result).toBeNull();
-    });
-
-    it('should offer stable update to a stable user', async () => {
-      getPackageJson.mockResolvedValue({
-        name: 'test-package',
-        version: '1.0.0',
-      });
-      latestVersion.mockResolvedValue('1.1.0');
-
-      const result = await checkForUpdates(mockSettings);
-      expect(result?.update.latest).toBe('1.1.0');
-    });
-
-    it('should offer stable update to a nightly user', async () => {
-      getPackageJson.mockResolvedValue({
-        name: 'test-package',
-        version: '1.0.0-nightly.1',
-      });
-      latestVersion.mockImplementation(async (name, options) => {
-        if (options?.version === 'nightly') {
-          return '1.0.0-nightly.1'; // No nightly update
-        }
-        return '1.1.0'; // Stable update available
-      });
-
-      const result = await checkForUpdates(mockSettings);
-      expect(result?.update.latest).toBe('1.1.0');
-    });
-
-    it('should offer stable update to a preview user', async () => {
-      getPackageJson.mockResolvedValue({
-        name: 'test-package',
-        version: '1.0.0-preview.1',
-      });
-      latestVersion.mockResolvedValue('1.1.0');
-
-      const result = await checkForUpdates(mockSettings);
-      expect(result?.update.latest).toBe('1.1.0');
-    });
   });
 });
