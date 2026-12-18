@@ -21,6 +21,7 @@ import {
 } from '../../test-utils/render.js';
 import { waitFor } from '../../test-utils/async.js';
 import { createMockSettings } from '../../test-utils/settings.js';
+import { AuthState } from '../types.js';
 import { StrliModelConfigDialog } from './StrliModelConfigDialog.js';
 
 describe('Strli live model selection', () => {
@@ -49,7 +50,7 @@ describe('Strli live model selection', () => {
     vi.unstubAllGlobals();
   });
 
-  async function open() {
+  async function open(setAuthState: (state: AuthState) => void = vi.fn()) {
     const config = makeFakeConfig();
     const settings = createMockSettings();
     let view: RenderWithProvidersInstance | undefined;
@@ -58,7 +59,7 @@ describe('Strli live model selection', () => {
         <StrliModelConfigDialog
           config={config}
           settings={settings}
-          setAuthState={vi.fn()}
+          setAuthState={setAuthState}
           onAuthError={vi.fn()}
         />,
         {
@@ -280,7 +281,7 @@ describe('Strli live model selection', () => {
         expect(view.lastFrame()).not.toContain('alpha-coder'),
       );
       await act(async () => {
-        view.stdin.write('\x1b[B\x1b[B\x1b[B\x1b[B');
+        view.stdin.write('\x1b[B\x1b[B\x1b[B\x1b[B\x1b[B');
       });
       await waitFor(() =>
         expect(view.lastFrame()).toContain('● 设置此服务的 API Key'),
@@ -342,6 +343,117 @@ describe('Strli live model selection', () => {
         ),
       );
       expect(view.lastFrame()).not.toContain('private-cloud-fixture-key');
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('updates timeoutSeconds immediately on configured local provider', async () => {
+    saveStrliProviderConfig({
+      version: 1,
+      baseUrl: 'http://127.0.0.1:8080/v1',
+      model: 'alpha-coder',
+      apiKey: '',
+      contextWindow: 65536,
+      timeoutSeconds: 60,
+    });
+    const setAuthState = vi.fn();
+    const view = await open(setAuthState);
+    try {
+      await waitFor(() =>
+        expect(view.lastFrame()).toContain('修改请求超时（当前 60 秒）'),
+      );
+      await act(async () => {
+        view.stdin.write('zzz');
+      });
+      await waitFor(() =>
+        expect(view.lastFrame()).not.toContain('alpha-coder'),
+      );
+      await act(async () => {
+        view.stdin.write('\x1b[B\x1b[B\x1b[B\x1b[B');
+      });
+      await waitFor(() =>
+        expect(view.lastFrame()).toContain('● 修改请求超时（当前 60 秒）'),
+      );
+      await act(async () => {
+        view.stdin.write('\r');
+      });
+      await waitFor(() =>
+        expect(view.lastFrame()).toContain('请求超时 · 秒（1 - 3600）'),
+      );
+      await act(async () => {
+        for (let index = 0; index < 10; index += 1) {
+          view.stdin.write('\x7f');
+        }
+        view.stdin.write('720');
+      });
+      await waitFor(() => expect(view.lastFrame()).toContain('720'));
+      await act(async () => {
+        view.stdin.write('\r');
+      });
+      await waitFor(() =>
+        expect(loadStrliProviderConfig(false)?.timeoutSeconds).toBe(720),
+      );
+      expect(loadStrliProviderConfig(false)).toMatchObject({
+        baseUrl: 'http://127.0.0.1:8080/v1',
+        model: 'alpha-coder',
+        contextWindow: 65536,
+        timeoutSeconds: 720,
+      });
+      expect(setAuthState).toHaveBeenCalledWith(AuthState.Unauthenticated);
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('rejects out-of-range timeoutSeconds and preserves saved value', async () => {
+    saveStrliProviderConfig({
+      version: 1,
+      baseUrl: 'http://127.0.0.1:8080/v1',
+      model: 'alpha-coder',
+      apiKey: '',
+      contextWindow: 65536,
+      timeoutSeconds: 60,
+    });
+    const view = await open();
+    try {
+      await waitFor(() =>
+        expect(view.lastFrame()).toContain('修改请求超时（当前 60 秒）'),
+      );
+      await act(async () => {
+        view.stdin.write('zzz');
+      });
+      await waitFor(() =>
+        expect(view.lastFrame()).not.toContain('alpha-coder'),
+      );
+      await act(async () => {
+        view.stdin.write('\x1b[B\x1b[B\x1b[B\x1b[B');
+      });
+      await waitFor(() =>
+        expect(view.lastFrame()).toContain('● 修改请求超时（当前 60 秒）'),
+      );
+      await act(async () => {
+        view.stdin.write('\r');
+      });
+      await waitFor(() =>
+        expect(view.lastFrame()).toContain('请求超时 · 秒（1 - 3600）'),
+      );
+      await act(async () => {
+        for (let index = 0; index < 10; index += 1) {
+          view.stdin.write('\x7f');
+        }
+        view.stdin.write('9999');
+      });
+      await waitFor(() => expect(view.lastFrame()).toContain('9999'));
+      await act(async () => {
+        view.stdin.write('\r');
+      });
+      await waitFor(() =>
+        expect(view.lastFrame()).toContain(
+          '请求超时必须是 1 到 3600 秒之间的整数。',
+        ),
+      );
+      expect(loadStrliProviderConfig(false)?.timeoutSeconds).toBe(60);
     } finally {
       view.unmount();
     }

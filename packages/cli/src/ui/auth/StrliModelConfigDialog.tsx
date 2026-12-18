@@ -50,6 +50,7 @@ type Phase =
   | 'url'
   | 'model'
   | 'context'
+  | 'timeout'
   | 'key'
   | 'catalogKey';
 interface Draft {
@@ -77,6 +78,7 @@ type Action =
       returnPhase: 'catalog' | 'context';
     }
   | { type: 'contextOnly'; value: number }
+  | { type: 'timeoutOnly'; value: number }
   | { type: 'credentials'; value: string }
   | { type: 'loaded'; models: StrliAvailableModel[]; excludedCount: number }
   | { type: 'loading' }
@@ -148,6 +150,15 @@ function reducer(state: Draft, action: Action): Draft {
       return {
         ...state,
         provider: { ...state.provider, contextWindow: action.value },
+        phase: 'catalog',
+        error: null,
+        warning: null,
+        confirmEmptyKey: false,
+      };
+    case 'timeoutOnly':
+      return {
+        ...state,
+        provider: { ...state.provider, timeoutSeconds: action.value },
         phase: 'catalog',
         error: null,
         warning: null,
@@ -341,6 +352,11 @@ export function StrliModelConfigDialog({
         action: 'context',
       },
       {
+        key: ':timeout',
+        label: `修改请求超时（当前 ${draft.provider.timeoutSeconds} 秒）`,
+        action: 'timeout',
+      },
+      {
         key: ':key',
         label: draft.provider.apiKey
           ? '更换 / 清除此服务的 API Key'
@@ -354,6 +370,7 @@ export function StrliModelConfigDialog({
     draft.provider.model,
     draft.provider.baseUrl,
     draft.provider.contextWindow,
+    draft.provider.timeoutSeconds,
     draft.provider.apiKey,
     initial.provider,
   ]);
@@ -434,6 +451,8 @@ export function StrliModelConfigDialog({
         dispatch({ type: 'phase', phase: 'model' });
       else if (item['action'] === 'context')
         dispatch({ type: 'enterContext', returnPhase: 'catalog' });
+      else if (item['action'] === 'timeout')
+        dispatch({ type: 'phase', phase: 'timeout' });
       else if (item['action'] === 'url')
         dispatch({ type: 'phase', phase: 'url' });
       else if (item['action'] === 'catalogKey')
@@ -517,6 +536,24 @@ export function StrliModelConfigDialog({
             returnPhase: 'context',
           });
         }
+      } else if (draft.phase === 'timeout') {
+        if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 3600)
+          throw new Error('请求超时必须是 1 到 3600 秒之间的整数。');
+        const timeoutSeconds = Number(value);
+        const nextProvider: StrliProviderConfig = {
+          ...draft.provider,
+          timeoutSeconds,
+        };
+        if (
+          initial.provider &&
+          draft.provider.baseUrl === initial.provider.baseUrl &&
+          Boolean(draft.provider.model) &&
+          (source === 'local' || Boolean(draft.provider.apiKey))
+        ) {
+          persistProvider(nextProvider);
+          return;
+        }
+        dispatch({ type: 'timeoutOnly', value: timeoutSeconds });
       } else if (draft.phase === 'key') {
         if (value.length > 16384 || /[^\x21-\x7e]/.test(value))
           throw new Error('API Key 必须是可打印的非空白 ASCII 字符。');
@@ -594,6 +631,11 @@ export function StrliModelConfigDialog({
       value: String(draft.provider.contextWindow),
       placeholder: '输入服务实际支持的上下文窗口',
     },
+    timeout: {
+      label: '请求超时 · 秒（1 - 3600）',
+      value: String(draft.provider.timeoutSeconds),
+      placeholder: '输入单次请求超时秒数，例如 600',
+    },
     key: {
       label: draft.provider.apiKey
         ? 'API Key（已配置 · 直接回车保留，输入新值替换）'
@@ -635,7 +677,8 @@ export function StrliModelConfigDialog({
         模型配置 · {draft.phase === 'sources' ? '选择模型服务' : sourceLabel}
       </Text>
       <Text color={theme.text.secondary}>
-        {draft.provider.baseUrl} · {keyStatusText}
+        {draft.provider.baseUrl} · {keyStatusText} · 超时：
+        {draft.provider.timeoutSeconds}s
         {source !== 'local' && fallbackProvider?.model
           ? ` · 本地备用：${fallbackProvider.model}`
           : ''}
@@ -710,12 +753,15 @@ export function StrliModelConfigDialog({
       )}
       {field && (
         <>
-          {(draft.phase === 'context' || draft.phase === 'key') &&
+          {(draft.phase === 'context' ||
+            draft.phase === 'timeout' ||
+            draft.phase === 'key') &&
             Boolean(draft.provider.model) && (
               <Box marginTop={1}>
                 <Text color={theme.text.secondary}>
                   目标模型：{draft.provider.model} · 上下文：
-                  {draft.provider.contextWindow} tokens
+                  {draft.provider.contextWindow} tokens · 超时：
+                  {draft.provider.timeoutSeconds}s
                 </Text>
               </Box>
             )}
@@ -754,7 +800,11 @@ export function StrliModelConfigDialog({
             </Box>
           )}
           <Text color={theme.text.secondary}>
-            Enter {draft.phase === 'key' ? '保存' : '下一步或保存'} · Esc 返回
+            Enter{' '}
+            {draft.phase === 'key' || draft.phase === 'timeout'
+              ? '保存'
+              : '下一步或保存'}{' '}
+            · Esc 返回
           </Text>
         </>
       )}
